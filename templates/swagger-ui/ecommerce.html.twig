@@ -1,0 +1,16 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}
+	{{ 'Ecommerce API Documentation'|trans }}
+{% endblock %}
+
+{% block body %}
+	<script>
+        window.onload = function() {
+            SwaggerUIBundle({
+                url: "/swagger/Ecommerce.json",
+                dom_id: '#swagger-ui',
+            });
+        };
+    </script>
+{% endblock %}

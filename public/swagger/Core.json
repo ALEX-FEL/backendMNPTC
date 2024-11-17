@@ -1,0 +1,1169 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Core API Documentation",
+        "description": "Documentation for the ERP Core Module.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/"
+        }
+    ],
+    "paths": {
+        "/core/logs": {
+            "get": {
+                "tags": [
+                    "Log"
+                ],
+                "summary": "Retrieves the collection of Logs resources.",
+                "operationId": "950bed3d69e79f2741c564eecf1b8d61",
+                "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC"
+                        }
+                    },
+                    {
+                        "name": "user_id",
+                        "in": "query",
+                        "description": "Filter by user ID.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "The search string used to filter the results.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "user": {
+                                                        "type": "string",
+                                                        "example": "johndoe"
+                                                    },
+                                                    "level": {
+                                                        "type": "string",
+                                                        "example": "ERROR"
+                                                    },
+                                                    "message": {
+                                                        "type": "string",
+                                                        "example": "An error occurred."
+                                                    },
+                                                    "context": {
+                                                        "type": "object",
+                                                        "example": {
+                                                            "key": "value"
+                                                        }
+                                                    },
+                                                    "channel": {
+                                                        "type": "string",
+                                                        "example": "app"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Logs not found."
+                    },
+                    "401": {
+                        "description": "Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Retrieves a Role resource.",
+                "operationId": "b6b42b78df7fd19608d77f56dec299aa",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Admin"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "Administrator role with full access"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Removes the Role resource.",
+                "operationId": "4de46e3ade55dae6a815655d3a57b2a6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Success 204: No Content"
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Updates the Role resource.",
+                "operationId": "87da2175206a4fb0bd529c5c57e2501b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Admin"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Administrator role with full access"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Role partially updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Admin"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "Administrator role with full access"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/roles": {
+            "get": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Retrieves the collection of Role resources.",
+                "operationId": "0b3fcf604b0d5290100a51952228d634",
+                "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC"
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "The search string used to filter the results.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Admin"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "example": "Administrator role with full access"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Creates a Role resource.",
+                "operationId": "6fae38a907b79a201c46a85810e25300",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Admin"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Administrator role with full access"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Role created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 4
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "Admin"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "Administrator role with full access"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/{id}": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Retrieves a User resource.",
+                "operationId": "6af5a0b54024d90a06618a413087144e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "username": {
+                                            "type": "string",
+                                            "example": "username"
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "example": "email@example.com"
+                                        },
+                                        "lastName": {
+                                            "type": "string",
+                                            "example": "Last Name"
+                                        },
+                                        "firstName": {
+                                            "type": "string",
+                                            "example": "First Name"
+                                        },
+                                        "phone": {
+                                            "type": "string",
+                                            "example": "237600000000"
+                                        },
+                                        "locale": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "sexe": {
+                                            "type": "string",
+                                            "example": "M"
+                                        },
+                                        "avatar": {
+                                            "description": "URL of the avatar image",
+                                            "type": "string",
+                                            "example": "/uploads/avatars/uniqueid.jpg"
+                                        },
+                                        "about": {
+                                            "type": "string",
+                                            "example": "About"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Removes the User resource.",
+                "operationId": "64353def8cd978354d4d044ca8e1e5e7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Success 204: No Content"
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Updates the User resource.",
+                "operationId": "00f8f1a68ec6433dbdfd3cb4ca60436b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "username"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "email@example.com"
+                                    },
+                                    "lastName": {
+                                        "type": "string",
+                                        "example": "Last Name"
+                                    },
+                                    "firstName": {
+                                        "type": "string",
+                                        "example": "First Name"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "237600000000"
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "example": "en"
+                                    },
+                                    "sexe": {
+                                        "type": "string",
+                                        "example": "M"
+                                    },
+                                    "avatar": {
+                                        "description": "User avatar image",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "about": {
+                                        "type": "string",
+                                        "example": "About"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User partially updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "username": {
+                                            "type": "string",
+                                            "example": "username"
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "example": "email@example.com"
+                                        },
+                                        "lastName": {
+                                            "type": "string",
+                                            "example": "Last Name"
+                                        },
+                                        "firstName": {
+                                            "type": "string",
+                                            "example": "First Name"
+                                        },
+                                        "phone": {
+                                            "type": "string",
+                                            "example": "237600000000"
+                                        },
+                                        "locale": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "sexe": {
+                                            "type": "string",
+                                            "example": "M"
+                                        },
+                                        "avatar": {
+                                            "description": "URL of the avatar image",
+                                            "type": "string",
+                                            "example": "/uploads/avatars/uniqueid.jpg"
+                                        },
+                                        "about": {
+                                            "type": "string",
+                                            "example": "About"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Retrieves the collection of User resources.",
+                "operationId": "59b28a9e897e4d5beb6bb6ead85760a4",
+                "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC"
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "The search string used to filter the results.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "username": {
+                                                        "type": "string",
+                                                        "example": "username"
+                                                    },
+                                                    "email": {
+                                                        "type": "string",
+                                                        "example": "email@example.com"
+                                                    },
+                                                    "lastName": {
+                                                        "type": "string",
+                                                        "example": "Last Name"
+                                                    },
+                                                    "firstName": {
+                                                        "type": "string",
+                                                        "example": "First Name"
+                                                    },
+                                                    "phone": {
+                                                        "type": "string",
+                                                        "example": "237600000000"
+                                                    },
+                                                    "locale": {
+                                                        "type": "string",
+                                                        "example": "en"
+                                                    },
+                                                    "sexe": {
+                                                        "type": "string",
+                                                        "example": "M"
+                                                    },
+                                                    "avatar": {
+                                                        "description": "URL of the avatar image",
+                                                        "type": "string",
+                                                        "example": "/uploads/avatars/uniqueid.jpg"
+                                                    },
+                                                    "about": {
+                                                        "type": "string",
+                                                        "example": "About"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Creates a User resource.",
+                "operationId": "b7ae525f273884a484aa5eef205bdb0b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "username"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "email@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "********"
+                                    },
+                                    "lastName": {
+                                        "type": "string",
+                                        "example": "Last Name"
+                                    },
+                                    "firstName": {
+                                        "type": "string",
+                                        "example": "First Name"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "237600000000"
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "example": "en"
+                                    },
+                                    "sexe": {
+                                        "type": "string",
+                                        "example": "M"
+                                    },
+                                    "about": {
+                                        "type": "string",
+                                        "example": "About"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "username": {
+                                            "type": "string",
+                                            "example": "username"
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "example": "email@example.com"
+                                        },
+                                        "lastName": {
+                                            "type": "string",
+                                            "example": "Last Name"
+                                        },
+                                        "firstName": {
+                                            "type": "string",
+                                            "example": "First Name"
+                                        },
+                                        "phone": {
+                                            "type": "string",
+                                            "example": "237600000000"
+                                        },
+                                        "locale": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "sexe": {
+                                            "type": "string",
+                                            "example": "M"
+                                        },
+                                        "about": {
+                                            "type": "string",
+                                            "example": "About"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter your JWT token for authentication",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Log"
+        },
+        {
+            "name": "Role"
+        },
+        {
+            "name": "User"
+        }
+    ]
+}

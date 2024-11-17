@@ -3,3 +3,63 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+
+# Routes pour l'authetification
+app_login:
+    path: /login
+
+# Routes pour Swagger UI du module Calendar
+app_swagger_calendar:
+    path: /calendar
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/calendar.html.twig'
+
+# Routes pour Swagger UI du module Chat
+app_swagger_chat:
+    path: /chat
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/chat.html.twig'
+
+# Routes pour Swagger UI du module Core
+app_swagger_core:
+    path: /core
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/core.html.twig'
+
+# Routes pour Swagger UI du module Ecommerce
+app_swagger_ecommerce:
+    path: /ecommerce
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/ecommerce.html.twig'
+
+# Routes pour Swagger UI du module Event
+app_swagger_event:
+    path: /event
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/event.html.twig'
+
+# Routes pour Swagger UI du module Kanban
+app_swagger_kanban:
+    path: /kanban
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/kanban.html.twig'
+
+# Routes pour Swagger UI du module Project
+app_swagger_project:
+    path: /project
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/project.html.twig'
+
+# Routes pour Swagger UI du module Social
+app_swagger_social:
+    path: /social
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: 'swagger-ui/social.html.twig'

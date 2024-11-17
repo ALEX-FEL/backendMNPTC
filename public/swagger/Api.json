@@ -1,0 +1,8 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "APIs Documentation",
+        "description": "Documentation for ERP APIs.",
+        "version": "1.0.0"
+    }
+}

@@ -2,28 +2,124 @@ security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    role_hierarchy:
+        ROLE_ADMIN:         [ ROLE_USER ]
+        ROLE_SUPER_ADMIN:   [ ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH ]
+
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        # used to reload user from session & other features (e.g. switch_user)
+        app_user_provider:
+            # Définir ici ton provider utilisateur, par exemple :
+            entity:
+                class: App\Entity\Core\User
+                property: username
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+        
+        login:
+            pattern: ^/login
+            stateless: true # Pas de session
+            provider: app_user_provider
+            # Gère l'authentification via JSON Login pour obtenir le token
+            json_login:
+                check_path: /login
+                username_path: username
+                password_path: password
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+            # configure the maximum login attempts in a custom period of time
+            login_throttling:
+                max_attempts: 3
+                interval: '10 minutes'
+        
+        # Firewall principal pour l'API (app_login)
+        # Firewall principal pour les API du module Calendar
+        app_calendar:
+            pattern:   ^/calendar # Toutes les routes de l'API Calendar sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+        # Firewall principal pour les API du module Chat
+        app_chat:
+            pattern:   ^/chat # Toutes les routes de l'API Chat sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+        # Firewall principal pour les API du module Core
+        app_core:
+            pattern:   ^/core # Toutes les routes de l'API Core sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+        # Firewall principal pour les API du module Ecommerce
+        app_ecommerce:
+            pattern:   ^/ecommerce # Toutes les routes de l'API Ecommerce sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+        # Firewall principal pour les API du module Event
+        app_event:
+            pattern:   ^/event # Toutes les routes de l'API Event sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+        # Firewall principal pour les API du module Kanban
+        app_kanban:
+            pattern:   ^/kanban # Toutes les routes de l'API Kanban sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+        # Firewall principal pour les API du module Project
+        app_project:
+            pattern:   ^/project # Toutes les routes de l'API Project sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+        # Firewall principal pour les API du module Social
+        app_social:
+            pattern:   ^/social # Toutes les routes de l'API Social sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+
+        # Firewall pour les utilisateurs réguliers (app_login)
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
 
             # https://symfony.com/doc/current/security/impersonating_user.html
             # switch_user: true
+            # switch_user: { role: CAN_SWITCH_USER }
+            # https://127.0.0.1:8000/?_switch_user=username
+
+            # # configure the maximum login attempts in a custom period of time
+            # login_throttling:
+            #     max_attempts: 3
+            #     interval: '15 minutes'
 
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
+        # - { path: ^/, roles: IS_AUTHENTICATED_ANONYMOUSLY }
+        # 
+        # - { path: ^/calendar, roles: ROLE_ADMIN }
+        # - { path: ^/chat, roles: ROLE_ADMIN }
+        # - { path: ^/core, roles: ROLE_ADMIN }
+        # - { path: ^/ecommerce, roles: ROLE_ADMIN }
+        # - { path: ^/event, roles: ROLE_ADMIN }
+        # - { path: ^/kanban, roles: ROLE_ADMIN }
+        # - { path: ^/project, roles: ROLE_ADMIN }
+        # - { path: ^/social, roles: ROLE_ADMIN }
+        # 
+        - { path: ^/calendar/, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/chat/, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/core/, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/ecommerce/, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/event/, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/kanban/, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/project/, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/social/, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
     security:
