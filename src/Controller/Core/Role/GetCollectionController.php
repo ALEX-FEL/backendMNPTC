@@ -33,25 +33,32 @@ class GetCollectionController extends AbstractController
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         parameters: [
             new OA\Parameter(
+                name: 'is_delete',
+                in: 'query',
+                required: false,
+                description: 'Use "true", or "false".',
+                schema: new OA\Schema(type: 'string', enum: ['true', 'false'], default: null)
+            ),
+            new OA\Parameter(
                 name: 'order_by',
                 in: 'query',
                 required: false,
                 description: 'Specify the sort direction relative to the creation date. Use "ASC" or "DESC".',
-                schema: new OA\Schema(type: 'string', default: 'DESC')
+                schema: new OA\Schema(type: 'string', enum: ['DESC', 'ASC'], default: 'DESC')
             ),
             new OA\Parameter(
                 name: 'start_date',
                 in: 'query',
                 required: false,
                 description: 'Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).',
-                schema: new OA\Schema(type: 'string', format: 'date', default: null)
+                schema: new OA\Schema(type: 'string', format: 'date', default: NULL)
             ),
             new OA\Parameter(
                 name: 'end_date',
                 in: 'query',
                 required: false,
                 description: 'Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).',
-                schema: new OA\Schema(type: 'string', format: 'date', default: null)
+                schema: new OA\Schema(type: 'string', format: 'date', default: NULL)
             ),
             new OA\Parameter(
                 name: 'page',
@@ -72,7 +79,7 @@ class GetCollectionController extends AbstractController
                 in: 'query',
                 required: false,
                 description: 'The search string used to filter the results.',
-                schema: new OA\Schema(type: 'string', default: null)
+                schema: new OA\Schema(type: 'string', default: NULL)
             )
         ],
         responses: [
@@ -102,24 +109,17 @@ class GetCollectionController extends AbstractController
                     ]
                 )
             ),
-            new OA\Response(response: 404, description: 'Not Found.'),
+            new OA\Response(response: 404, description: 'Error 404: Not Found.'),
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        if (!$this->isGranted('ROLE_ADMIN') && !$this->accessChecker->access($this->getUser(), 'PatchUser')) {
-            return $this->json(['error' => 'Error 403: Access denied.'], 403);
-        }
+        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'GetCollectionRole');
 
         // Appeler le service pour récupérer les données avec pagination et recherche
         $data = $this->crudService->getCollectionEntity(Role::class, $request, ['search']);
-
-        // 404 Not Found: Si la ressource n'existe pas.
-        if (!$data) {
-            return $this->json(['error' => 'Error 404: Not Found.'], 404);
-        }
 
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'GetCollection:Role']);

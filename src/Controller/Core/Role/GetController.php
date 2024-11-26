@@ -24,7 +24,7 @@ class GetController extends AbstractController
         $this->accessChecker = $accessChecker;
     }
 
-    #[Route('/core/roles/{id<[0-9]+>}', name: 'app_core_roles_get', methods: ['GET'])]
+    #[Route('/core/roles/{id<([1-9][0-9]*)>}', name: 'app_core_roles_get', methods: ['GET'])]
     #[OA\Get(
         path: '/core/roles/{id}',
         summary: 'Retrieves a Role resource.',
@@ -54,24 +54,17 @@ class GetController extends AbstractController
                     ]
                 )
             ),
-            new OA\Response(response: 404, description: 'Not Found.'),
+            new OA\Response(response: 404, description: 'Error 404: Not Found.'),
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
     public function data(int $id): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        if (!$this->isGranted('ROLE_ADMIN') && !$this->accessChecker->access($this->getUser(), 'PatchUser')) {
-            return $this->json(['error' => 'Error 403: Access denied.'], 403);
-        }
+        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'GetRole');
         
         // Appeler le service pour récupérer les données
         $data = $this->crudService->getEntity(Role::class, $id);
-
-        // 404 Not Found: Si la ressource n'existe pas.
-        if (!$data) {
-            return $this->json(['error' => 'Error 404: Not Found.'], 404);
-        }
 
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'Get:Role']);

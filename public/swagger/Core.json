@@ -26,7 +26,11 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "default": "DESC"
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
                         }
                     },
                     {
@@ -157,10 +161,10 @@
                         }
                     },
                     "404": {
-                        "description": "Logs not found."
+                        "description": "Error 404: Not Found."
                     },
                     "401": {
-                        "description": "Unauthorized access."
+                        "description": "Error 401: Unauthorized access."
                     }
                 },
                 "security": [
@@ -224,7 +228,7 @@
                         }
                     },
                     "404": {
-                        "description": "Not Found."
+                        "description": "Error 404: Not Found."
                     },
                     "401": {
                         "description": "Error 401: Unauthorized access."
@@ -368,13 +372,31 @@
                 "operationId": "0b3fcf604b0d5290100a51952228d634",
                 "parameters": [
                     {
+                        "name": "is_delete",
+                        "in": "query",
+                        "description": "Use \"true\", or \"false\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
                         "name": "order_by",
                         "in": "query",
                         "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "default": "DESC"
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
                         }
                     },
                     {
@@ -486,7 +508,7 @@
                         }
                     },
                     "404": {
-                        "description": "Not Found."
+                        "description": "Error 404: Not Found."
                     },
                     "401": {
                         "description": "Error 401: Unauthorized access."
@@ -558,6 +580,118 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/change-password": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Change the password of the logged in user.",
+                "operationId": "10cdb7fc363b06847af8dbeae1ff1ebc",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "currentPassword": {
+                                        "type": "string",
+                                        "example": "87654321"
+                                    },
+                                    "newPassword": {
+                                        "type": "string",
+                                        "example": "12345678"
+                                    },
+                                    "repeatPassword": {
+                                        "type": "string",
+                                        "example": "12345678"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User partially updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "username": {
+                                            "type": "string",
+                                            "example": "username"
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "example": "email@example.com"
+                                        },
+                                        "lastName": {
+                                            "type": "string",
+                                            "example": "Last Name"
+                                        },
+                                        "firstName": {
+                                            "type": "string",
+                                            "example": "First Name"
+                                        },
+                                        "phone": {
+                                            "type": "string",
+                                            "example": "237600000000"
+                                        },
+                                        "locale": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "sexe": {
+                                            "type": "string",
+                                            "example": "M"
+                                        },
+                                        "avatar": {
+                                            "description": "URL of the avatar image",
+                                            "type": "string",
+                                            "example": "/uploads/avatars/uniqueid.jpg"
+                                        },
+                                        "about": {
+                                            "type": "string",
+                                            "example": "About"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
                     },
                     "400": {
                         "description": "Error 400: Bad Request."
@@ -656,40 +790,6 @@
                         }
                     },
                     "404": {
-                        "description": "Not Found."
-                    },
-                    "401": {
-                        "description": "Error 401: Unauthorized access."
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "delete": {
-                "tags": [
-                    "User"
-                ],
-                "summary": "Removes the User resource.",
-                "operationId": "64353def8cd978354d4d044ca8e1e5e7",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "The entity ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "Success 204: No Content"
-                    },
-                    "404": {
                         "description": "Error 404: Not Found."
                     },
                     "401": {
@@ -702,12 +802,12 @@
                     }
                 ]
             },
-            "patch": {
+            "post": {
                 "tags": [
                     "User"
                 ],
                 "summary": "Updates the User resource.",
-                "operationId": "00f8f1a68ec6433dbdfd3cb4ca60436b",
+                "operationId": "f369e55d4630b49761cdd45abbd7b2a2",
                 "parameters": [
                     {
                         "name": "id",
@@ -722,7 +822,7 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
                                 "properties": {
                                     "username": {
@@ -847,6 +947,40 @@
                         "bearerAuth": []
                     }
                 ]
+            },
+            "delete": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Removes the User resource.",
+                "operationId": "64353def8cd978354d4d044ca8e1e5e7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Success 204: No Content"
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/core/users": {
@@ -858,13 +992,45 @@
                 "operationId": "59b28a9e897e4d5beb6bb6ead85760a4",
                 "parameters": [
                     {
+                        "name": "is_delete",
+                        "in": "query",
+                        "description": "Use \"true\", or \"false\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "is_verified",
+                        "in": "query",
+                        "description": "Use \"true\", or \"false\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
                         "name": "order_by",
                         "in": "query",
                         "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "default": "DESC"
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
                         }
                     },
                     {
@@ -1005,7 +1171,7 @@
                         }
                     },
                     "404": {
-                        "description": "Not Found."
+                        "description": "Error 404: Not Found."
                     },
                     "401": {
                         "description": "Error 401: Unauthorized access."
@@ -1026,7 +1192,7 @@
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
                                 "properties": {
                                     "username": {
@@ -1036,10 +1202,6 @@
                                     "email": {
                                         "type": "string",
                                         "example": "email@example.com"
-                                    },
-                                    "password": {
-                                        "type": "string",
-                                        "example": "********"
                                     },
                                     "lastName": {
                                         "type": "string",
@@ -1060,6 +1222,11 @@
                                     "sexe": {
                                         "type": "string",
                                         "example": "M"
+                                    },
+                                    "avatar": {
+                                        "description": "User avatar image",
+                                        "type": "string",
+                                        "format": "binary"
                                     },
                                     "about": {
                                         "type": "string",
@@ -1109,6 +1276,11 @@
                                         "sexe": {
                                             "type": "string",
                                             "example": "M"
+                                        },
+                                        "avatar": {
+                                            "description": "URL of the avatar image",
+                                            "type": "string",
+                                            "example": "/uploads/avatars/uniqueid.jpg"
                                         },
                                         "about": {
                                             "type": "string",

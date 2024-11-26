@@ -31,14 +31,22 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    # Gère le succès de l'authentification via JWT: personnaliser la réponse envoyée au client après une authentification réussie.
     App\Security\JWTAuthenticationSuccessHandler:
         tags:
             - { name: 'kernel.event_listener', event: lexik_jwt_authentication.on_authentication_success, method: onAuthenticationSuccess }
 
-    App\EventListener\Security\JWTCreatedListener:
+    # Écouteur d'événements : Gère la création d'un JWT (JSON Web Token) et effectue des vérifications sur l'utilisateur
+    App\EventListener\JWTCreatedListener:
         tags:
             - { name: kernel.event_listener, event: lexik_jwt_authentication.on_jwt_created, method: onJWTCreated }
 
-    App\EventSubscriber\Security\ExceptionSubscriber:
+    # Subscriber d'événements : Gère les exceptions personnalisées pour fournir des réponses adaptées.
+    App\EventSubscriber\CustomExceptionSubscriber:
+        tags:
+            - { name: kernel.event_subscriber }
+
+    # Subscriber d'événements : Gère les exceptions système pour fournir des réponses adaptées.
+    App\EventSubscriber\SystemExceptionSubscriber:
         tags:
             - { name: kernel.event_subscriber }

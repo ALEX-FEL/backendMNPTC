@@ -6,27 +6,43 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTCreatedEvent;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\AuthenticationSuccessEvent;
 
+/**
+ * Security JWTAuthenticationSuccessHandler
+ *
+ * Gère le succès de l'authentification via JWT.
+ * Cette classe est utilisée pour personnaliser la réponse envoyée au client après une authentification réussie.
+ * Généralement, elle renvoie un JWT au client dans les en-têtes ou le corps de la réponse.
+ */
 class JWTAuthenticationSuccessHandler
 {
+    /**
+     * Méthode appelée lorsque l'authentification réussit.
+     * Permet de modifier les données renvoyées après une authentification avec succès.
+     *
+     * @param AuthenticationSuccessEvent $event L'événement déclenché lors de l'authentification réussie.
+     */
     public function onAuthenticationSuccess(AuthenticationSuccessEvent $event)
     {
-        // Get the user from the authentication success event
+        // Récupère l'utilisateur authentifié depuis l'événement
         $user = $event->getUser();
 
-        // Check if the user is an instance of UserInterface (which it should be)
+        // Vérifie si l'utilisateur est une instance de UserInterface (requis par le système d'authentification)
         if (!$user instanceof UserInterface) {
+            // Si ce n'est pas le cas, on quitte la méthode sans effectuer d'action
             return;
         }
 
-        // Get the existing data (JWT token)
+        // Récupère les données actuelles de la réponse, qui contiennent généralement le token JWT
         $data = $event->getData();
 
-        // Add additional information to the response (ID and roles)
-        // $data['id'] = $user->getId();
-        // $data['locale'] = $user->getLocale();
-        $data['roles'] = $user->getRoles();
+        // Ajoute des informations supplémentaires à la réponse
+        // Exemple : Ajouter l'ID de l'utilisateur et sa langue (locale)
+        // Décommenter si nécessaire pour inclure ces champs
+        // $data['id'] = $user->getId();            // Ajout de l'ID utilisateur
+        // $data['locale'] = $user->getLocale();    // Ajout de la langue préférée de l'utilisateur
+        $data['roles'] = $user->getRoles();         // Ajout des rôles de l'utilisateur à la réponse
 
-        // Update the response data
+        // Met à jour les données de la réponse avec les informations ajoutées
         $event->setData($data);
     }
 }

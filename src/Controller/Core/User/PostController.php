@@ -5,6 +5,7 @@ namespace App\Controller\Core\User;
 use App\Entity\Core\User;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
+use App\Service\Core\FileService;
 use App\Service\Core\FunctionService;
 use App\Service\Security\AccessChecker;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,15 +16,18 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "User")]
 class PostController extends AbstractController
 {
+    private FileService $fileService;
     private CrudService $crudService;
     private AccessChecker $accessChecker;
     private FunctionService $functionService;
 
     public function __construct(
+        FileService $fileService,
         CrudService $crudService,
         AccessChecker $accessChecker,
         FunctionService $functionService,
     ) {
+        $this->fileService = $fileService;
         $this->crudService = $crudService;
         $this->accessChecker = $accessChecker;
         $this->functionService = $functionService;
@@ -37,18 +41,22 @@ class PostController extends AbstractController
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
-                type: 'object',
-                properties: [
-                    new OA\Property(property: 'username', type: 'string', example: 'username'),
-                    new OA\Property(property: 'email', type: 'string', example: 'email@example.com'),
-                    new OA\Property(property: 'lastName', type: 'string', example: 'Last Name'),
-                    new OA\Property(property: 'firstName', type: 'string', example: 'First Name'),
-                    new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
-                    new OA\Property(property: 'locale', type: 'string', example: 'en'),
-                    new OA\Property(property: 'sexe', type: 'string', example: 'M'),
-                    new OA\Property(property: 'about', type: 'string', example: 'About')
-                ]
+            content: new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'username', type: 'string', example: 'username'),
+                        new OA\Property(property: 'email', type: 'string', example: 'email@example.com'),
+                        new OA\Property(property: 'lastName', type: 'string', example: 'Last Name'),
+                        new OA\Property(property: 'firstName', type: 'string', example: 'First Name'),
+                        new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
+                        new OA\Property(property: 'locale', type: 'string', example: 'en'),
+                        new OA\Property(property: 'sexe', type: 'string', example: 'M'),
+                        new OA\Property(property: 'avatar', type: 'string', format: 'binary', description: 'User avatar image'),
+                        new OA\Property(property: 'about', type: 'string', example: 'About')
+                    ]
+                )
             )
         ),
         responses: [
@@ -66,6 +74,7 @@ class PostController extends AbstractController
                         new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
                         new OA\Property(property: 'locale', type: 'string', example: 'en'),
                         new OA\Property(property: 'sexe', type: 'string', example: 'M'),
+                        new OA\Property(property: 'avatar', type: 'string', example: '/uploads/avatars/uniqueid.jpg', description: 'URL of the avatar image'),
                         new OA\Property(property: 'about', type: 'string', example: 'About'),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
@@ -79,35 +88,34 @@ class PostController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        if (!$this->isGranted('ROLE_ADMIN') && !$this->accessChecker->access($this->getUser(), 'PatchUser')) {
-            return $this->json(['error' => 'Error 403: Access denied.'], 403);
-        }
+        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'PostUser');
 
         // Récupérer les données
-        $data = json_decode($request->getContent(), true);
+        $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
 
-        // Exclure certains champs non modifiables
-        $excludedFields = ['password', 'roles', 'createdAt', 'updatedAt']; // Ajouter d'autres champs si nécessaire
-        foreach ($excludedFields as $field) {
-            if (array_key_exists($field, $data)) {
-                unset($data[$field]);
-            }
-        }
+        // Vérification si les données sont valides
+        $this->crudService->entityValide($data, ['username', 'password', 'lastName']);
+
+        // Vérifier si l'entité existe déjà
+        $this->crudService->entityVerified(User::class, ['username' => $data['username']]);
+
+        // Exclure les champs non modifiables
+        $data = $this->functionService->excludeFields($data, ['password', 'roles', 'createdAt', 'updatedAt']);
 
         // Generate a random 10 character password
         $data['password'] = $this->functionService->generatePassword(); // doit etre transmis par mail a l'admin
 
-        // Vérification si les données sont valides
-        if (empty($data['username']) || empty($data['password']) || empty($data['lastName'])) {
-            return $this->json(['error' => 'Error 400: Bad Request.'], 400);
-        }
-
         // Poster l'entité avec les données reçues
         try {
             $entity = new User();
+            // Gestion de l'avatar
+            $filePath = $this->fileService->uploadFile($this->getParameter('uploads_core_avatars_directory'), $request->files->get('avatar'));
+            if ($filePath) {
+                $data['avatar'] = $this->getParameter('uploads_core_avatars') . $filePath;
+            }
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
-            return $this->json(['error' => 'Error 500: ' . $e->getMessage()], 500);
+            return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
         // Retourner la réponse JSON

@@ -24,7 +24,7 @@ class DeleteController extends AbstractController
         $this->accessChecker = $accessChecker;
     }
 
-    #[Route('/core/roles/{id<[0-9]+>}', name: 'app_core_roles_delete', methods: ['DELETE'])]
+    #[Route('/core/roles/{id<([1-9][0-9]*)>}', name: 'app_core_roles_delete', methods: ['DELETE'])]
     #[OA\Delete(
         path: '/core/roles/{id}',
         summary: 'Removes the Role resource.',
@@ -48,19 +48,12 @@ class DeleteController extends AbstractController
     public function data(int $id): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        if (!$this->isGranted('ROLE_ADMIN') && !$this->accessChecker->access($this->getUser(), 'PatchUser')) {
-            return $this->json(['error' => 'Error 403: Access denied.'], 403);
-        }
+        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'DeleteRole');
         
         // Utiliser le service pour supprimer l'utilisateur
-        $data = $this->crudService->deleteEntity(Role::class, $id);
-
-        // 404 Not Found: Si la ressource n'existe pas.
-        if (!$data) {
-            return $this->json(['error' => 'Error 404: Not Found.'], 404);
-        }
+        $this->crudService->deleteEntity(Role::class, $id);
 
         // Retourner la réponse JSON
-        return $this->json(null, 204, []);
+        return $this->json(['code' => 204, 'message' => 'Delete successfully'], 204);
     }
 }

@@ -5,7 +5,10 @@ namespace App\Controller\Core\User;
 use App\Entity\Core\User;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
+use App\Service\Core\FileService;
+use App\Service\Core\FunctionService;
 use App\Service\Security\AccessChecker;
+use App\Exception\EntityNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,19 +17,25 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "User")]
 class PatchController extends AbstractController
 {
+    private FileService $fileService;
     private CrudService $crudService;
     private AccessChecker $accessChecker;
+    private FunctionService $functionService;
 
     public function __construct(
+        FileService $fileService,
         CrudService $crudService,
         AccessChecker $accessChecker,
+        FunctionService $functionService,
     ) {
+        $this->fileService = $fileService;
         $this->crudService = $crudService;
         $this->accessChecker = $accessChecker;
+        $this->functionService = $functionService;
     }
 
-    #[Route('/core/users/{id<[0-9]+>}', name: 'app_core_users_patch', methods: ['PATCH'])]
-    #[OA\Patch(
+    #[Route('/core/users/{id<([1-9][0-9]*)>}', name: 'app_core_users_patch', methods: ['POST'])]
+    #[OA\Post(
         path: '/core/users/{id}',
         summary: 'Updates the User resource.',
         tags: ['User'],
@@ -42,19 +51,22 @@ class PatchController extends AbstractController
         ],
         requestBody: new OA\RequestBody(
             required: true,
-            content: new OA\JsonContent(
-                type: 'object',
-                properties: [
-                    new OA\Property(property: 'username', type: 'string', example: 'username'),
-                    new OA\Property(property: 'email', type: 'string', example: 'email@example.com'),
-                    new OA\Property(property: 'lastName', type: 'string', example: 'Last Name'),
-                    new OA\Property(property: 'firstName', type: 'string', example: 'First Name'),
-                    new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
-                    new OA\Property(property: 'locale', type: 'string', example: 'en'),
-                    new OA\Property(property: 'sexe', type: 'string', example: 'M'),
-                    new OA\Property(property: 'avatar', type: 'string', format: 'binary', description: 'User avatar image'),
-                    new OA\Property(property: 'about', type: 'string', example: 'About')
-                ]
+            content: new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'username', type: 'string', example: 'username'),
+                        new OA\Property(property: 'email', type: 'string', example: 'email@example.com'),
+                        new OA\Property(property: 'lastName', type: 'string', example: 'Last Name'),
+                        new OA\Property(property: 'firstName', type: 'string', example: 'First Name'),
+                        new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
+                        new OA\Property(property: 'locale', type: 'string', example: 'en'),
+                        new OA\Property(property: 'sexe', type: 'string', example: 'M'),
+                        new OA\Property(property: 'avatar', type: 'string', format: 'binary', description: 'User avatar image'),
+                        new OA\Property(property: 'about', type: 'string', example: 'About')
+                    ]
+                )
             )
         ),
         responses: [
@@ -87,33 +99,41 @@ class PatchController extends AbstractController
     public function data(Request $request, User $entity = null): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        if (!$this->isGranted('ROLE_ADMIN') && !$this->accessChecker->access($this->getUser(), 'PatchUser')) {
-            return $this->json(['error' => 'Error 403: Access denied.'], 403);
-        }
+        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'PatchUser');
 
         // 404 Not Found: Si la ressource n'existe pas.
         if (!$entity) {
-            return $this->json(['error' => 'Error 404: Not Found.'], 404);
+            throw new EntityNotFoundException();
         }
 
         // Récupérer les données
-        $data = json_decode($request->getContent(), true);
+        $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
 
         // Vérification si les données sont valides
-        if (!$data) {
-            return $this->json(['error' => 'Error 400: Invalid data.'], 400);
-        }
-        // Exclure certains champs non modifiables
-        $excludedFields = ['password', 'roles', 'createdAt', 'updatedAt']; // Ajouter d'autres champs si nécessaire
-        foreach ($excludedFields as $field) {
-            if (array_key_exists($field, $data)) {
-                unset($data[$field]);
+        $this->crudService->entityValide($data, []);
+
+        // Vérifier si l'entité existe déjà avec un autre 'username', en excluant l'entité actuelle par son ID
+        $this->crudService->entityVerified(User::class, ['username' => $data['username']], $entity->getId());
+
+        // Exclure les champs non modifiables
+        $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
+
+        // Gestion de l'avatar{
+        if ($request->files->get('avatar')) {
+            // Supprimez l'ancien fichier s'il existe
+            if ($entity->getAvatar()) {
+                $this->fileService->removeFile($this->getParameter('kernel.project_dir') . '/public' . $entity->getAvatar());
+            }
+            // Téléchargez le nouveau fichier
+            $filePath = $this->fileService->uploadFile($this->getParameter('uploads_core_avatars_directory'), $request->files->get('avatar'));
+            if ($filePath) {
+                $data['avatar'] = $this->getParameter('uploads_core_avatars') . $filePath;
             }
         }
 
         // Mettre à jour l'entité avec les données reçues
         try {
-            $data = $this->crudService->patchEntity($entity, $data);
+            $data = $this->crudService->patchEntity($entity, $data, true);
         } catch (\Exception $e) {
             return $this->json(['error' => 'Error 500: ' . $e->getMessage()], 500);
         }

@@ -5,10 +5,11 @@ namespace App\Controller\Core\Role;
 use App\Entity\Core\Role;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
+use App\Service\Core\FunctionService;
 use App\Service\Security\AccessChecker;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[OA\Tag(name: "Role")]
@@ -16,13 +17,16 @@ class PostController extends AbstractController
 {
     private CrudService $crudService;
     private AccessChecker $accessChecker;
+    private FunctionService $functionService;
 
     public function __construct(
         crudService $crudService,
         AccessChecker $accessChecker,
+        FunctionService $functionService,
     ) {
         $this->crudService = $crudService;
         $this->accessChecker = $accessChecker;
+        $this->functionService = $functionService;
     }
 
     #[Route('/core/roles', name: 'app_core_roles_post', methods: ['POST'])]
@@ -63,24 +67,26 @@ class PostController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        if (!$this->isGranted('ROLE_ADMIN') && !$this->accessChecker->access($this->getUser(), 'PatchUser')) {
-            return $this->json(['error' => 'Error 403: Access denied.'], 403);
-        }
+        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'PostRole');
 
         // Récupérer les données
         $data = json_decode($request->getContent(), true);
 
         // Vérification si les données sont valides
-        if (empty($data['name'])) {
-            return $this->json(['error' => 'Error 400: Bad Request.'], 400);
-        }
+        $this->crudService->entityValide($data, ['name']);
+
+        // Vérifier si l'entité existe déjà
+        $this->crudService->entityVerified(Role::class, ['name' => $data['name']]);
+
+        // Exclure les champs non modifiables
+        $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
 
         // Poster l'entité avec les données reçues
         try {
             $entity = new Role();
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
-            return $this->json(['error' => 'Error 500: ' . $e->getMessage()], 500);
+            return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
         // Retourner la réponse JSON
