@@ -35,9 +35,9 @@ class Role
     #[Groups(['GetCollection:Role', 'Get:Role'])]
     private ?string $description = null;
 
-    #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    #[Groups(['Get:Role'])]
-    private ?bool $isDelete = false;
+    // #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
+    // #[Groups(['Get:Role'])]
+    // private ?bool $isDelete = false;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
@@ -220,20 +220,20 @@ class Role
         return $this;
     }
 
-    public function isDelete(): ?bool
-    {
-        return $this->isDelete;
-    }
+    // public function isDelete(): ?bool
+    // {
+    //     return $this->isDelete;
+    // }
 
-    public function getDelete(): ?bool
-    {
-        return $this->isDelete;
-    }
+    // public function getDelete(): ?bool
+    // {
+    //     return $this->isDelete;
+    // }
 
-    public function setDelete(?bool $isDelete): static
-    {
-        $this->isDelete = $isDelete;
+    // public function setDelete(?bool $isDelete): static
+    // {
+    //     $this->isDelete = $isDelete;
 
-        return $this;
-    }
+    //     return $this;
+    // }
 }

@@ -32,9 +32,9 @@ class RoleAccess
     #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
     private ?Access $access = null;
 
-    #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    #[Groups(['Get:RoleAccess'])]
-    private ?bool $isDelete = false;
+    // #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
+    // #[Groups(['Get:RoleAccess'])]
+    // private ?bool $isDelete = false;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
     #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
@@ -119,20 +119,20 @@ class RoleAccess
         return $this;
     }
 
-    public function isDelete(): ?bool
-    {
-        return $this->isDelete;
-    }
+    // public function isDelete(): ?bool
+    // {
+    //     return $this->isDelete;
+    // }
 
-    public function getDelete(): ?bool
-    {
-        return $this->isDelete;
-    }
+    // public function getDelete(): ?bool
+    // {
+    //     return $this->isDelete;
+    // }
 
-    public function setDelete(?bool $isDelete): static
-    {
-        $this->isDelete = $isDelete;
+    // public function setDelete(?bool $isDelete): static
+    // {
+    //     $this->isDelete = $isDelete;
 
-        return $this;
-    }
+    //     return $this;
+    // }
 }
