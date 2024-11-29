@@ -5,6 +5,7 @@ namespace App\Service\Security;
 use App\Entity\Core\User;
 use App\Exception\AccessDeniedException;
 use App\Repository\Core\AccessRepository;
+use App\Exception\ChangePasswordException;
 use App\Repository\Core\RoleAccessRepository;
 
 /**
@@ -36,21 +37,26 @@ class AccessChecker
     /**
      * Vérifie si un utilisateur a les droits nécessaires pour accéder à une page ou ressource.
      *
-     * @param bool   $isGranted   Indique si un accès explicite est déjà accordé.
      * @param User   $user        L'utilisateur dont l'accès est à vérifier.
+     * @param bool   $isGranted   Indique si un accès explicite est déjà accordé.
      * @param string $accessPage  Le nom de la page ou de la ressource cible.
      *
      * @throws AccessDeniedException Si l'accès est refusé.
      */
-    public function checker(bool $isGranted, User $user, string $accessPage): void
+    public function checker(User $user, bool $isGranted, string $accessPage): void
     {
         // Vérifie les prérequis d'accès pour l'utilisateur
         if (!$user || !$user->isVerified() || $user->isDelete()) {
             throw new AccessDeniedException();
         }
+
         // Vérifie les droits d'accès spécifiques si nécessaire
         if (!$isGranted && !$this->access($user, $accessPage)) {
             throw new AccessDeniedException();
+        }
+
+        if ($user->isFirstLogin()) {
+            throw new ChangePasswordException();
         }
     }
 

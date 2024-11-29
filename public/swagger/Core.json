@@ -66,6 +66,17 @@
                         }
                     },
                     {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on creation date (format: YYYY-MM-DD).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "description": "The page number for pagination.",
@@ -372,20 +383,6 @@
                 "operationId": "0b3fcf604b0d5290100a51952228d634",
                 "parameters": [
                     {
-                        "name": "is_delete",
-                        "in": "query",
-                        "description": "Use \"true\", or \"false\".",
-                        "required": false,
-                        "schema": {
-                            "type": "string",
-                            "default": null,
-                            "enum": [
-                                "true",
-                                "false"
-                            ]
-                        }
-                    },
-                    {
                         "name": "order_by",
                         "in": "query",
                         "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
@@ -414,6 +411,17 @@
                         "name": "end_date",
                         "in": "query",
                         "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on creation date (format: YYYY-MM-DD).",
                         "required": false,
                         "schema": {
                             "type": "string",
@@ -610,9 +618,9 @@
                                 "properties": {
                                     "currentPassword": {
                                         "type": "string",
-                                        "example": "87654321"
+                                        "example": "1234"
                                     },
-                                    "newPassword": {
+                                    "password": {
                                         "type": "string",
                                         "example": "12345678"
                                     },
@@ -633,56 +641,13 @@
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "id": {
+                                        "code": {
                                             "type": "integer",
-                                            "example": 1
+                                            "example": 200
                                         },
-                                        "username": {
+                                        "message": {
                                             "type": "string",
-                                            "example": "username"
-                                        },
-                                        "email": {
-                                            "type": "string",
-                                            "example": "email@example.com"
-                                        },
-                                        "lastName": {
-                                            "type": "string",
-                                            "example": "Last Name"
-                                        },
-                                        "firstName": {
-                                            "type": "string",
-                                            "example": "First Name"
-                                        },
-                                        "phone": {
-                                            "type": "string",
-                                            "example": "237600000000"
-                                        },
-                                        "locale": {
-                                            "type": "string",
-                                            "example": "en"
-                                        },
-                                        "sexe": {
-                                            "type": "string",
-                                            "example": "M"
-                                        },
-                                        "avatar": {
-                                            "description": "URL of the avatar image",
-                                            "type": "string",
-                                            "example": "/uploads/avatars/uniqueid.jpg"
-                                        },
-                                        "about": {
-                                            "type": "string",
-                                            "example": "About"
-                                        },
-                                        "createdAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
-                                        },
-                                        "updatedAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
+                                            "example": "Password changed successfully."
                                         }
                                     },
                                     "type": "object"
@@ -983,6 +948,59 @@
                 ]
             }
         },
+        "/core/users/generate-password/{id}": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Generate password.",
+                "operationId": "57bc64501c90103ddc0e29e4439cb57b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Password generate successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/core/users": {
             "get": {
                 "tags": [
@@ -1048,6 +1066,17 @@
                         "name": "end_date",
                         "in": "query",
                         "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on creation date (format: YYYY-MM-DD).",
                         "required": false,
                         "schema": {
                             "type": "string",

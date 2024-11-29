@@ -33,13 +33,6 @@ class GetCollectionController extends AbstractController
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         parameters: [
             new OA\Parameter(
-                name: 'is_delete',
-                in: 'query',
-                required: false,
-                description: 'Use "true", or "false".',
-                schema: new OA\Schema(type: 'string', enum: ['true', 'false'], default: null)
-            ),
-            new OA\Parameter(
                 name: 'order_by',
                 in: 'query',
                 required: false,
@@ -58,6 +51,13 @@ class GetCollectionController extends AbstractController
                 in: 'query',
                 required: false,
                 description: 'Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).',
+                schema: new OA\Schema(type: 'string', format: 'date', default: NULL)
+            ),
+            new OA\Parameter(
+                name: 'date',
+                in: 'query',
+                required: false,
+                description: 'Filter on creation date (format: YYYY-MM-DD).',
                 schema: new OA\Schema(type: 'string', format: 'date', default: NULL)
             ),
             new OA\Parameter(
@@ -116,7 +116,8 @@ class GetCollectionController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'GetCollectionRole');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'GetCollectionRole');
 
         // Appeler le service pour récupérer les données avec pagination et recherche
         $data = $this->crudService->getCollectionEntity(Role::class, $request, ['search']);

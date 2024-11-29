@@ -88,31 +88,36 @@ class PostController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'PostUser');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'PostUser');
 
         // Récupérer les données
         $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
 
         // Vérification si les données sont valides
-        $this->crudService->entityValide($data, ['username', 'password', 'lastName']);
+        $this->crudService->entityValide($data, ['username', 'lastName']);
 
         // Vérifier si l'entité existe déjà
         $this->crudService->entityVerified(User::class, ['username' => $data['username']]);
 
         // Exclure les champs non modifiables
-        $data = $this->functionService->excludeFields($data, ['password', 'roles', 'createdAt', 'updatedAt']);
+        $data = $this->functionService->excludeFields($data, ['password', 'roles', 'isVerified', 'isDelete', 'createdAt', 'updatedAt']);
 
         // Generate a random 10 character password
         $data['password'] = $this->functionService->generatePassword(); // doit etre transmis par mail a l'admin
 
-        // Poster l'entité avec les données reçues
-        try {
-            $entity = new User();
-            // Gestion de l'avatar
+        // Gestion de l'avatar
+        if ($request->files->get('avatar')) {
+            // Téléchargez le fichier
             $filePath = $this->fileService->uploadFile($this->getParameter('uploads_core_avatars_directory'), $request->files->get('avatar'));
             if ($filePath) {
                 $data['avatar'] = $this->getParameter('uploads_core_avatars') . $filePath;
             }
+        }
+
+        // Poster l'entité avec les données reçues
+        try {
+            $entity = new User();
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

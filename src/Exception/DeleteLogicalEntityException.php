@@ -5,12 +5,12 @@ namespace App\Exception;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * Exception DeleteLogicalEntity
+ * Exception DeleteLogicalEntityException
  * 
  * Exception personnalisée pour indiquer qu'une entité ne prend pas en charge 
  * la suppression logique (logical delete).
  */
-class DeleteLogicalEntity extends HttpException
+class DeleteLogicalEntityException extends HttpException
 {
     /**
      * Constructeur

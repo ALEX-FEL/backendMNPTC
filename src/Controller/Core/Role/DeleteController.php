@@ -45,13 +45,14 @@ class DeleteController extends AbstractController
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
-    public function data(int $id): Response
+    public function data(Role $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'DeleteRole');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'DeleteRole');
         
         // Utiliser le service pour supprimer l'utilisateur
-        $this->crudService->deleteEntity(Role::class, $id);
+        $this->crudService->deleteEntity(Role::class, $entity->getId());
 
         // Retourner la réponse JSON
         return $this->json(['code' => 204, 'message' => 'Delete successfully'], 204);

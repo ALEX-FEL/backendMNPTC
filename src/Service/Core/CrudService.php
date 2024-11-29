@@ -2,12 +2,12 @@
 
 namespace App\Service\Core;
 
-use App\Exception\DeleteLogicalEntity;
 use App\Exception\EntityFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Exception\EntityNotFoundException;
 use App\Exception\InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
+use App\Exception\DeleteLogicalEntityException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -69,7 +69,7 @@ class CrudService
      *
      * @throws EntityFoundException Si une entité correspondante est trouvée.
      */
-    public function entityVerified(string $entityClass, array $criteria, int $excludeId = null): void
+    public function entityVerified(string $entityClass, array $criteria, ?int $excludeId = null): void
     {
         // Démarre un QueryBuilder
         $qb = $this->em->getRepository($entityClass)->createQueryBuilder('e');
@@ -109,11 +109,12 @@ class CrudService
         // Récupère les paramètres de pagination et de filtrage depuis la requête
         $page = max((int) $request->query->get('page', 1), 1);  // Page actuelle (minimum 1)
         $limit = (int) $request->query->get('limit', 10);       // Nombre d'éléments par page
-        $search = $request->query->get('search');           // Recherche par mot-clé
-        $startDate = $request->query->get('start_date');        // Filtrage par date de début
-        $endDate = $request->query->get('end_date');            // Filtrage par date de fin
-        $userId = $request->query->get('user_id');              // Filtrage par utilisateur
-        $orderBy = $request->query->get('order_by', 'DESC');    // Tri (ASC ou DESC)
+        $search = (string) $request->query->get('search');           // Recherche par mot-clé
+        $startDate = (string) $request->query->get('start_date');        // Filtrage par date de début
+        $endDate = (string) $request->query->get('end_date');            // Filtrage par date de fin
+        $date = (string) $request->query->get('date');            // Filtrage par date
+        $userId = (int) $request->query->get('user_id');              // Filtrage par utilisateur
+        $orderBy = (string) $request->query->get('order_by', 'DESC');    // Tri (ASC ou DESC)
         $isDelete = $this->parseBooleanFilter($request->query->get('is_delete'), 'is_delete'); // Filtrage par suppression
         $isVerified = $this->parseBooleanFilter($request->query->get('is_verified'), 'is_verified'); // Filtrage par vérification
 
@@ -127,6 +128,9 @@ class CrudService
             throw new InvalidArgumentException();
         }
         if ($endDate && !$this->isValidDateFormat($endDate)) {
+            throw new InvalidArgumentException();
+        }
+        if ($date && !$this->isValidDateFormat($date)) {
             throw new InvalidArgumentException();
         }
 
@@ -151,6 +155,16 @@ class CrudService
         if ($endDate) {
             $queryBuilder->andWhere('e.createdAt <= :endDate');
             $queryBuilder->setParameter('endDate', new \DateTime($endDate));
+        }
+
+        // Filtrage par date (date)
+        if ($date) {
+            $date1 = $date . ' 00:00:01';
+            $queryBuilder->andWhere('e.createdAt >= :date1');
+            $queryBuilder->setParameter('date1', new \DateTime($date1));
+            $date2 = $date . ' 23:59:59';
+            $queryBuilder->andWhere('e.createdAt <= :date2');
+            $queryBuilder->setParameter('date2', new \DateTime($date2));
         }
 
         // Filtrage par utilisateur (user_id)
@@ -296,7 +310,7 @@ class CrudService
             $this->em->flush();
             return true;
         }
-        throw new DeleteLogicalEntity();
+        throw new DeleteLogicalEntityException();
     }
 
     /**

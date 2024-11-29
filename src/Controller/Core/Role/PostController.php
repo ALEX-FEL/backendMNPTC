@@ -67,7 +67,8 @@ class PostController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'PostRole');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'PostRole');
 
         // Récupérer les données
         $data = json_decode($request->getContent(), true);

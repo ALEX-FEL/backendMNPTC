@@ -58,13 +58,14 @@ class GetController extends AbstractController
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
-    public function data(int $id): Response
+    public function data(Role $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'GetRole');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'GetRole');
         
         // Appeler le service pour récupérer les données
-        $data = $this->crudService->getEntity(Role::class, $id);
+        $data = $this->crudService->getEntity(Role::class, $entity->getId());
 
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'Get:Role']);

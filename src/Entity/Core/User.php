@@ -87,6 +87,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['GetCollection:User', 'Get:User'])]
     private ?string $about = null;
 
+    #[ORM\Column(name: '`is_first_login`', type: 'boolean', options: ["default" => true], nullable: false)]
+    private bool $isFirstLogin = true;
+
     #[ORM\Column(name: '`is_verified`', type: 'boolean', options: ["default" => false], nullable: false)]
     #[Groups(['Get:User'])]
     private bool $isVerified = false;
@@ -287,6 +290,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->about = $about;
         $this->updateSearchField();
+        return $this;
+    }
+
+    public function isFirstLogin(): bool
+    {
+        return $this->isFirstLogin;
+    }
+
+    public function getFirstLogin(): bool
+    {
+        return $this->isFirstLogin;
+    }
+
+    public function setFirstLogin(?bool $isFirstLogin): static
+    {
+        $this->isFirstLogin = $isFirstLogin;
+
         return $this;
     }
 

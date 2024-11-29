@@ -24,7 +24,7 @@ class FunctionService
     public function generatePassword(int $length = 10): string
     {
         // Ensemble des caractères possibles pour le mot de passe
-        $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_.?[]<>';
+        $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*-_';
         // Initialisation de la chaîne qui contiendra le mot de passe généré
         $password = '';
         // Calcul de l'index maximal dans la chaîne de caractères
@@ -52,6 +52,10 @@ class FunctionService
         return array_filter($data, function ($key) use ($allowedFields) {
             return in_array($key, $allowedFields, true); // Vérifie si la clé est dans les champs autorisés
         }, ARRAY_FILTER_USE_KEY); // Applique le filtre uniquement sur les clés (et non sur les valeurs)
+
+        if (empty($data)) {
+            throw new BadRequestHttpException();
+        }
     }
 
     /**

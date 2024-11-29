@@ -96,10 +96,11 @@ class PatchController extends AbstractController
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
-    public function data(Request $request, User $entity = null): Response
+    public function data(Request $request, User $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'PatchUser');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'PatchUser');
 
         // 404 Not Found: Si la ressource n'existe pas.
         if (!$entity) {
@@ -112,19 +113,22 @@ class PatchController extends AbstractController
         // Vérification si les données sont valides
         $this->crudService->entityValide($data, []);
 
-        // Vérifier si l'entité existe déjà avec un autre 'username', en excluant l'entité actuelle par son ID
-        $this->crudService->entityVerified(User::class, ['username' => $data['username']], $entity->getId());
-
+        // Si le champ 'username' est présent, effectuer la vérification d'unicité
+        if (isset($data['username'])) {
+            // Vérifier si l'entité existe déjà avec un autre 'username', en excluant l'entité actuelle par son ID
+            $this->crudService->entityVerified(User::class, ['username' => $data['username']], $entity->getId());
+        }
+        
         // Exclure les champs non modifiables
-        $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
+        $data = $this->functionService->excludeFields($data, ['isVerified', 'isDelete', 'createdAt', 'updatedAt']);
 
-        // Gestion de l'avatar{
+        // Gestion de l'avatar
         if ($request->files->get('avatar')) {
             // Supprimez l'ancien fichier s'il existe
             if ($entity->getAvatar()) {
                 $this->fileService->removeFile($this->getParameter('kernel.project_dir') . '/public' . $entity->getAvatar());
             }
-            // Téléchargez le nouveau fichier
+            // Téléchargez le fichier
             $filePath = $this->fileService->uploadFile($this->getParameter('uploads_core_avatars_directory'), $request->files->get('avatar'));
             if ($filePath) {
                 $data['avatar'] = $this->getParameter('uploads_core_avatars') . $filePath;
@@ -133,9 +137,9 @@ class PatchController extends AbstractController
 
         // Mettre à jour l'entité avec les données reçues
         try {
-            $data = $this->crudService->patchEntity($entity, $data, true);
+            $data = $this->crudService->patchEntity($entity, $data);
         } catch (\Exception $e) {
-            return $this->json(['error' => 'Error 500: ' . $e->getMessage()], 500);
+            return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
         // Retourner la réponse JSON

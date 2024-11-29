@@ -2,13 +2,14 @@
 
 namespace App\EventSubscriber;
 
-use App\Exception\DeleteLogicalEntity;
 use App\Exception\UserDeleteException;
 use App\Exception\EntityFoundException;
 use App\Exception\AccessDeniedException;
+use App\Exception\ChangePasswordException;
 use App\Exception\EntityNotFoundException;
 use App\Exception\InvalidArgumentException;
 use App\Exception\UserNotVerifiedException;
+use App\Exception\DeleteLogicalEntityException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -86,10 +87,16 @@ class CustomExceptionSubscriber implements EventSubscriberInterface
             ], 500),
 
             // Crée une réponse JSON avec un code HTTP 500 (Exception Server)
-            $exception instanceof DeleteLogicalEntity => new JsonResponse([
+            $exception instanceof DeleteLogicalEntityException => new JsonResponse([
                 'code' => 500, // Code HTTP 500 (Exception Server)
                 'message' => 'Entity not support logical delete.', // Message spécifique pour l'exception
             ], 500),
+
+            // Crée une réponse JSON avec un code HTTP 401 (Unauthorized)
+            $exception instanceof ChangePasswordException => new JsonResponse([
+                'code' => 401, // Code HTTP 401 (Unauthorized)
+                'message' => 'Change password.', // Message spécifique pour l'exception
+            ], 401),
 
             // ajouter d'autres exceptions personnalisées ici
 

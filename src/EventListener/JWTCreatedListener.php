@@ -2,9 +2,9 @@
 
 namespace App\EventListener;
 
+use App\Entity\Core\User;
 use App\Exception\UserDeleteException;
 use App\Exception\UserNotVerifiedException;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTCreatedEvent;
 
 /**
@@ -26,20 +26,20 @@ class JWTCreatedListener
     {
         // Récupère l'utilisateur associé à l'événement
         $user = $event->getUser();
-
+        
         // Vérifie si l'utilisateur est une instance de UserInterface (ce qui devrait être le cas)
-        if (!$user instanceof UserInterface) {
+        if (!$user instanceof User) {
             return; // Si ce n'est pas le cas, on arrête l'exécution de la méthode.
         }
 
         // Vérifie si l'utilisateur est marqué comme supprimé (isDelete est true)
-        if ($user instanceof UserInterface && $user->isDelete()) {
+        if ($user->isDelete()) {
             // Si l'utilisateur est supprimé, une exception UserDeleteException est levée.
             throw new UserDeleteException();
         }
 
         // Vérifie si l'utilisateur n'est pas vérifié (isVerified est false)
-        if ($user instanceof UserInterface && !$user->isVerified()) {
+        if (!$user->isVerified()) {
             // Si l'utilisateur n'est pas vérifié, une exception UserNotVerifiedException est levée.
             throw new UserNotVerifiedException();
         }

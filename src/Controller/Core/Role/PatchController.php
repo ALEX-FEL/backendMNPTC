@@ -75,10 +75,11 @@ class PatchController extends AbstractController
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
-    public function data(Request $request, Role $entity = null): Response
+    public function data(Request $request, Role $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'PatchRole');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'PatchRole');
 
         // 404 Not Found: Si la ressource n'existe pas.
         if (!$entity) {
@@ -91,8 +92,11 @@ class PatchController extends AbstractController
         // Vérification si les données sont valides
         $this->crudService->entityValide($data, []);
 
-        // Vérifier si l'entité existe déjà avec un autre 'name', en excluant l'entité actuelle par son ID
-        $this->crudService->entityVerified(Role::class, ['name' => $data['name']], $entity->getId());
+        // Si le champ 'name' est présent, effectuer la vérification d'unicité
+        if (isset($data['name'])) {
+            // Vérifier si l'entité existe déjà avec un autre 'name', en excluant l'entité actuelle par son ID
+            $this->crudService->entityVerified(Role::class, ['name' => $data['name']], $entity->getId());
+        }
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
@@ -101,7 +105,7 @@ class PatchController extends AbstractController
         try {
             $data = $this->crudService->patchEntity($entity, $data);
         } catch (\Exception $e) {
-            return $this->json(['error' => 'Error 500: ' . $e->getMessage()], 500);
+            return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
         // Retourner la réponse JSON

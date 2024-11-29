@@ -68,6 +68,13 @@ class GetCollectionController extends AbstractController
                 schema: new OA\Schema(type: 'string', format: 'date', default: NULL)
             ),
             new OA\Parameter(
+                name: 'date',
+                in: 'query',
+                required: false,
+                description: 'Filter on creation date (format: YYYY-MM-DD).',
+                schema: new OA\Schema(type: 'string', format: 'date', default: NULL)
+            ),
+            new OA\Parameter(
                 name: 'page',
                 in: 'query',
                 required: false,
@@ -130,7 +137,8 @@ class GetCollectionController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->isGranted('ROLE_ADMIN'), $this->getUser(), 'GetCollectionUser');
+        $user = $this->getUser();
+        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'GetCollectionUser');
         
         // Appeler le service pour récupérer les données avec pagination et recherche
         $data = $this->crudService->getCollectionEntity(User::class, $request, ['search']);
