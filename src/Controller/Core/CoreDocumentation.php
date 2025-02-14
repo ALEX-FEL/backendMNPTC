@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controller\Core;
 
 use OpenApi\Attributes as OA;
@@ -6,7 +7,7 @@ use OpenApi\Attributes as OA;
 #[OA\Info(
     version: "1.0.0",
     title: "Core API Documentation",
-    description: "Documentation for the ERP Core Module."
+    description: "Documentation for the KIAMA360 Core Module."
 )]
 #[OA\Server(
     url: "/",

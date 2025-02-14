@@ -53,31 +53,31 @@ class FileService
         return false;
     }
 
-    /**
-     * Met à jour un fichier existant avec un nouveau fichier.
-     *
-     * @param string       $uploadDir   Le chemin du répertoire de destination.
-     * @param UploadedFile $newFile     Le nouveau fichier à télécharger.
-     * @param string|null  $oldFilePath Le chemin de l'ancien fichier (peut être null).
-     *
-     * @return string|null Le nom du nouveau fichier téléchargé ou null en cas d'échec.
-     */
-    public function updateFile(string $uploadDir, UploadedFile $newFile, ?string $oldFilePath = null): ?string
-    {
-        // Supprime l'ancien fichier si un chemin valide est fourni
-        if ($oldFilePath && file_exists($oldFilePath)) {
-            unlink($oldFilePath); // La fonction `unlink` supprime le fichier du système de fichiers
-        }
-        // Vérifie que le nouveau fichier est valide avant de procéder au téléchargement
-        if ($newFile && $newFile->isValid()) {
-            // Génère un nom unique pour le nouveau fichier en ajoutant une extension appropriée
-            $fileName = uniqid() . '.' . $newFile->guessExtension();
-            // Déplace le fichier téléchargé dans le répertoire de destination spécifié
-            $newFile->move($uploadDir, $fileName);
-            // Retourne le nom du fichier téléchargé
-            return $fileName;
-        }
-        // Retourne null en cas d'échec du téléchargement ou si le fichier est invalide
-        return null;
-    }
+    // /**
+    //  * Met à jour un fichier existant avec un nouveau fichier.
+    //  *
+    //  * @param string       $uploadDir   Le chemin du répertoire de destination.
+    //  * @param UploadedFile $newFile     Le nouveau fichier à télécharger.
+    //  * @param string|null  $oldFilePath Le chemin de l'ancien fichier (peut être null).
+    //  *
+    //  * @return string|null Le nom du nouveau fichier téléchargé ou null en cas d'échec.
+    //  */
+    // public function updateFile(string $uploadDir, UploadedFile $newFile, ?string $oldFilePath = null): ?string
+    // {
+    //     // Supprime l'ancien fichier si un chemin valide est fourni
+    //     if ($oldFilePath && file_exists($oldFilePath)) {
+    //         unlink($oldFilePath); // La fonction `unlink` supprime le fichier du système de fichiers
+    //     }
+    //     // Vérifie que le nouveau fichier est valide avant de procéder au téléchargement
+    //     if ($newFile && $newFile->isValid()) {
+    //         // Génère un nom unique pour le nouveau fichier en ajoutant une extension appropriée
+    //         $fileName = uniqid() . '.' . $newFile->guessExtension();
+    //         // Déplace le fichier téléchargé dans le répertoire de destination spécifié
+    //         $newFile->move($uploadDir, $fileName);
+    //         // Retourne le nom du fichier téléchargé
+    //         return $fileName;
+    //     }
+    //     // Retourne null en cas d'échec du téléchargement ou si le fichier est invalide
+    //     return null;
+    // }
 }

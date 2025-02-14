@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: RoleRepository::class)]
-#[ORM\Table(name: '`core_roles`')]
+#[ORM\Table(name: '`core_poste`')]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity(fields: ['name'], errorPath: 'name', message: 'There is already a role with that name.')]
 #[ORM\UniqueConstraint(name: 'IDX_UNIQ_IDENTIFIER_NAME_ROLE', fields: ['name'])]
@@ -22,22 +22,37 @@ class Role
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
     private ?int $id = null;
 
-    #[ORM\Column(name: '`name`', type: 'string', length: 255, nullable: false, unique: true)]
+    #[ORM\Column(name: '`nom_poste`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
-    #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    #[Assert\Length(max: 50)]
+    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
     private ?string $name = null;
 
-    #[ORM\Column(name: '`description`', type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: '`statut`', type: 'string', length: 255, nullable: true)]
+    #[Assert\Length(max: 50)]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
+    private ?string $statut = null;
+
+    #[ORM\Column(name: '`description`', type: 'string', length: 255, nullable: true)]
+    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
     private ?string $description = null;
 
-    // #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    // #[Groups(['Get:Role'])]
-    // private ?bool $isDelete = false;
+    #[ORM\Column(name: '`actif`', type: 'boolean', options: ["default" => true], nullable: false)]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    private ?bool $isActif = true;
+
+
+    #[ORM\ManyToOne(targetEntity: 'Departement', inversedBy: 'userRoles')]
+    #[ORM\JoinColumn(name: '`id_unite`', referencedColumnName: '`id_unite`', nullable: true)]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    private ?Departement $idDepartement = null;
+
+    #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
+    #[Groups(['Get:User'])]
+    private ?bool $isDelete = false;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
@@ -54,6 +69,7 @@ class Role
      * @var Collection<int, RoleAccess>
      */
     #[ORM\OneToMany(targetEntity: RoleAccess::class, mappedBy: 'role', orphanRemoval: true)]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
     private Collection $roleAccesses;
 
     /**
@@ -90,6 +106,19 @@ class Role
         return $this;
     }
 
+    public function getStatut(): ?string
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(?string $statut): static
+    {
+        $this->statut = $statut;
+        $this->updateSearchField();
+
+        return $this;
+    }
+
     public function getDescription(): ?string
     {
         return $this->description;
@@ -102,15 +131,55 @@ class Role
         return $this;
     }
 
+    public function isActif(): ?bool
+    {
+        return $this->isActif;
+    }
+
+    public function setActif(bool $isActif): static
+    {
+        $this->isActif = $isActif;
+
+        return $this;
+    }
+
+    public function getIdDepartement(): ?Departement
+    {
+        return $this->idDepartement;
+    }
+
+    public function setIdDepartement(?Departement $idDepartement): static
+    {
+        $this->idDepartement = $idDepartement;
+
+        return $this;
+    }
+
+    public function isDelete(): ?bool
+    {
+        return $this->isDelete;
+    }
+
+    public function getDelete(): ?bool
+    {
+        return $this->isDelete;
+    }
+
+    public function setDelete(?bool $isDelete): static
+    {
+        $this->isDelete = $isDelete;
+
+        return $this;
+    }
+
     #[ORM\PrePersist]
     #[ORM\PreUpdate]
     public function updateTimestamps()
     {
-        if ($this->getCreatedAt() === null)
-        {
+        if ($this->getCreatedAt() === null) {
             $this->setCreatedAt(new \DateTimeImmutable);
         }
-        
+
         $this->setUpdatedAt(new \DateTimeImmutable);
     }
 
@@ -145,7 +214,7 @@ class Role
     #[ORM\PreUpdate]
     public function updateSearchField(): void
     {
-        $this->search = $this->name . ' <br/> ' . ($this->description ?? '');
+        $this->search = $this->name . ' <br/> ' . ($this->description ?? '') . ' <br/> ' . ($this->statut ?? '');
     }
 
     public function getSearch(): ?string
@@ -219,21 +288,4 @@ class Role
 
         return $this;
     }
-
-    // public function isDelete(): ?bool
-    // {
-    //     return $this->isDelete;
-    // }
-
-    // public function getDelete(): ?bool
-    // {
-    //     return $this->isDelete;
-    // }
-
-    // public function setDelete(?bool $isDelete): static
-    // {
-    //     $this->isDelete = $isDelete;
-
-    //     return $this;
-    // }
 }

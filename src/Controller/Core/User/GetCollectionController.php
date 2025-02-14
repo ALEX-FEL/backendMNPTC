@@ -3,9 +3,12 @@
 namespace App\Controller\Core\User;
 
 use App\Entity\Core\User;
+use App\Repository\Acct\CompteRepository;
+use App\Repository\Core\RoleRepository;
+use App\Repository\Core\UserRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
-use App\Service\Security\AccessChecker;
+use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,15 +17,13 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "User")]
 class GetCollectionController extends AbstractController
 {
-    private CrudService $crudService;
-    private AccessChecker $accessChecker;
-
     public function __construct(
-        crudService $crudService,
-        AccessChecker $accessChecker,
+        private CrudService $crudService,
+        private AccessCheckerService $accessChecker,
+        private CompteRepository $ComptesRepository, // Injection du repository directement
+        private UserRepository $UserRepository, // Injection du repository directement
+        private RoleRepository $roleRepository
     ) {
-        $this->crudService = $crudService;
-        $this->accessChecker = $accessChecker;
     }
 
     #[Route('/core/users', name: 'app_core_users_get_collection', methods: ['GET'])]
@@ -30,6 +31,7 @@ class GetCollectionController extends AbstractController
         path: '/core/users',
         summary: 'Retrieves the collection of User resources.',
         tags: ['User'],
+        description: "Retrieves the collection of User resources.",
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         parameters: [
             new OA\Parameter(
@@ -45,6 +47,13 @@ class GetCollectionController extends AbstractController
                 required: false,
                 description: 'Use "true", or "false".',
                 schema: new OA\Schema(type: 'string', enum: ['true', 'false'], default: null)
+            ),
+            new OA\Parameter(
+                name: 'compte',
+                in: 'query',
+                required: false,
+                description: 'Id of the tier Account.',
+                schema: new OA\Schema(type: 'integer', default: NULL)
             ),
             new OA\Parameter(
                 name: 'order_by',
@@ -94,12 +103,26 @@ class GetCollectionController extends AbstractController
                 required: false,
                 description: 'The search string used to filter the results.',
                 schema: new OA\Schema(type: 'string', default: NULL)
-            )
+            ),
+            new OA\Parameter(
+                name: 'year',
+                in: 'query',
+                required: false,
+                description: 'year of the enregistrement.',
+                schema: new OA\Schema(type: 'integer', default: NULL)
+            ),
+            new OA\Parameter(
+                name: 'type',
+                in: 'query',
+                required: false,
+                description: 'Specify the type of tier that u looking for (Fournisseurs, Personnels, Clients, Autres".',
+                schema: new OA\Schema(type: 'string', enum: ['Fournisseurs', 'Personnels', 'Clients', 'Autres'], default: NULL)
+            ),
         ],
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Successful operation',
+                description: 'Successful operation.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
@@ -117,7 +140,14 @@ class GetCollectionController extends AbstractController
                                     new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
                                     new OA\Property(property: 'locale', type: 'string', example: 'en'),
                                     new OA\Property(property: 'sexe', type: 'string', example: 'M'),
+                                    new OA\Property(property: 'qualite', type: 'string', example: 'Entreprise'),
+                                    new OA\Property(property: 'codeCompte', type: 'integer', example: 111001),
+                                    new OA\Property(property: 'commentaire', type: 'string', example: 'Commentaire'),
+                                    new OA\Property(property: 'cni', type: 'string', example: 'XXXXXXXXXX'),
+                                    new OA\Property(property: 'rib', type: 'string', example: 'XXXXXXXXXX'),
+                                    new OA\Property(property: 'type_contrat', type: 'string', example: 'CDI'),
                                     new OA\Property(property: 'avatar', type: 'string', example: '/uploads/avatars/uniqueid.jpg', description: 'URL of the avatar image'),
+                                    new OA\Property(property: 'justificatif', type: 'string', example: '/uploads/core/users/creation/uniqueid.pdf', description: 'URL of the files'),
                                     new OA\Property(property: 'about', type: 'string', example: 'About'),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
@@ -137,11 +167,14 @@ class GetCollectionController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $user = $this->getUser();
-        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'GetCollectionUser');
-        
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetCollectionUser');
+
         // Appeler le service pour récupérer les données avec pagination et recherche
-        $data = $this->crudService->getCollectionEntity(User::class, $request, ['search']);
+        //$data = $this->crudService->getCollectionEntity(User::class, $request, ['search']);
+        $data = $this->UserRepository->findAllData($request, ['search']);
+        // $data['compte'] = $this->ComptesRepository->findAllComptesWithNumberOfUsers();
+
+        $data['role'] = $this->roleRepository->findAllRole();
 
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'GetCollection:User']);

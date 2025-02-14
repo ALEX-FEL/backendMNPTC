@@ -38,9 +38,12 @@ class JWTAuthenticationSuccessHandler
         // Ajoute des informations supplémentaires à la réponse
         // Exemple : Ajouter l'ID de l'utilisateur et sa langue (locale)
         // Décommenter si nécessaire pour inclure ces champs
-        // $data['id'] = $user->getId();            // Ajout de l'ID utilisateur
+        $data['id'] = $user->getId();            // Ajout de l'ID utilisateur
+        $data['username'] = $user->getUsername();            // Ajout de l'username utilisateur
+        $data['email'] = $user->getEmail();            // Ajout de l'email utilisateur
+        $data['lastName'] = $user->getLastName();            // Ajout du lastName utilisateur
         // $data['locale'] = $user->getLocale();    // Ajout de la langue préférée de l'utilisateur
-        $data['roles'] = $user->getRoles();         // Ajout des rôles de l'utilisateur à la réponse
+        // $data['roles'] = $user->getRoles();         // Ajout des rôles de l'utilisateur à la réponse
 
         // Met à jour les données de la réponse avec les informations ajoutées
         $event->setData($data);

@@ -5,7 +5,7 @@ namespace App\Controller\Core\Role;
 use App\Entity\Core\Role;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
-use App\Service\Security\AccessChecker;
+use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,15 +13,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "Role")]
 class GetController extends AbstractController
 {
-    private CrudService $crudService;
-    private AccessChecker $accessChecker;
-
     public function __construct(
-        crudService $crudService,
-        AccessChecker $accessChecker,
+        private CrudService $crudService,
+        private AccessCheckerService $accessChecker,
     ) {
-        $this->crudService = $crudService;
-        $this->accessChecker = $accessChecker;
     }
 
     #[Route('/core/roles/{id<([1-9][0-9]*)>}', name: 'app_core_roles_get', methods: ['GET'])]
@@ -29,6 +24,7 @@ class GetController extends AbstractController
         path: '/core/roles/{id}',
         summary: 'Retrieves a Role resource.',
         tags: ['Role'],
+        description: "Retrieves a Role resource.",
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         parameters: [
             new OA\Parameter(
@@ -42,13 +38,15 @@ class GetController extends AbstractController
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Successful operation',
+                description: 'Successful operation.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
-                        new OA\Property(property: 'name', type: 'string', example: 'Admin'),
-                        new OA\Property(property: 'description', type: 'string', example: 'Administrator role with full access'),
+                        new OA\Property(property: 'name', type: 'string', example: 'SDE'),
+                        new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
+                        new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
+                        new OA\Property(property: 'isActif', type: 'boolean', example: true),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -61,9 +59,8 @@ class GetController extends AbstractController
     public function data(Role $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $user = $this->getUser();
-        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'GetRole');
-        
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetRole');
+
         // Appeler le service pour récupérer les données
         $data = $this->crudService->getEntity(Role::class, $entity->getId());
 

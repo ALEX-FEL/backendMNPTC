@@ -5,11 +5,11 @@ namespace App\EventSubscriber;
 use App\Exception\UserDeleteException;
 use App\Exception\EntityFoundException;
 use App\Exception\AccessDeniedException;
+use App\Exception\InvalidFieldException;
 use App\Exception\ChangePasswordException;
 use App\Exception\EntityNotFoundException;
 use App\Exception\InvalidArgumentException;
 use App\Exception\UserNotVerifiedException;
-use App\Exception\DeleteLogicalEntityException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -87,9 +87,9 @@ class CustomExceptionSubscriber implements EventSubscriberInterface
             ], 500),
 
             // Crée une réponse JSON avec un code HTTP 500 (Exception Server)
-            $exception instanceof DeleteLogicalEntityException => new JsonResponse([
+            $exception instanceof InvalidFieldException => new JsonResponse([
                 'code' => 500, // Code HTTP 500 (Exception Server)
-                'message' => 'Entity not support logical delete.', // Message spécifique pour l'exception
+                'message' => 'The field or its setter was not found in the entity.', // Message spécifique pour l'exception
             ], 500),
 
             // Crée une réponse JSON avec un code HTTP 401 (Unauthorized)

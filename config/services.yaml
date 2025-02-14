@@ -4,8 +4,25 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
-    uploads_core_avatars_directory: '%kernel.project_dir%/public/uploads/core/avatars'
-    uploads_core_avatars: '/uploads/core/avatars/'
+    app_name: 'KIAMA360'
+    app_noreply_mail: 'kiamadrde@gmail.com'
+    app_support_mail: 'kiamadrde@gmail.com'
+    app_uploads_core_avatars_directory: '%kernel.project_dir%/public/uploads/core/avatars'
+    app_uploads_core_justificatif_directory: '%kernel.project_dir%/public/uploads/core/tiers/justification'
+    app_uploads_acct_engagement_directory: '%kernel.project_dir%/public/uploads/acct/engagement'
+    app_uploads_projet_core_directory: '%kernel.project_dir%/public/uploads/projet/core'
+    app_uploads_projet_tache_directory: '%kernel.project_dir%/public/uploads/projet/tache'
+    app_uploads_acct_paiement_directory: '%kernel.project_dir%/public/uploads/acct/paiement'
+    app_uploads_acct_justificatif_directory: '%kernel.project_dir%/public/uploads/acct/justificatif'
+    app_uploads_core_avatars: '/uploads/core/avatars/'
+    app_uploads_core_justificatif: '/uploads/core/tiers/justification/'
+    app_uploads_acct_engagement: '/uploads/acct/engagement/'
+    app_uploads_acct_paiement: '/uploads/acct/paiement/'
+    app_uploads_acct_justificatif: '/uploads/acct/justificatif/'
+    app_uploads_projet_core: '/uploads/projet/core/'
+    app_uploads_projet_tache: '/uploads/projet/tache/'
+    app_front_url: '%env(APP_FRONT_URL)%'
+    app_front_url_contact: '%env(APP_FRONT_URL_CONTACT)%'
 
 services:
     # default configuration for services in *this* file
@@ -50,3 +67,8 @@ services:
     App\EventSubscriber\SystemExceptionSubscriber:
         tags:
             - { name: kernel.event_subscriber }
+            
+    App\EventListener\LogListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.request }
+                  

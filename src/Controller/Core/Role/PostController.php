@@ -6,7 +6,7 @@ use App\Entity\Core\Role;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FunctionService;
-use App\Service\Security\AccessChecker;
+use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -15,18 +15,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "Role")]
 class PostController extends AbstractController
 {
-    private CrudService $crudService;
-    private AccessChecker $accessChecker;
-    private FunctionService $functionService;
-
     public function __construct(
-        crudService $crudService,
-        AccessChecker $accessChecker,
-        FunctionService $functionService,
+        private CrudService $crudService,
+        private FunctionService $functionService,
+        private AccessCheckerService $accessChecker,
     ) {
-        $this->crudService = $crudService;
-        $this->accessChecker = $accessChecker;
-        $this->functionService = $functionService;
     }
 
     #[Route('/core/roles', name: 'app_core_roles_post', methods: ['POST'])]
@@ -34,27 +27,32 @@ class PostController extends AbstractController
         path: '/core/roles',
         summary: 'Creates a Role resource.',
         tags: ['Role'],
+        description: "Creates a Role resource.",
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'name', type: 'string', example: 'Admin'),
-                    new OA\Property(property: 'description', type: 'string', example: 'Administrator role with full access')
+                    new OA\Property(property: 'name', type: 'string', example: 'SDE'),
+                    new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
+                    new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
+                    new OA\Property(property: 'isActif', type: 'boolean', example: true),
                 ]
             )
         ),
         responses: [
             new OA\Response(
                 response: 201,
-                description: 'Role created successfully',
+                description: 'Successful operation.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 4),
-                        new OA\Property(property: 'name', type: 'string', example: 'Admin'),
-                        new OA\Property(property: 'description', type: 'string', example: 'Administrator role with full access'),
+                        new OA\Property(property: 'name', type: 'string', example: 'SDE'),
+                        new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
+                        new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
+                        new OA\Property(property: 'isActif', type: 'boolean', example: true),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -67,17 +65,19 @@ class PostController extends AbstractController
     public function data(Request $request): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $user = $this->getUser();
-        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'PostRole');
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PostRole');
 
         // Récupérer les données
         $data = json_decode($request->getContent(), true);
 
-        // Vérification si les données sont valides
-        $this->crudService->entityValide($data, ['name']);
+        // Vérification si les champs sont valides
+        $this->functionService->entityValide($data, ['name']);
+
+        // Vérifier si les données des champs sont valide.
+        $this->functionService->validate($data);
 
         // Vérifier si l'entité existe déjà
-        $this->crudService->entityVerified(Role::class, ['name' => $data['name']]);
+        $this->functionService->entityVerify(Role::class, ['name' => $data['name']]);
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);

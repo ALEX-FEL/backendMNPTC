@@ -32,10 +32,6 @@ class UserRole
     #[Groups(['GetCollection:UserRole', 'Get:UserRole'])]
     private ?Role $role = null;
 
-    // #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    // #[Groups(['Get:UserRole'])]
-    // private ?bool $isDelete = false;
-
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
     #[Groups(['GetCollection:UserRole', 'Get:UserRole'])]
     private ?\DateTimeImmutable $createdAt = null;
@@ -87,11 +83,10 @@ class UserRole
     #[ORM\PreUpdate]
     public function updateTimestamps()
     {
-        if ($this->getCreatedAt() === null)
-        {
+        if ($this->getCreatedAt() === null) {
             $this->setCreatedAt(new \DateTimeImmutable);
         }
-        
+
         $this->setUpdatedAt(new \DateTimeImmutable);
     }
 
@@ -118,21 +113,4 @@ class UserRole
 
         return $this;
     }
-
-    // public function isDelete(): ?bool
-    // {
-    //     return $this->isDelete;
-    // }
-
-    // public function getDelete(): ?bool
-    // {
-    //     return $this->isDelete;
-    // }
-
-    // public function setDelete(?bool $isDelete): static
-    // {
-    //     $this->isDelete = $isDelete;
-
-    //     return $this;
-    // }
 }

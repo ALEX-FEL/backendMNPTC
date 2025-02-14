@@ -5,7 +5,7 @@ namespace App\Controller\Core\Role;
 use App\Entity\Core\Role;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
-use App\Service\Security\AccessChecker;
+use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,15 +13,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "Role")]
 class DeleteController extends AbstractController
 {
-    private CrudService $crudService;
-    private AccessChecker $accessChecker;
-
     public function __construct(
-        crudService $crudService,
-        AccessChecker $accessChecker,
+        private CrudService $crudService,
+        private AccessCheckerService $accessChecker,
     ) {
-        $this->crudService = $crudService;
-        $this->accessChecker = $accessChecker;
     }
 
     #[Route('/core/roles/{id<([1-9][0-9]*)>}', name: 'app_core_roles_delete', methods: ['DELETE'])]
@@ -29,6 +24,7 @@ class DeleteController extends AbstractController
         path: '/core/roles/{id}',
         summary: 'Removes the Role resource.',
         tags: ['Role'],
+        description: "Removes the Role resource.",
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         parameters: [
             new OA\Parameter(
@@ -40,6 +36,17 @@ class DeleteController extends AbstractController
             ),
         ],
         responses: [
+            new OA\Response(
+                response: 204,
+                description: 'Successful operation.',
+                content: new OA\JsonContent(
+                    type: 'object',
+                    properties: [
+                        new OA\Property(property: 'code', type: 'integer', example: 200),
+                        new OA\Property(property: 'message', type: 'string', example: 'Delete successfully.'),
+                    ]
+                )
+            ),
             new OA\Response(response: 204, description: 'Success 204: No Content'),
             new OA\Response(response: 404, description: 'Error 404: Not Found.'),
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
@@ -48,13 +55,12 @@ class DeleteController extends AbstractController
     public function data(Role $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $user = $this->getUser();
-        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'DeleteRole');
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'DeleteRole');
         
         // Utiliser le service pour supprimer l'utilisateur
         $this->crudService->deleteEntity(Role::class, $entity->getId());
 
         // Retourner la réponse JSON
-        return $this->json(['code' => 204, 'message' => 'Delete successfully'], 204);
+        return $this->json(['code' => 204, 'message' => 'Delete successfully.'], 204);
     }
 }

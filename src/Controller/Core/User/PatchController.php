@@ -7,8 +7,8 @@ use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FileService;
 use App\Service\Core\FunctionService;
-use App\Service\Security\AccessChecker;
 use App\Exception\EntityNotFoundException;
+use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,21 +17,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "User")]
 class PatchController extends AbstractController
 {
-    private FileService $fileService;
-    private CrudService $crudService;
-    private AccessChecker $accessChecker;
-    private FunctionService $functionService;
-
     public function __construct(
-        FileService $fileService,
-        CrudService $crudService,
-        AccessChecker $accessChecker,
-        FunctionService $functionService,
+        private FileService $fileService,
+        private CrudService $crudService,
+        private FunctionService $functionService,
+        private AccessCheckerService $accessChecker,
     ) {
-        $this->fileService = $fileService;
-        $this->crudService = $crudService;
-        $this->accessChecker = $accessChecker;
-        $this->functionService = $functionService;
     }
 
     #[Route('/core/users/{id<([1-9][0-9]*)>}', name: 'app_core_users_patch', methods: ['POST'])]
@@ -39,6 +30,7 @@ class PatchController extends AbstractController
         path: '/core/users/{id}',
         summary: 'Updates the User resource.',
         tags: ['User'],
+        description: "Updates the User resource.",
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         parameters: [
             new OA\Parameter(
@@ -63,8 +55,14 @@ class PatchController extends AbstractController
                         new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
                         new OA\Property(property: 'locale', type: 'string', example: 'en'),
                         new OA\Property(property: 'sexe', type: 'string', example: 'M'),
-                        new OA\Property(property: 'avatar', type: 'string', format: 'binary', description: 'User avatar image'),
-                        new OA\Property(property: 'about', type: 'string', example: 'About')
+                        new OA\Property(property: 'qualite', type: 'string', example: 'Entreprise'),
+                        new OA\Property(property: 'commentaire', type: 'string', example: 'Commentaire'),
+                        new OA\Property(property: 'cni', type: 'string', example: 'XXXXXXXXXX'),
+                        new OA\Property(property: 'rib', type: 'string', example: 'XXXXXXXXXX'),
+                        new OA\Property(property: 'type_contrat', type: 'string', example: 'CDI'),
+                        new OA\Property(property: 'about', type: 'string', example: 'About'),
+                        new OA\Property(property: 'justificatif', type: 'string', format: 'binary', description: 'files'),
+                        new OA\Property(property: 'avatar', type: 'string', format: 'binary', description: 'User avatar image')
                     ]
                 )
             )
@@ -72,7 +70,7 @@ class PatchController extends AbstractController
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'User partially updated successfully',
+                description: 'Successful operation.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
@@ -84,8 +82,14 @@ class PatchController extends AbstractController
                         new OA\Property(property: 'phone', type: 'string', example: '237600000000'),
                         new OA\Property(property: 'locale', type: 'string', example: 'en'),
                         new OA\Property(property: 'sexe', type: 'string', example: 'M'),
-                        new OA\Property(property: 'avatar', type: 'string', example: '/uploads/avatars/uniqueid.jpg', description: 'URL of the avatar image'),
+                        new OA\Property(property: 'qualite', type: 'string', example: 'Entreprise'),
+                        new OA\Property(property: 'commentaire', type: 'string', example: 'Commentaire'),
+                        new OA\Property(property: 'cni', type: 'string', example: 'XXXXXXXXXX'),
+                        new OA\Property(property: 'rib', type: 'string', example: 'XXXXXXXXXX'),
+                        new OA\Property(property: 'type_contrat', type: 'string', example: 'CDI'),
                         new OA\Property(property: 'about', type: 'string', example: 'About'),
+                        new OA\Property(property: 'avatar', type: 'string', example: '/uploads/avatars/uniqueid.jpg', description: 'URL of the avatar image'),
+                        new OA\Property(property: 'justificatif', type: 'string', example: '/uploads/core/users/creation/uniqueid.pdf', description: 'URL of the files'),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -99,8 +103,7 @@ class PatchController extends AbstractController
     public function data(Request $request, User $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $user = $this->getUser();
-        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'PatchUser');
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PatchUser');
 
         // 404 Not Found: Si la ressource n'existe pas.
         if (!$entity) {
@@ -110,17 +113,26 @@ class PatchController extends AbstractController
         // Récupérer les données
         $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
 
-        // Vérification si les données sont valides
-        $this->crudService->entityValide($data, []);
+        // Vérification si les champs sont valides
+        $this->functionService->entityValide($data, []);
+
+        // Vérifier si les données des champs sont valide.
+        $this->functionService->validate($data);
 
         // Si le champ 'username' est présent, effectuer la vérification d'unicité
         if (isset($data['username'])) {
             // Vérifier si l'entité existe déjà avec un autre 'username', en excluant l'entité actuelle par son ID
-            $this->crudService->entityVerified(User::class, ['username' => $data['username']], $entity->getId());
+            $this->functionService->entityVerify(User::class, ['username' => $data['username']], $entity->getId());
         }
-        
+
+        // Si le champ 'email' est présent, effectuer la vérification d'unicité
+        if (isset($data['email'])) {
+            // Vérifier si l'entité existe déjà avec un autre 'email', en excluant l'entité actuelle par son ID
+            $this->functionService->entityVerify(User::class, ['email' => $data['email']], $entity->getId());
+        }
+
         // Exclure les champs non modifiables
-        $data = $this->functionService->excludeFields($data, ['isVerified', 'isDelete', 'createdAt', 'updatedAt']);
+        $data = $this->functionService->excludeFields($data, ['password', 'roles', 'isFirstLogin', 'isVerified', 'isDelete', 'createdAt', 'updatedAt']);
 
         // Gestion de l'avatar
         if ($request->files->get('avatar')) {
@@ -129,9 +141,23 @@ class PatchController extends AbstractController
                 $this->fileService->removeFile($this->getParameter('kernel.project_dir') . '/public' . $entity->getAvatar());
             }
             // Téléchargez le fichier
-            $filePath = $this->fileService->uploadFile($this->getParameter('uploads_core_avatars_directory'), $request->files->get('avatar'));
+            $filePath = $this->fileService->uploadFile($this->getParameter('app_uploads_core_avatars_directory'), $request->files->get('avatar'));
             if ($filePath) {
-                $data['avatar'] = $this->getParameter('uploads_core_avatars') . $filePath;
+                $data['avatar'] = $this->getParameter('app_uploads_core_avatars') . $filePath;
+            }
+        }
+
+
+        // Gestion de l'justificatif
+        if ($request->files->get('justificatif')) {
+            // Supprimez l'ancien fichier s'il existe
+            if ($entity->getJustificatif()) {
+                $this->fileService->removeFile($this->getParameter('kernel.project_dir') . '/public' . $entity->getJustificatif());
+            }
+            // Téléchargez le fichier
+            $filePath = $this->fileService->uploadFile($this->getParameter('app_uploads_core_justificatif_directory'), $request->files->get('justificatif'));
+            if ($filePath) {
+                $data['avatar'] = $this->getParameter('app_uploads_core_justificatif') . $filePath;
             }
         }
 

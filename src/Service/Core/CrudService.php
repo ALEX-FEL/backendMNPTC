@@ -2,12 +2,11 @@
 
 namespace App\Service\Core;
 
-use App\Exception\EntityFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Exception\EntityNotFoundException;
 use App\Exception\InvalidArgumentException;
 use Symfony\Component\HttpFoundation\Request;
-use App\Exception\DeleteLogicalEntityException;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -19,22 +18,11 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 class CrudService
 {
-    private EntityManagerInterface $em;                     // Interface pour interagir avec la base de données via l'EntityManager.
-    private UserPasswordHasherInterface $passwordHasher;    // Interface pour hasher les mots de passe des utilisateurs.
-
-    /**
-     * Constructeur de la classe
-     *
-     * @param EntityManagerInterface $em                    Service pour gérer les entités et interagir avec la base de données.
-     * @param UserPasswordHasherInterface $passwordHasher   Service pour hasher les mots de passe de manière sécurisée.
-     */
     public function __construct(
-        EntityManagerInterface $em,
-        UserPasswordHasherInterface $passwordHasher
+        private EntityManagerInterface $em,
+        private UserPasswordHasherInterface $passwordHasher,
+        private ValidatorInterface $validator
     ) {
-        // Injection des dépendances via le constructeur
-        $this->em = $em;                            // Initialisation de l'EntityManager, utilisé pour persister ou manipuler les entités.
-        $this->passwordHasher = $passwordHasher;    // Initialisation du service de hachage des mots de passe.
     }
 
     /**
@@ -54,45 +42,12 @@ class CrudService
             Retourne l'entité ou null
         */
         $entity = $this->em->getRepository($entityClass)->find($id);
+
         if (!$entity) {
             throw new EntityNotFoundException();
         }
+
         return $entity;
-    }
-
-    /**
-     * Vérifie si une entité existe déjà en fonction des critères donnés, en excluant l'entité actuelle.
-     *
-     * @param string $entityClass Le nom complet de la classe de l'entité (FQCN).
-     * @param array $criteria Les critères de recherche sous forme de tableau associatif [champ => valeur].
-     * @param int|null $excludeId L'ID de l'entité à exclure de la vérification.
-     *
-     * @throws EntityFoundException Si une entité correspondante est trouvée.
-     */
-    public function entityVerified(string $entityClass, array $criteria, ?int $excludeId = null): void
-    {
-        // Démarre un QueryBuilder
-        $qb = $this->em->getRepository($entityClass)->createQueryBuilder('e');
-
-        // Applique les critères de recherche sous forme de conditions 'AND'
-        foreach ($criteria as $field => $value) {
-            $qb->andWhere("e.$field = :$field")
-            ->setParameter($field, $value);
-        }
-
-        // Si un ID d'exclusion est fourni, ajoute la condition d'exclusion sur l'ID
-        if ($excludeId !== null) {
-            $qb->andWhere('e.id != :excludeId')
-            ->setParameter('excludeId', $excludeId);
-        }
-
-        // Exécute la requête et récupère une seule entité (ou null si elle n'existe pas)
-        $entity = $qb->getQuery()->getOneOrNullResult();
-
-        // Si une entité est trouvée, on lance l'exception
-        if ($entity) {
-            throw new EntityFoundException();
-        }
     }
 
     /**
@@ -112,6 +67,7 @@ class CrudService
         $search = (string) $request->query->get('search');           // Recherche par mot-clé
         $startDate = (string) $request->query->get('start_date');        // Filtrage par date de début
         $endDate = (string) $request->query->get('end_date');            // Filtrage par date de fin
+        $year = (string) $request->query->get('year');            // Filtrage par date de fin
         $date = (string) $request->query->get('date');            // Filtrage par date
         $userId = (int) $request->query->get('user_id');              // Filtrage par utilisateur
         $orderBy = (string) $request->query->get('order_by', 'DESC');    // Tri (ASC ou DESC)
@@ -179,6 +135,16 @@ class CrudService
             $queryBuilder->setParameter('isDelete', $isDelete);
         }
 
+        if ($year) {
+            $startYear = new \DateTime("$year-01-01 00:00:00");
+            $endYear = new \DateTime("$year-12-31 23:59:59");
+
+            $queryBuilder
+                ->andWhere('e.createdAt BETWEEN :startYear AND :endYear')
+                ->setParameter('startYear', $startYear)
+                ->setParameter('endYear', $endYear);
+        }
+
         // Filtrage par isVerified
         if ($isVerified !== null) {
             $queryBuilder->andWhere('e.isVerified = :isVerified');
@@ -229,31 +195,21 @@ class CrudService
     {
         // Remplir l'entité avec les données
         $this->populateEntity($entity, $data, false);
+
+        // Valider l'entité
+        $errors = $this->validator->validate($entity);
+
+        // Si des erreurs de validation sont présentes, lever une exception
+        if (count($errors) > 0) {
+            throw new BadRequestHttpException((string) $errors);
+        }
+
         // Persiste l'entité dans la base de données
         $this->em->persist($entity);
         $this->em->flush();
+
         // Retourne l'entité après l'opération
         return $entity;
-    }
-
-    /**
-     * Vérifie si les champs requis sont présents et non vides.
-     *
-     * @param array|null $data Les données à valider
-     * @param array|null $requiredFields Les champs requis
-     * 
-     * @throws BadRequestHttpException Si un champ requis est manquant ou vide
-     */
-    public function entityValide(?array $data, array $requiredFields): void
-    {
-        if (is_null($data)) {
-            throw new BadRequestHttpException();
-        }
-        foreach ($requiredFields as $field) {
-            if (!array_key_exists($field, $data) || empty($data[$field])) {
-                throw new BadRequestHttpException();
-            }
-        }
     }
 
     /**
@@ -268,8 +224,18 @@ class CrudService
     {
         // Met à jour l'entité avec les données partielles
         $this->populateEntity($entity, $data, true);
+
+        // Valider l'entité
+        $errors = $this->validator->validate($entity);
+
+        // Si des erreurs de validation sont présentes, lever une exception
+        if (count($errors) > 0) {
+            throw new BadRequestHttpException((string) $errors);
+        }
+
         // Applique les modifications à la base de données
         $this->em->flush();
+
         // Retourne l'entité après l'opération
         return $entity;
     }
@@ -286,31 +252,13 @@ class CrudService
     {
         // Récupère l'entité par son ID
         $entity = $this->getEntity($entityClass, $id);
+
         // Supprime l'entité
         $this->em->remove($entity);
         $this->em->flush();
+
         // Renvoie vrai si l'entité a été supprimée
         return true;
-    }
-
-    /**
-     * Supprime logiquement une entité spécifique par son identifiant.
-     *
-     * @param string $entityClass Le nom complet de la classe de l'entité (FQCN).
-     * @param int    $id          L'identifiant de l'entité à supprimer.
-     *
-     * @return bool Retourne `true` si l'entité a été logiquement supprimée avec succès.
-     */
-    public function deleteLogicalEntity(string $entityClass, int $id): bool
-    {
-        // Récupère l'entité par son ID
-        $entity = $this->getEntity($entityClass, $id);
-        if (property_exists($entity, 'isDelete')) {
-            $entity->setIsDelete(true);
-            $this->em->flush();
-            return true;
-        }
-        throw new DeleteLogicalEntityException();
     }
 
     /**
@@ -325,6 +273,7 @@ class CrudService
         if ($date === null) {
             return false;
         }
+
         // Regex pour valider le format YYYY-MM-DD ou YYYY-MM-DD HH:MM:SS
         $regex = '/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2})?$/';
         return preg_match($regex, $date) === 1;
@@ -345,12 +294,15 @@ class CrudService
         if ($value === null) {
             return null;
         }
+
         if ($value === 'true') {
             return true;
         }
+
         if ($value === 'false') {
             return false;
         }
+
         throw new InvalidArgumentException();
     }
 
@@ -366,12 +318,14 @@ class CrudService
     private function populateEntity(object $entity, array $data, ?bool $isPatch = false): void
     {
         foreach ($data as $property => $value) {
-            // Traitement spécifique pour le mot de passe
+            // Traitement spécifique : hacher le mot de passe
             if ($property === 'password') {
                 $value = $this->passwordHasher->hashPassword($entity, $value);
             }
+
             // Génère le nom du setter correspondant
             $setter = 'set' . ucfirst($property);
+
             // Vérifie si le setter existe et applique les règles de PATCH
             if (method_exists($entity, $setter) && ($isPatch && $value !== null || !$isPatch)) {
                 $entity->$setter($value);

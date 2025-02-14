@@ -1,11 +1,11 @@
-{% extends 'layouts/base.html.twig' %}
+{% extends 'layouts/base_swagger-ui.html.twig' %}
 
 {% block title %}
-	{{ 'Core API Documentation'|trans }}
+	Core API Documentation
 {% endblock %}
 
 {% block body %}
-	<script>
+    <script>
         window.onload = function() {
             SwaggerUIBundle({
                 url: "/swagger/Core.json",

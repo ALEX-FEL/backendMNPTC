@@ -5,7 +5,7 @@ namespace App\Controller\Core\Log;
 use App\Entity\Core\Log;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
-use App\Service\Security\AccessChecker;
+use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,15 +14,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "Log")]
 class GetCollectionController extends AbstractController
 {
-    private CrudService $crudService;
-    private AccessChecker $accessChecker;
-
     public function __construct(
-        crudService $crudService,
-        AccessChecker $accessChecker,
+        private CrudService $crudService,
+        private AccessCheckerService $accessChecker,
     ) {
-        $this->crudService = $crudService;
-        $this->accessChecker = $accessChecker;
     }
 
     #[Route('/core/logs', name: 'app_core_logs_get_collection', methods: ['GET'])]
@@ -30,6 +25,7 @@ class GetCollectionController extends AbstractController
         path: '/core/logs',
         summary: 'Retrieves the collection of Logs resources.',
         tags: ['Log'],
+        description: "Retrieves the collection of Logs resources.",
         security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
@@ -87,12 +83,19 @@ class GetCollectionController extends AbstractController
                 required: false,
                 description: 'The search string used to filter the results.',
                 schema: new OA\Schema(type: 'string', default: NULL)
+            ),
+            new OA\Parameter(
+                name: 'year',
+                in: 'query',
+                required: false,
+                description: 'year of the enregistrement.',
+                schema: new OA\Schema(type: 'integer', default: NULL)
             )
         ],
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Successful operation',
+                description: 'Successful operation.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [

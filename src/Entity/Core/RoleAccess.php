@@ -24,17 +24,21 @@ class RoleAccess
 
     #[ORM\ManyToOne(targetEntity: 'Role', inversedBy: 'roleAccesses')]
     #[ORM\JoinColumn(name: '`core_role_id`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
     private ?Role $role = null;
 
     #[ORM\ManyToOne(targetEntity: 'Access', inversedBy: 'roleAccesses')]
-    #[ORM\JoinColumn(name: '`core_access_id`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
+    #[ORM\JoinColumn(name: '`core_access_id`', referencedColumnName: '`id_page`', nullable: false)]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
     private ?Access $access = null;
 
-    // #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    // #[Groups(['Get:RoleAccess'])]
-    // private ?bool $isDelete = false;
+    #[ORM\Column(name: '`Droit`', type: 'integer', nullable: true)]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
+    private ?int $droit = null;
+
+    #[ORM\Column(name: '`edition`', type: 'integer', nullable: true)]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
+    private ?int $edition = null;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
     #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
@@ -83,15 +87,36 @@ class RoleAccess
         return $this;
     }
 
+    public function getDroit(): ?int
+    {
+        return $this->droit;
+    }
+
+    public function setDescription(?int $droit): static
+    {
+        $this->droit = $droit;
+        return $this;
+    }
+
+    public function getEdition(): ?string
+    {
+        return $this->edition;
+    }
+
+    public function setEdition(?string $edition): static
+    {
+        $this->edition = $edition;
+        return $this;
+    }
+
     #[ORM\PrePersist]
     #[ORM\PreUpdate]
     public function updateTimestamps()
     {
-        if ($this->getCreatedAt() === null)
-        {
+        if ($this->getCreatedAt() === null) {
             $this->setCreatedAt(new \DateTimeImmutable);
         }
-        
+
         $this->setUpdatedAt(new \DateTimeImmutable);
     }
 
@@ -118,21 +143,4 @@ class RoleAccess
 
         return $this;
     }
-
-    // public function isDelete(): ?bool
-    // {
-    //     return $this->isDelete;
-    // }
-
-    // public function getDelete(): ?bool
-    // {
-    //     return $this->isDelete;
-    // }
-
-    // public function setDelete(?bool $isDelete): static
-    // {
-    //     $this->isDelete = $isDelete;
-
-    //     return $this;
-    // }
 }

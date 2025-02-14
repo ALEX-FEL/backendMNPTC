@@ -6,8 +6,8 @@ use App\Entity\Core\Role;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FunctionService;
-use App\Service\Security\AccessChecker;
 use App\Exception\EntityNotFoundException;
+use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,18 +16,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[OA\Tag(name: "Role")]
 class PatchController extends AbstractController
 {
-    private CrudService $crudService;
-    private AccessChecker $accessChecker;
-    private FunctionService $functionService;
-
     public function __construct(
-        crudService $crudService,
-        AccessChecker $accessChecker,
-        FunctionService $functionService,
+        private CrudService $crudService,
+        private FunctionService $functionService,
+        private AccessCheckerService $accessChecker,
     ) {
-        $this->crudService = $crudService;
-        $this->accessChecker = $accessChecker;
-        $this->functionService = $functionService;
     }
 
     #[Route('/core/roles/{id<([1-9][0-9]*)>}', name: 'app_core_roles_patch', methods: ['PATCH'])]
@@ -35,6 +28,7 @@ class PatchController extends AbstractController
         path: '/core/roles/{id}',
         summary: 'Updates the Role resource.',
         tags: ['Role'],
+        description: "Updates the Role resource.",
         security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
         parameters: [
             new OA\Parameter(
@@ -50,21 +44,25 @@ class PatchController extends AbstractController
             content: new OA\JsonContent(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'name', type: 'string', example: 'Admin'),
-                    new OA\Property(property: 'description', type: 'string', example: 'Administrator role with full access'),
+                    new OA\Property(property: 'name', type: 'string', example: 'SDE'),
+                    new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
+                    new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
+                    new OA\Property(property: 'isActif', type: 'boolean', example: true),
                 ]
             )
         ),
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Role partially updated successfully',
+                description: 'Successful operation.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
-                        new OA\Property(property: 'name', type: 'string', example: 'Admin'),
-                        new OA\Property(property: 'description', type: 'string', example: 'Administrator role with full access'),
+                        new OA\Property(property: 'name', type: 'string', example: 'SDE'),
+                        new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
+                        new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
+                        new OA\Property(property: 'isActif', type: 'boolean', example: true),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -78,8 +76,7 @@ class PatchController extends AbstractController
     public function data(Request $request, Role $entity): Response
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $user = $this->getUser();
-        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'PatchRole');
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PatchRole');
 
         // 404 Not Found: Si la ressource n'existe pas.
         if (!$entity) {
@@ -89,13 +86,16 @@ class PatchController extends AbstractController
         // Récupérer les données
         $data = json_decode($request->getContent(), true);
 
-        // Vérification si les données sont valides
-        $this->crudService->entityValide($data, []);
+        // Vérification si les champs sont valides
+        $this->functionService->entityValide($data, []);
+
+        // Vérifier si les données des champs sont valide.
+        $this->functionService->validate($data);
 
         // Si le champ 'name' est présent, effectuer la vérification d'unicité
         if (isset($data['name'])) {
             // Vérifier si l'entité existe déjà avec un autre 'name', en excluant l'entité actuelle par son ID
-            $this->crudService->entityVerified(Role::class, ['name' => $data['name']], $entity->getId());
+            $this->functionService->entityVerify(Role::class, ['name' => $data['name']], $entity->getId());
         }
 
         // Exclure les champs non modifiables

@@ -2,7 +2,7 @@
     "openapi": "3.0.0",
     "info": {
         "title": "Core API Documentation",
-        "description": "Documentation for the ERP Core Module.",
+        "description": "Documentation for the KIAMA360 Core Module.",
         "version": "1.0.0"
     },
     "servers": [
@@ -11,12 +11,1214 @@
         }
     ],
     "paths": {
+        "/core/access/{id}": {
+            "get": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Retrieves a Access resource.",
+                "description": "Retrieves a Access resource.",
+                "operationId": "104bb377006496a3ac7f585f8e6729dc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "categorie": {
+                                            "type": "string",
+                                            "example": "Comptabilité"
+                                        },
+                                        "sousCategorie": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Removes the Access resource.",
+                "description": "Removes the Access resource.",
+                "operationId": "75fe21188b23fbd3d50616e397c27fd2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Updates the Access resource.",
+                "description": "Updates the Access resource.",
+                "operationId": "7360cc0f6cd0690727b34ec885b3234b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "tresorerie"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "tresorerie"
+                                    },
+                                    "categorie": {
+                                        "type": "string",
+                                        "example": "Comptabilité"
+                                    },
+                                    "sousCategorie": {
+                                        "type": "string",
+                                        "example": "tresorerie"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "categorie": {
+                                            "type": "string",
+                                            "example": "Comptabilité"
+                                        },
+                                        "sousCategorie": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/access": {
+            "get": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Retrieves the collection of Access resources.",
+                "description": "Retrieves the collection of Access resources.",
+                "operationId": "f10c3f31f50a20acd246242cdd1efa27",
+                "parameters": [
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "description": "Use \"true\", or \"false\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on creation date (format: YYYY-MM-DD).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "The search string used to filter the results.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "categorie",
+                        "in": "query",
+                        "description": "categorie.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "tresorerie"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "example": "tresorerie"
+                                                    },
+                                                    "categorie": {
+                                                        "type": "string",
+                                                        "example": "Comptabilité"
+                                                    },
+                                                    "sousCategorie": {
+                                                        "type": "string",
+                                                        "example": "tresorerie"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Creates a Access resource.",
+                "description": "Creates a Access resource.",
+                "operationId": "a7cec40ca4133be5cec688135b0c66ae",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "tresorerie"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "tresorerie"
+                                    },
+                                    "categorie": {
+                                        "type": "string",
+                                        "example": "Comptabilité"
+                                    },
+                                    "sousCategorie": {
+                                        "type": "string",
+                                        "example": "tresorerie"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 4
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "categorie": {
+                                            "type": "string",
+                                            "example": "Comptabilité"
+                                        },
+                                        "sousCategorie": {
+                                            "type": "string",
+                                            "example": "tresorerie"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/acct/access/delete-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Removes logical the Account resource.",
+                "description": "Removes logical the Account resource.",
+                "operationId": "175bb247ad035c8fad44b341ee83dfc8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete logical successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/acct/access/restore-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Restore logical the Account resource.",
+                "operationId": "747a9d987133126695b0207165a90f21",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Restore logical successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/departement/{id}": {
+            "get": {
+                "tags": [
+                    "Departement"
+                ],
+                "summary": "Retrieves a Departement resource.",
+                "description": "Retrieves a Departement resource.",
+                "operationId": "f48d002c6418cf36655162e32dcf616b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "nameDepartement": {
+                                            "type": "string",
+                                            "example": "DRDE"
+                                        },
+                                        "libelleDepartement": {
+                                            "type": "string",
+                                            "example": "Departement de Recherche de Developement et d'Exploitation"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Departement"
+                ],
+                "summary": "Removes the Departement resource.",
+                "description": "Removes the Departement resource.",
+                "operationId": "37cb58fe4de7e6bc24a8b20914ce9269",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Departement"
+                ],
+                "summary": "Updates the Departement resource.",
+                "description": "Updates the Departement resource.",
+                "operationId": "46d2db774a0d62f55b5b20ba53b98fc9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nameDepartement": {
+                                        "type": "string",
+                                        "example": "DRDE"
+                                    },
+                                    "libelleDepartement": {
+                                        "type": "string",
+                                        "example": "Departement de Recherche de Developement et d'Exploitation"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "nameDepartement": {
+                                            "type": "string",
+                                            "example": "DRDE"
+                                        },
+                                        "libelleDepartement": {
+                                            "type": "string",
+                                            "example": "Departement de Recherche de Developement et d'Exploitation"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/departement": {
+            "get": {
+                "tags": [
+                    "Departement"
+                ],
+                "summary": "Retrieves the collection of Departement resources.",
+                "description": "Retrieves the collection of Departement resources.",
+                "operationId": "c6919fffc6e7302f0a2fe2bc0f79ae55",
+                "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on creation date (format: YYYY-MM-DD).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "description": "delete one.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "The search string used to filter the results.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "year of the enregistrement.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "nameDepartement": {
+                                                        "type": "string",
+                                                        "example": "DRDE"
+                                                    },
+                                                    "libelleDepartement": {
+                                                        "type": "string",
+                                                        "example": "Departement de Recherche de Developement et d'Exploitation"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Departement"
+                ],
+                "summary": "Creates a Departement resource.",
+                "description": "Creates a Departement resource.",
+                "operationId": "8b0327db1bdaf6835358b01263689f07",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nameDepartement": {
+                                        "type": "string",
+                                        "example": "DRDE"
+                                    },
+                                    "libelleDepartement": {
+                                        "type": "string",
+                                        "example": "Departement de Recherche de Developement et d'Exploitation"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 4
+                                        },
+                                        "nameDepartement": {
+                                            "type": "string",
+                                            "example": "DRDE"
+                                        },
+                                        "libelleDepartement": {
+                                            "type": "string",
+                                            "example": "Departement de Recherche de Developement et d'Exploitation"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/logs": {
+            "get": {
+                "tags": [
+                    "LogAction"
+                ],
+                "summary": "Retrieves a collection of LogAction resources with filters.",
+                "description": "Retrieves the collection of LogAction resources, filtered by various parameters.",
+                "operationId": "2d3ce8f680cf70481fc84a5c192906fa",
+                "parameters": [
+                    {
+                        "name": "operation_type",
+                        "in": "query",
+                        "description": "Filter by the type of operation (e.g., \"create\", \"update\", \"delete\").",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Filter by the category of the log.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "author",
+                        "in": "query",
+                        "description": "Filter by the author (username).",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Limit the number of logs returned.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 100
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "operation_type": {
+                                                        "type": "string",
+                                                        "example": "create"
+                                                    },
+                                                    "category": {
+                                                        "type": "string",
+                                                        "example": "Category1"
+                                                    },
+                                                    "author": {
+                                                        "type": "string",
+                                                        "example": "john_doe"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-01-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/core/logs": {
             "get": {
                 "tags": [
                     "Log"
                 ],
                 "summary": "Retrieves the collection of Logs resources.",
+                "description": "Retrieves the collection of Logs resources.",
                 "operationId": "950bed3d69e79f2741c564eecf1b8d61",
                 "parameters": [
                     {
@@ -105,11 +1307,21 @@
                             "type": "string",
                             "default": null
                         }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "year of the enregistrement.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": null
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation",
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -185,13 +1397,14 @@
                 ]
             }
         },
-        "/core/roles/{id}": {
+        "/core/role_access/{id}": {
             "get": {
                 "tags": [
-                    "Role"
+                    "RoleAccess"
                 ],
-                "summary": "Retrieves a Role resource.",
-                "operationId": "b6b42b78df7fd19608d77f56dec299aa",
+                "summary": "Retrieves a RoleAccess resource.",
+                "description": "Retrieves a RoleAccess resource.",
+                "operationId": "8be0c83a1b0ed8d50146744b44bfde11",
                 "parameters": [
                     {
                         "name": "id",
@@ -205,7 +1418,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation",
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -214,13 +1427,21 @@
                                             "type": "integer",
                                             "example": 1
                                         },
-                                        "name": {
+                                        "role": {
                                             "type": "string",
-                                            "example": "Admin"
+                                            "example": "SDE"
                                         },
-                                        "description": {
+                                        "access": {
                                             "type": "string",
-                                            "example": "Administrator role with full access"
+                                            "example": "Tresorerie"
+                                        },
+                                        "droit": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "edition": {
+                                            "type": "integer",
+                                            "example": 0
                                         },
                                         "createdAt": {
                                             "type": "string",
@@ -253,10 +1474,11 @@
             },
             "delete": {
                 "tags": [
-                    "Role"
+                    "RoleAccess"
                 ],
-                "summary": "Removes the Role resource.",
-                "operationId": "4de46e3ade55dae6a815655d3a57b2a6",
+                "summary": "Removes the RoleAccess resource.",
+                "description": "Removes the RoleAccess resource.",
+                "operationId": "7c0daeab7b38066198c4d86c8455cdca",
                 "parameters": [
                     {
                         "name": "id",
@@ -270,7 +1492,24 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "Success 204: No Content"
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "Error 404: Not Found."
@@ -287,10 +1526,11 @@
             },
             "patch": {
                 "tags": [
-                    "Role"
+                    "RoleAccess"
                 ],
-                "summary": "Updates the Role resource.",
-                "operationId": "87da2175206a4fb0bd529c5c57e2501b",
+                "summary": "Updates the RoleAccess resource.",
+                "description": "Updates the RoleAccess resource.",
+                "operationId": "92a60a467b25f9f57fd33f51b8df0cb7",
                 "parameters": [
                     {
                         "name": "id",
@@ -308,13 +1548,21 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "example": "Admin"
+                                    "role": {
+                                        "type": "integer",
+                                        "example": 1
                                     },
-                                    "description": {
-                                        "type": "string",
-                                        "example": "Administrator role with full access"
+                                    "access": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "droit": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "edition": {
+                                        "type": "integer",
+                                        "example": 0
                                     }
                                 },
                                 "type": "object"
@@ -324,7 +1572,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Role partially updated successfully",
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -333,13 +1581,21 @@
                                             "type": "integer",
                                             "example": 1
                                         },
-                                        "name": {
+                                        "role": {
                                             "type": "string",
-                                            "example": "Admin"
+                                            "example": "SDE"
                                         },
-                                        "description": {
+                                        "access": {
                                             "type": "string",
-                                            "example": "Administrator role with full access"
+                                            "example": "Tresorerie"
+                                        },
+                                        "droit": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "edition": {
+                                            "type": "integer",
+                                            "example": 0
                                         },
                                         "createdAt": {
                                             "type": "string",
@@ -374,14 +1630,183 @@
                 ]
             }
         },
+        "/core/role_access": {
+            "get": {
+                "tags": [
+                    "RoleAccess"
+                ],
+                "summary": "Retrieves the collection of RoleAccess resources.",
+                "description": "Retrieves the collection of RoleAccess resources.",
+                "operationId": "a7e74b3e42baa2414a7f393e4929e0a1",
+                "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on creation date (format: YYYY-MM-DD).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "role": {
+                                                        "type": "string",
+                                                        "example": "SDE"
+                                                    },
+                                                    "access": {
+                                                        "type": "string",
+                                                        "example": "Tresorerie"
+                                                    },
+                                                    "droit": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "edition": {
+                                                        "type": "integer",
+                                                        "example": 0
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/core/roles": {
             "get": {
                 "tags": [
                     "Role"
                 ],
                 "summary": "Retrieves the collection of Role resources.",
+                "description": "Retrieves the collection of Role resources.",
                 "operationId": "0b3fcf604b0d5290100a51952228d634",
                 "parameters": [
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "description": "Use \"true\", or \"false\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
                     {
                         "name": "order_by",
                         "in": "query",
@@ -458,11 +1883,21 @@
                             "type": "string",
                             "default": null
                         }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "year of the enregistrement.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": null
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation",
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -477,11 +1912,19 @@
                                                     },
                                                     "name": {
                                                         "type": "string",
-                                                        "example": "Admin"
+                                                        "example": "SDE"
                                                     },
                                                     "description": {
                                                         "type": "string",
-                                                        "example": "Administrator role with full access"
+                                                        "example": "Service de Developpement"
+                                                    },
+                                                    "statut": {
+                                                        "type": "string",
+                                                        "example": "Cadre"
+                                                    },
+                                                    "isActif": {
+                                                        "type": "boolean",
+                                                        "example": true
                                                     },
                                                     "createdAt": {
                                                         "type": "string",
@@ -530,23 +1973,32 @@
             },
             "post": {
                 "tags": [
-                    "Role"
+                    "RoleAccess"
                 ],
-                "summary": "Creates a Role resource.",
-                "operationId": "6fae38a907b79a201c46a85810e25300",
+                "summary": "Creates a RoleAccess resource.",
+                "description": "Creates a RoleAccess resource.",
+                "operationId": "2d770871512bbba3c472992feaec94c4",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "example": "Admin"
+                                    "role": {
+                                        "type": "integer",
+                                        "example": 1
                                     },
-                                    "description": {
-                                        "type": "string",
-                                        "example": "Administrator role with full access"
+                                    "access": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "droit": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "edition": {
+                                        "type": "integer",
+                                        "example": 0
                                     }
                                 },
                                 "type": "object"
@@ -556,7 +2008,7 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "Role created successfully",
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -565,178 +2017,97 @@
                                             "type": "integer",
                                             "example": 4
                                         },
+                                        "role": {
+                                            "type": "string",
+                                            "example": "SDE"
+                                        },
+                                        "access": {
+                                            "type": "string",
+                                            "example": "Tresorerie"
+                                        },
+                                        "droit": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "edition": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Retrieves a Role resource.",
+                "description": "Retrieves a Role resource.",
+                "operationId": "b6b42b78df7fd19608d77f56dec299aa",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
                                         "name": {
                                             "type": "string",
-                                            "example": "Admin"
+                                            "example": "SDE"
                                         },
                                         "description": {
                                             "type": "string",
-                                            "example": "Administrator role with full access"
+                                            "example": "Service de Developpement"
                                         },
-                                        "createdAt": {
+                                        "statut": {
                                             "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
+                                            "example": "Cadre"
                                         },
-                                        "updatedAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Error 400: Bad Request."
-                    },
-                    "401": {
-                        "description": "Error 401: Unauthorized access."
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/core/users/change-password": {
-            "patch": {
-                "tags": [
-                    "User"
-                ],
-                "summary": "Change the password of the logged in user.",
-                "operationId": "10cdb7fc363b06847af8dbeae1ff1ebc",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "currentPassword": {
-                                        "type": "string",
-                                        "example": "1234"
-                                    },
-                                    "password": {
-                                        "type": "string",
-                                        "example": "12345678"
-                                    },
-                                    "repeatPassword": {
-                                        "type": "string",
-                                        "example": "12345678"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "User partially updated successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "code": {
-                                            "type": "integer",
-                                            "example": 200
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Password changed successfully."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Error 404: Not Found."
-                    },
-                    "400": {
-                        "description": "Error 400: Bad Request."
-                    },
-                    "401": {
-                        "description": "Error 401: Unauthorized access."
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/core/users/{id}": {
-            "get": {
-                "tags": [
-                    "User"
-                ],
-                "summary": "Retrieves a User resource.",
-                "operationId": "6af5a0b54024d90a06618a413087144e",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "The entity ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "id": {
-                                            "type": "integer",
-                                            "example": 1
-                                        },
-                                        "username": {
-                                            "type": "string",
-                                            "example": "username"
-                                        },
-                                        "email": {
-                                            "type": "string",
-                                            "example": "email@example.com"
-                                        },
-                                        "lastName": {
-                                            "type": "string",
-                                            "example": "Last Name"
-                                        },
-                                        "firstName": {
-                                            "type": "string",
-                                            "example": "First Name"
-                                        },
-                                        "phone": {
-                                            "type": "string",
-                                            "example": "237600000000"
-                                        },
-                                        "locale": {
-                                            "type": "string",
-                                            "example": "en"
-                                        },
-                                        "sexe": {
-                                            "type": "string",
-                                            "example": "M"
-                                        },
-                                        "avatar": {
-                                            "description": "URL of the avatar image",
-                                            "type": "string",
-                                            "example": "/uploads/avatars/uniqueid.jpg"
-                                        },
-                                        "about": {
-                                            "type": "string",
-                                            "example": "About"
+                                        "isActif": {
+                                            "type": "boolean",
+                                            "example": true
                                         },
                                         "createdAt": {
                                             "type": "string",
@@ -756,152 +2127,6 @@
                     },
                     "404": {
                         "description": "Error 404: Not Found."
-                    },
-                    "401": {
-                        "description": "Error 401: Unauthorized access."
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "post": {
-                "tags": [
-                    "User"
-                ],
-                "summary": "Updates the User resource.",
-                "operationId": "f369e55d4630b49761cdd45abbd7b2a2",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "The entity ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "properties": {
-                                    "username": {
-                                        "type": "string",
-                                        "example": "username"
-                                    },
-                                    "email": {
-                                        "type": "string",
-                                        "example": "email@example.com"
-                                    },
-                                    "lastName": {
-                                        "type": "string",
-                                        "example": "Last Name"
-                                    },
-                                    "firstName": {
-                                        "type": "string",
-                                        "example": "First Name"
-                                    },
-                                    "phone": {
-                                        "type": "string",
-                                        "example": "237600000000"
-                                    },
-                                    "locale": {
-                                        "type": "string",
-                                        "example": "en"
-                                    },
-                                    "sexe": {
-                                        "type": "string",
-                                        "example": "M"
-                                    },
-                                    "avatar": {
-                                        "description": "User avatar image",
-                                        "type": "string",
-                                        "format": "binary"
-                                    },
-                                    "about": {
-                                        "type": "string",
-                                        "example": "About"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "User partially updated successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "id": {
-                                            "type": "integer",
-                                            "example": 1
-                                        },
-                                        "username": {
-                                            "type": "string",
-                                            "example": "username"
-                                        },
-                                        "email": {
-                                            "type": "string",
-                                            "example": "email@example.com"
-                                        },
-                                        "lastName": {
-                                            "type": "string",
-                                            "example": "Last Name"
-                                        },
-                                        "firstName": {
-                                            "type": "string",
-                                            "example": "First Name"
-                                        },
-                                        "phone": {
-                                            "type": "string",
-                                            "example": "237600000000"
-                                        },
-                                        "locale": {
-                                            "type": "string",
-                                            "example": "en"
-                                        },
-                                        "sexe": {
-                                            "type": "string",
-                                            "example": "M"
-                                        },
-                                        "avatar": {
-                                            "description": "URL of the avatar image",
-                                            "type": "string",
-                                            "example": "/uploads/avatars/uniqueid.jpg"
-                                        },
-                                        "about": {
-                                            "type": "string",
-                                            "example": "About"
-                                        },
-                                        "createdAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
-                                        },
-                                        "updatedAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Error 404: Not Found."
-                    },
-                    "400": {
-                        "description": "Error 400: Bad Request."
                     },
                     "401": {
                         "description": "Error 401: Unauthorized access."
@@ -915,10 +2140,11 @@
             },
             "delete": {
                 "tags": [
-                    "User"
+                    "Role"
                 ],
-                "summary": "Removes the User resource.",
-                "operationId": "64353def8cd978354d4d044ca8e1e5e7",
+                "summary": "Removes the Role resource.",
+                "description": "Removes the Role resource.",
+                "operationId": "4de46e3ade55dae6a815655d3a57b2a6",
                 "parameters": [
                     {
                         "name": "id",
@@ -932,7 +2158,24 @@
                 ],
                 "responses": {
                     "204": {
-                        "description": "Success 204: No Content"
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "Error 404: Not Found."
@@ -946,15 +2189,121 @@
                         "bearerAuth": []
                     }
                 ]
+            },
+            "patch": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Updates the Role resource.",
+                "description": "Updates the Role resource.",
+                "operationId": "87da2175206a4fb0bd529c5c57e2501b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "SDE"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Service de Developpement"
+                                    },
+                                    "statut": {
+                                        "type": "string",
+                                        "example": "Cadre"
+                                    },
+                                    "isActif": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "SDE"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "Service de Developpement"
+                                        },
+                                        "statut": {
+                                            "type": "string",
+                                            "example": "Cadre"
+                                        },
+                                        "isActif": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
-        "/core/users/generate-password/{id}": {
-            "get": {
+        "/acct/roles/delete-logical/{id}": {
+            "patch": {
                 "tags": [
-                    "User"
+                    "Role"
                 ],
-                "summary": "Generate password.",
-                "operationId": "57bc64501c90103ddc0e29e4439cb57b",
+                "summary": "Removes logical the Account resource.",
+                "description": "Removes logical the Account resource.",
+                "operationId": "7bbf678802b3dbc08266b2ebbd8bfcaf",
                 "parameters": [
                     {
                         "name": "id",
@@ -968,7 +2317,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation",
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -979,7 +2328,7 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "example": "Password generate successfully."
+                                            "example": "Delete logical successfully."
                                         }
                                     },
                                     "type": "object"
@@ -1001,42 +2350,277 @@
                 ]
             }
         },
-        "/core/users": {
-            "get": {
+        "/acct/roles/restore-logical/{id}": {
+            "patch": {
                 "tags": [
-                    "User"
+                    "Role"
                 ],
-                "summary": "Retrieves the collection of User resources.",
-                "operationId": "59b28a9e897e4d5beb6bb6ead85760a4",
+                "summary": "Restore logical the Account resource.",
+                "operationId": "0549d32ed0883554afaaa0962e8d9a46",
                 "parameters": [
                     {
-                        "name": "is_delete",
-                        "in": "query",
-                        "description": "Use \"true\", or \"false\".",
-                        "required": false,
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
                         "schema": {
-                            "type": "string",
-                            "default": null,
-                            "enum": [
-                                "true",
-                                "false"
-                            ]
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Restore logical successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
                         }
                     },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
                     {
-                        "name": "is_verified",
-                        "in": "query",
-                        "description": "Use \"true\", or \"false\".",
-                        "required": false,
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/user_role/{id}": {
+            "get": {
+                "tags": [
+                    "UserRole"
+                ],
+                "summary": "Retrieves a UserRole resource.",
+                "description": "Retrieves a UserRole resource.",
+                "operationId": "f3172d69b6e57ecb34a0af9d3bda94ae",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
                         "schema": {
-                            "type": "string",
-                            "default": null,
-                            "enum": [
-                                "true",
-                                "false"
-                            ]
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "user": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "role": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
                         }
                     },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "UserRole"
+                ],
+                "summary": "Removes the UserRole resource.",
+                "description": "Removes the UserRole resource.",
+                "operationId": "a5eff6e6cc9fba18416d08c13f58278a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "UserRole"
+                ],
+                "summary": "Updates the UserRole resource.",
+                "description": "Updates the UserRole resource.",
+                "operationId": "3f1dfe4a3b6e30387e4f93ddb9531380",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "user": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "role": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "user": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "role": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/user_role": {
+            "get": {
+                "tags": [
+                    "UserRole"
+                ],
+                "summary": "Retrieves the collection of UserRole resources.",
+                "description": "Retrieves the collection of UserRole resources.",
+                "operationId": "37f974c747dcd4a38f633af43db926b2",
+                "parameters": [
                     {
                         "name": "order_by",
                         "in": "query",
@@ -1117,7 +2701,677 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation",
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "user": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "role": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "UserRole"
+                ],
+                "summary": "Creates a UserRole resource.",
+                "description": "Creates a UserRole resource.",
+                "operationId": "66f02585df8322443abbe92bd810df98",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "user": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "role": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 4
+                                        },
+                                        "user": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "role": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/{id}": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Retrieves a User resource.",
+                "description": "Retrieves a User resource.",
+                "operationId": "6af5a0b54024d90a06618a413087144e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "username": {
+                                            "type": "string",
+                                            "example": "username"
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "example": "email@example.com"
+                                        },
+                                        "lastName": {
+                                            "type": "string",
+                                            "example": "Last Name"
+                                        },
+                                        "firstName": {
+                                            "type": "string",
+                                            "example": "First Name"
+                                        },
+                                        "phone": {
+                                            "type": "string",
+                                            "example": "237600000000"
+                                        },
+                                        "locale": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "sexe": {
+                                            "type": "string",
+                                            "example": "M"
+                                        },
+                                        "qualite": {
+                                            "type": "string",
+                                            "example": "Entreprise"
+                                        },
+                                        "codeCompte": {
+                                            "type": "integer",
+                                            "example": 111001
+                                        },
+                                        "commentaire": {
+                                            "type": "string",
+                                            "example": "Commentaire"
+                                        },
+                                        "cni": {
+                                            "type": "string",
+                                            "example": "XXXXXXXXXX"
+                                        },
+                                        "rib": {
+                                            "type": "string",
+                                            "example": "XXXXXXXXXX"
+                                        },
+                                        "type_contrat": {
+                                            "type": "string",
+                                            "example": "CDI"
+                                        },
+                                        "avatar": {
+                                            "description": "URL of the avatar image",
+                                            "type": "string",
+                                            "example": "/uploads/avatars/uniqueid.jpg"
+                                        },
+                                        "justificatif": {
+                                            "description": "URL of the files",
+                                            "type": "string",
+                                            "example": "/uploads/core/users/creation/uniqueid.pdf"
+                                        },
+                                        "about": {
+                                            "type": "string",
+                                            "example": "About"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Updates the User resource.",
+                "description": "Updates the User resource.",
+                "operationId": "f369e55d4630b49761cdd45abbd7b2a2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "username": {
+                                        "type": "string",
+                                        "example": "username"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "email@example.com"
+                                    },
+                                    "lastName": {
+                                        "type": "string",
+                                        "example": "Last Name"
+                                    },
+                                    "firstName": {
+                                        "type": "string",
+                                        "example": "First Name"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "237600000000"
+                                    },
+                                    "locale": {
+                                        "type": "string",
+                                        "example": "en"
+                                    },
+                                    "sexe": {
+                                        "type": "string",
+                                        "example": "M"
+                                    },
+                                    "qualite": {
+                                        "type": "string",
+                                        "example": "Entreprise"
+                                    },
+                                    "commentaire": {
+                                        "type": "string",
+                                        "example": "Commentaire"
+                                    },
+                                    "cni": {
+                                        "type": "string",
+                                        "example": "XXXXXXXXXX"
+                                    },
+                                    "rib": {
+                                        "type": "string",
+                                        "example": "XXXXXXXXXX"
+                                    },
+                                    "type_contrat": {
+                                        "type": "string",
+                                        "example": "CDI"
+                                    },
+                                    "about": {
+                                        "type": "string",
+                                        "example": "About"
+                                    },
+                                    "justificatif": {
+                                        "description": "files",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "avatar": {
+                                        "description": "User avatar image",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "username": {
+                                            "type": "string",
+                                            "example": "username"
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "example": "email@example.com"
+                                        },
+                                        "lastName": {
+                                            "type": "string",
+                                            "example": "Last Name"
+                                        },
+                                        "firstName": {
+                                            "type": "string",
+                                            "example": "First Name"
+                                        },
+                                        "phone": {
+                                            "type": "string",
+                                            "example": "237600000000"
+                                        },
+                                        "locale": {
+                                            "type": "string",
+                                            "example": "en"
+                                        },
+                                        "sexe": {
+                                            "type": "string",
+                                            "example": "M"
+                                        },
+                                        "qualite": {
+                                            "type": "string",
+                                            "example": "Entreprise"
+                                        },
+                                        "commentaire": {
+                                            "type": "string",
+                                            "example": "Commentaire"
+                                        },
+                                        "cni": {
+                                            "type": "string",
+                                            "example": "XXXXXXXXXX"
+                                        },
+                                        "rib": {
+                                            "type": "string",
+                                            "example": "XXXXXXXXXX"
+                                        },
+                                        "type_contrat": {
+                                            "type": "string",
+                                            "example": "CDI"
+                                        },
+                                        "about": {
+                                            "type": "string",
+                                            "example": "About"
+                                        },
+                                        "avatar": {
+                                            "description": "URL of the avatar image",
+                                            "type": "string",
+                                            "example": "/uploads/avatars/uniqueid.jpg"
+                                        },
+                                        "justificatif": {
+                                            "description": "URL of the files",
+                                            "type": "string",
+                                            "example": "/uploads/core/users/creation/uniqueid.pdf"
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Deletes the User resource.",
+                "description": "Deletes the User resource.",
+                "operationId": "64353def8cd978354d4d044ca8e1e5e7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Retrieves the collection of User resources.",
+                "description": "Retrieves the collection of User resources.",
+                "operationId": "59b28a9e897e4d5beb6bb6ead85760a4",
+                "parameters": [
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "description": "Use \"true\", or \"false\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "is_verified",
+                        "in": "query",
+                        "description": "Use \"true\", or \"false\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "compte",
+                        "in": "query",
+                        "description": "Id of the tier Account.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date on created at (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on creation date (format: YYYY-MM-DD).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "The search string used to filter the results.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "year of the enregistrement.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Specify the type of tier that u looking for (Fournisseurs, Personnels, Clients, Autres\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "enum": [
+                                "Fournisseurs",
+                                "Personnels",
+                                "Clients",
+                                "Autres"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1158,10 +3412,39 @@
                                                         "type": "string",
                                                         "example": "M"
                                                     },
+                                                    "qualite": {
+                                                        "type": "string",
+                                                        "example": "Entreprise"
+                                                    },
+                                                    "codeCompte": {
+                                                        "type": "integer",
+                                                        "example": 111001
+                                                    },
+                                                    "commentaire": {
+                                                        "type": "string",
+                                                        "example": "Commentaire"
+                                                    },
+                                                    "cni": {
+                                                        "type": "string",
+                                                        "example": "XXXXXXXXXX"
+                                                    },
+                                                    "rib": {
+                                                        "type": "string",
+                                                        "example": "XXXXXXXXXX"
+                                                    },
+                                                    "type_contrat": {
+                                                        "type": "string",
+                                                        "example": "CDI"
+                                                    },
                                                     "avatar": {
                                                         "description": "URL of the avatar image",
                                                         "type": "string",
                                                         "example": "/uploads/avatars/uniqueid.jpg"
+                                                    },
+                                                    "justificatif": {
+                                                        "description": "URL of the files",
+                                                        "type": "string",
+                                                        "example": "/uploads/core/users/creation/uniqueid.pdf"
                                                     },
                                                     "about": {
                                                         "type": "string",
@@ -1217,6 +3500,7 @@
                     "User"
                 ],
                 "summary": "Creates a User resource.",
+                "description": "Creates a User resource.",
                 "operationId": "b7ae525f273884a484aa5eef205bdb0b",
                 "requestBody": {
                     "required": true,
@@ -1252,14 +3536,43 @@
                                         "type": "string",
                                         "example": "M"
                                     },
+                                    "qualite": {
+                                        "type": "string",
+                                        "example": "Entreprise"
+                                    },
+                                    "commentaire": {
+                                        "type": "string",
+                                        "example": "Commentaire"
+                                    },
+                                    "cni": {
+                                        "type": "string",
+                                        "example": "XXXXXXXXXX"
+                                    },
+                                    "rib": {
+                                        "type": "string",
+                                        "example": "XXXXXXXXXX"
+                                    },
+                                    "typeContrat": {
+                                        "type": "string",
+                                        "example": "CDI"
+                                    },
+                                    "compte_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "about": {
+                                        "type": "string",
+                                        "example": "About"
+                                    },
                                     "avatar": {
                                         "description": "User avatar image",
                                         "type": "string",
                                         "format": "binary"
                                     },
-                                    "about": {
+                                    "justificatif": {
+                                        "description": "files",
                                         "type": "string",
-                                        "example": "About"
+                                        "format": "binary"
                                     }
                                 },
                                 "type": "object"
@@ -1269,7 +3582,7 @@
                 },
                 "responses": {
                     "201": {
-                        "description": "User created successfully",
+                        "description": "Successful operation.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1306,10 +3619,25 @@
                                             "type": "string",
                                             "example": "M"
                                         },
-                                        "avatar": {
-                                            "description": "URL of the avatar image",
+                                        "qualite": {
                                             "type": "string",
-                                            "example": "/uploads/avatars/uniqueid.jpg"
+                                            "example": "Entreprise"
+                                        },
+                                        "commentaire": {
+                                            "type": "string",
+                                            "example": "Commentaire"
+                                        },
+                                        "cni": {
+                                            "type": "string",
+                                            "example": "XXXXXXXXXX"
+                                        },
+                                        "rib": {
+                                            "type": "string",
+                                            "example": "XXXXXXXXXX"
+                                        },
+                                        "typeContrat": {
+                                            "type": "string",
+                                            "example": "CDI"
                                         },
                                         "about": {
                                             "type": "string",
@@ -1344,6 +3672,381 @@
                     }
                 ]
             }
+        },
+        "/core/users/add-admin/{id}": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Add administrative rights.",
+                "description": "Add administrative rights.",
+                "operationId": "0a4c27d033249d7410603c7a97c882ea",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Administrator permission has been added successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/remove-admin/{id}": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Remove administrative rights.",
+                "operationId": "0711d1bf1e25439f09c5e54f130c17ca",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Administrator permission has been removed successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/delete-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Removes logical the User resource.",
+                "description": "Removes logical the User resource.",
+                "operationId": "8d947ca469ebe3ec848a5e06f18f13b5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete logical successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/restore-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Restore logical the User resource.",
+                "operationId": "b2a1c9b71bd8406455852007ce1d9e40",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Restore logical successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/generate-new-password/{id}": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Generate new password.",
+                "description": "Generate new password.",
+                "operationId": "74d37a43c8b34676353cb050ad9cc55e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Password generate successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/verify/{id}": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Verify the User resource.",
+                "description": "Verify the User resource.",
+                "operationId": "f5cd815e20a3a619b08c71d3f34fa352",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Verify successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/users/unverify/{id}": {
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Unverify the User resource.",
+                "operationId": "bf07f95e31bb39a42a0b2f1d279f0546",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Unverify successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -1358,10 +4061,25 @@
     },
     "tags": [
         {
+            "name": "Access"
+        },
+        {
+            "name": "Departement"
+        },
+        {
+            "name": "LogAction"
+        },
+        {
             "name": "Log"
         },
         {
+            "name": "RoleAccess"
+        },
+        {
             "name": "Role"
+        },
+        {
+            "name": "UserRole"
         },
         {
             "name": "User"
