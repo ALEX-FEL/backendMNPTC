@@ -105,7 +105,21 @@ class GetCollectionController extends AbstractController
                 required: false,
                 description: 'year of the enregistrement.',
                 schema: new OA\Schema(type: 'integer', default: NULL)
-            )
+            ),
+            new OA\Parameter(
+                name: 'is_special',
+                in: 'query',
+                required: false,
+                description: 'special one.',
+                schema: new OA\Schema(type: 'boolean', default: false)
+            ),
+            new OA\Parameter(
+                name: 'is_recouvrement',
+                in: 'query',
+                required: false,
+                description: 'Recouvrement one.',
+                schema: new OA\Schema(type: 'boolean', default: false)
+            ),
         ],
         responses: [
             new OA\Response(

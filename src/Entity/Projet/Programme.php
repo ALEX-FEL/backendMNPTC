@@ -20,13 +20,13 @@ class Programme
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Programme', 'Get:Programme', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:Programme', 'Get:Programme', 'GetCollection:LogAction', 'GetCollection:Projet', 'Get:Projet'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`nom_programme`', type: 'string', length: 100, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
-    #[Groups(['GetCollection:Programme', 'Get:Programme', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:Programme', 'Get:Programme', 'GetCollection:LogAction', 'GetCollection:Projet', 'Get:Projet'])]
     private ?string $nomProgramme = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'programmes')]
@@ -39,7 +39,7 @@ class Programme
     private ?int $budget = null;
 
     #[ORM\Column(name: '`annee_fiscale`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Programme', 'Get:Programme', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:Programme', 'Get:Programme', 'GetCollection:LogAction', 'GetCollection:Projet', 'Get:Projet'])]
     private ?int $anneeFiscale = null;
 
     #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]

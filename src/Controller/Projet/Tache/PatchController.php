@@ -4,6 +4,7 @@ namespace App\Controller\Projet\Tache;
 
 use App\Entity\Projet\Tache;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\DocumentTypeRepository;
 use App\Repository\Projet\LivrableRepository;
 use App\Repository\Projet\ProjetRepository;
 use App\Repository\Projet\TacheRepository;
@@ -32,6 +33,7 @@ class PatchController extends AbstractController
         private LivrableRepository $livrableRepository,
         private UserRepository $userRepository,
         private TacheRepository $tacheRepository,
+        private DocumentTypeRepository $documentTypeRepository,
     ) {
     }
 
@@ -68,6 +70,8 @@ class PatchController extends AbstractController
                         new OA\Property(property: 'Commentaire', type: 'string', example: 'ffttrreedd'),
                         new OA\Property(property: 'statut', type: 'string', example: 'Pas commencé'),
                         new OA\Property(property: 'livrable', type: 'integer', example: 1),
+                        new OA\Property(property: 'documentType', type: 'integer', example: 1),
+                        new OA\Property(property: 'numeroOrdre', type: 'integer', example: 1),
                     ]
                 )
             )
@@ -90,6 +94,8 @@ class PatchController extends AbstractController
                         new OA\Property(property: 'Commentaire', type: 'string', example: 'ffttrreedd'),
                         new OA\Property(property: 'statut', type: 'string', example: 'Pas commencé'),
                         new OA\Property(property: 'livrable', type: 'integer', example: 1),
+                        new OA\Property(property: 'documentType', type: 'integer', example: 1),
+                        new OA\Property(property: 'numeroOrdre', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -141,9 +147,17 @@ class PatchController extends AbstractController
             if (!empty($data['dependance'])) {
                 $data['dependance'] = $this->tacheRepository->find($data['dependance']);
             }
+            if (strtolower($data['statut'] ?? '') === 'archive') {
+                $data['isArchive'] = 1;
+            }else{
+                $data['isArchive'] = 0;
+            }
 
             if (!empty($data['responsable'])) {
                 $data['responsable'] = $this->userRepository->find($data['responsable']);
+            }
+            if (!empty($data['documentType'])) {
+                $data['documentType'] = $this->documentTypeRepository->find($data['documentType']);
             }
 
             // Appliquer les modifications seulement sur les champs fournis
@@ -155,5 +169,6 @@ class PatchController extends AbstractController
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'Get:Tache']);
     }
+
 
 }

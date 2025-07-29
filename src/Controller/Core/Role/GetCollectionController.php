@@ -100,7 +100,7 @@ class GetCollectionController extends AbstractController
             new OA\Response(
                 response: 200,
                 description: 'Successful operation.',
-                content: new OA\JsonContent(
+                content: new OA\JsonContent( 
                     type: 'object',
                     properties: [
                         new OA\Property(
@@ -114,6 +114,8 @@ class GetCollectionController extends AbstractController
                                     new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
                                     new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
                                     new OA\Property(property: 'isActif', type: 'boolean', example: true),
+                                    new OA\Property(property: 'IdDepartement', type: 'integer', example: 1),
+                                    new OA\Property(property: 'posteSup', type: 'integer', example: 1),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                                 ]

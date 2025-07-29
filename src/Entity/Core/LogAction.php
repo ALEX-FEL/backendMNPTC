@@ -6,6 +6,7 @@ use App\Repository\Core\LogActionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Annotation\MaxDepth;
 
 #[ORM\Entity(repositoryClass: LogActionRepository::class)]
 class LogAction
@@ -17,7 +18,7 @@ class LogAction
     private ?int $id = null;
 
     #[Groups(['GetCollection:LogAction'])]
-    #[ORM\Column(length: 10, nullable: true)]
+    #[ORM\Column(length: 15, nullable: true)]
     private ?string $method = null;
 
     #[Groups(['GetCollection:LogAction'])]
@@ -36,11 +37,13 @@ class LogAction
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $entitiesData = null;
 
-    /**
-     * @Groups({"log_detail"})
-     */
-    #[Groups(['log_detail'])]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'logActions')]
+    #[ORM\JoinColumn(name: '`user`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:LogAction'])]
+    /**
+     * @MaxDepth(1)
+     */
+    #[MaxDepth(1)]
     private ?User $user = null;
 
     public function getId(): ?int
@@ -88,13 +91,27 @@ class LogAction
         return $this->createdAt;
     }
 
-    #[ORM\PrePersist] // Définit la date avant l'insertion
-    public function setCreatedAt(): void
+    #[ORM\PrePersist]
+    public function initializeCreatedAt(): void
     {
         if ($this->createdAt === null) {
             $this->createdAt = new \DateTime();
         }
     }
+
+    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    {
+        $this->createdAt = $createdAt;
+        return $this;
+    }
+
+    // #[ORM\PrePersist] // Définit la date avant l'insertion
+    // public function setCreatedAt(): void
+    // {
+    //     if ($this->createdAt === null) {
+    //         $this->createdAt = new \DateTime();
+    //     }
+    // }
 
     public function getUser(): ?User
     {

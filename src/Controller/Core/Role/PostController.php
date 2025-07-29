@@ -3,6 +3,8 @@
 namespace App\Controller\Core\Role;
 
 use App\Entity\Core\Role;
+use App\Repository\Core\DepartementRepository;
+use App\Repository\Core\RoleRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FunctionService;
@@ -19,6 +21,8 @@ class PostController extends AbstractController
         private CrudService $crudService,
         private FunctionService $functionService,
         private AccessCheckerService $accessChecker,
+        private DepartementRepository $departementRepository,
+        private RoleRepository $roleRepository,
     ) {
     }
 
@@ -38,6 +42,8 @@ class PostController extends AbstractController
                     new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
                     new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
                     new OA\Property(property: 'isActif', type: 'boolean', example: true),
+                    new OA\Property(property: 'IdDepartement', type: 'integer', example: 1),
+                    new OA\Property(property: 'posteSup', type: 'integer', example: 1),
                 ]
             )
         ),
@@ -53,6 +59,8 @@ class PostController extends AbstractController
                         new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
                         new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
                         new OA\Property(property: 'isActif', type: 'boolean', example: true),
+                        new OA\Property(property: 'IdDepartement', type: 'integer', example: 1),
+                        new OA\Property(property: 'posteSup', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -85,6 +93,13 @@ class PostController extends AbstractController
         // Poster l'entité avec les données reçues
         try {
             $entity = new Role();
+            
+            if (isset($data['posteSup'])) {
+                $data['posteSup'] = $this->roleRepository->find($data['posteSup']);
+            }
+            if (isset($data['IdDepartement'])) {
+                $data['IdDepartement'] = $this->departementRepository->find($data['IdDepartement']);
+            }
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

@@ -21,7 +21,7 @@ class Paiement
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id_paiement`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Paiement', 'Get:Paiement', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`Numero_Bon`', type: 'string', length: 50, nullable: true)]
@@ -30,7 +30,7 @@ class Paiement
     private ?string $numeroBon = null;
 
     #[ORM\Column(name: '`Montant`', type: 'integer', nullable: true)]
-    #[Groups(['GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Paiement', 'Get:Paiement', 'GetCollection:LogAction'])]
     private ?int $montantPaiement = null;
 
     #[ORM\Column(name: '`date_operation`', type: 'datetime', nullable: true)]
@@ -107,7 +107,7 @@ class Paiement
 
     #[ORM\ManyToOne(targetEntity: Engagement::class, inversedBy: 'paiements')]
     #[ORM\JoinColumn(name: '`engagement`', referencedColumnName: '`IDENGAG_FAC`', nullable: true)]
-    #[Groups(['GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Paiement', 'Get:Paiement', 'GetCollection:LogAction'])]
     private ?Engagement $engagement = null;
 
     public function getId(): ?int

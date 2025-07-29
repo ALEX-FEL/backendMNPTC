@@ -4,9 +4,10 @@ namespace App\Controller\Projet\Projet;
 
 use App\Entity\Projet\Projet;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\GroupeTravailRepository;
 use App\Repository\Projet\ProgrammeRepository;
 use App\Repository\Projet\ProjetRepository;
-use App\Repository\Projet\TypePrestationRepository;
+use App\Repository\Projet\IndicateurRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FileService;
@@ -28,7 +29,8 @@ class PostController extends AbstractController
         private UserRepository $userRepository,
         private ProjetRepository $projetRepository,
         private ProgrammeRepository $programmeRepository,
-        private TypePrestationRepository $prestationRepository,
+        private IndicateurRepository $prestationRepository,
+        private GroupeTravailRepository $groupeTravailRepository,
     ) {
     }
 
@@ -58,9 +60,16 @@ class PostController extends AbstractController
                         new OA\Property(property: 'gestionnaire', type: 'integer', example: 1),
                         new OA\Property(property: 'delegue', type: 'integer', example: 354),
                         new OA\Property(property: 'superviseur', type: 'integer', example: 345),
-                        new OA\Property(property: 'typePrestation', type: 'integer', example: 1),
+                        new OA\Property(property: 'indicateur', type: 'integer', example: 1),
                         new OA\Property(property: 'Programme', type: 'integer', example: 1),
                         new OA\Property(property: 'isProjetDCAO', type: 'boolean', example: false),
+                        new OA\Property(
+                            property: 'gestionnaireDelegue',
+                            type: 'array',
+                            items: new OA\Items(type: 'integer'),
+                            example: [1, 5, 8]
+                        ),
+                        new OA\Property(property: 'groupeTravail', type: 'integer', example: 1),
                     ]
                 )
             )
@@ -86,8 +95,15 @@ class PostController extends AbstractController
                         new OA\Property(property: 'gestionnaire', type: 'integer', example: 1),
                         new OA\Property(property: 'delegue', type: 'integer', example: 354),
                         new OA\Property(property: 'superviseur', type: 'integer', example: 345),
-                        new OA\Property(property: 'typePrestation', type: 'integer', example: 1),
+                        new OA\Property(property: 'indicateur', type: 'integer', example: 1),
                         new OA\Property(property: 'Programme', type: 'integer', example: 1),
+                        new OA\Property(
+                            property: 'gestionnaireDelegue',
+                            type: 'array',
+                            items: new OA\Items(type: 'integer'),
+                            example: [1, 5, 8]
+                        ),
+                        new OA\Property(property: 'groupeTravail', type: 'integer', example: 1),
                     ]
                 )
             ),
@@ -110,8 +126,6 @@ class PostController extends AbstractController
         // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
 
-        // Vérifier si l'entité existe déjà
-        $this->functionService->entityVerify(Projet::class, ['name' => $data['name']]);
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
@@ -135,14 +149,65 @@ class PostController extends AbstractController
 
 
             $data['isActif'] = 1;
-            $data['superviseur'] = $this->userRepository->find($data['superviseur']);
-            $data['gestionnaire'] = $this->userRepository->find($data['gestionnaire']);
-            $data['delegue'] = $this->userRepository->find($data['delegue']);
-            $data['client'] = $this->userRepository->find($data['client']);
-            $data['projetAssocier'] = $this->projetRepository->find($data['projetAssocier']);
-            $data['marcheDcao'] = $this->projetRepository->find($data['marcheDcao']);
-            $data['Programme'] = $this->programmeRepository->find($data['Programme']);
-            $data['typePrestation'] = $this->prestationRepository->find($data['typePrestation']);
+            if (isset($data['superviseur'])) {
+                $data['superviseur'] = $this->userRepository->find($data['superviseur']);
+            }
+            if (isset($data['groupeTravail'])) {
+                $data['groupeTravail'] = $this->groupeTravailRepository->find($data['groupeTravail']);
+            } else {
+                $data['groupeTravail'] = $this->groupeTravailRepository->find(7); // ID par défaut
+            }
+
+            if (isset($data['gestionnaire'])) {
+                $data['gestionnaire'] = $this->userRepository->find($data['gestionnaire']);
+            }
+
+            if (isset($data['delegue'])) {
+                $data['delegue'] = $this->userRepository->find($data['delegue']);
+            }
+
+            if (isset($data['client'])) {
+                $data['client'] = $this->userRepository->find($data['client']);
+            }
+
+            if (isset($data['projetAssocier'])) {
+                $data['projetAssocier'] = $this->projetRepository->find($data['projetAssocier']);
+            }
+
+            if (isset($data['marcheDcao'])) {
+                $data['marcheDcao'] = $this->projetRepository->find($data['marcheDcao']);
+            }
+
+            if (isset($data['Programme'])) {
+                $data['Programme'] = $this->programmeRepository->find($data['Programme']);
+            }
+
+            if (isset($data['indicateur'])) {
+                $data['indicateur'] = $this->prestationRepository->find($data['indicateur']);
+            }
+
+            if (isset($data['gestionnaireDelegue'])) {
+                if (is_null($data['gestionnaireDelegue']) || empty($data['gestionnaireDelegue'])) {
+                    $data['gestionnaireDelegue'] = 0;
+                } elseif (is_string($data['gestionnaireDelegue'])) {
+                    $decoded = json_decode($data['gestionnaireDelegue'], true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        $data['gestionnaireDelegue'] = $decoded;
+                    } else {
+                        // Si c'est pas du JSON, on tente de splitter sur les virgules au cas où
+                        if (str_contains($data['gestionnaireDelegue'], ',')) {
+                            $data['gestionnaireDelegue'] = array_map('intval', explode(',', $data['gestionnaireDelegue']));
+                        } else {
+                            return $this->json(['code' => 400, 'message' => 'Le format de gestionnaireDelegue est invalide'], 400);
+                        }
+                    }
+                }
+            } else {
+                $data['gestionnaireDelegue'] = 0;
+            }
+
+
+
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

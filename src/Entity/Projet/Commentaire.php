@@ -18,19 +18,19 @@ class Commentaire
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Tache', 'Get:Tache'])]
+    #[Groups(['GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Tache::class, inversedBy: 'commentaires')]
     #[ORM\JoinColumn(name: '`tache`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:Commentaire', 'Get:Commentaire'])]
+    #[Groups(['GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:LogAction'])]
 
     private ?Tache $tache = null;
 
     #[ORM\Column(name: '`name`', type: 'string', length: 300, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 300)]
-    #[Groups(['GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Tache', 'Get:Tache'])]
+    #[Groups(['GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction'])]
     private ?string $name = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'commentaires')]

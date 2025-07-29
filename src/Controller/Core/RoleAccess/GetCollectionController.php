@@ -93,8 +93,9 @@ class GetCollectionController extends AbstractController
                                     new OA\Property(property: 'id', type: 'integer', example: 1),
                                     new OA\Property(property: 'role', type: 'string', example: 'SDE'),
                                     new OA\Property(property: 'access', type: 'string', example: 'Tresorerie'),
-                                    new OA\Property(property: 'droit', type: 'integer', example: 1),
-                                    new OA\Property(property: 'edition', type: 'integer', example: 0),
+                                    new OA\Property(property: 'ajout', type: 'boolean', example: false),
+                                    new OA\Property(property: 'edition', type: 'boolean', example: false),
+                                    new OA\Property(property: 'suppression', type: 'boolean', example: false),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                                 ]

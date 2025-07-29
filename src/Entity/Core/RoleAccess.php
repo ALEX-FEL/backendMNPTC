@@ -22,23 +22,27 @@ class RoleAccess
     #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: 'Role', inversedBy: 'roleAccesses')]
+    #[ORM\ManyToOne(targetEntity: 'Role', inversedBy: 'RoleAccess')]
     #[ORM\JoinColumn(name: '`core_role_id`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
     private ?Role $role = null;
 
-    #[ORM\ManyToOne(targetEntity: 'Access', inversedBy: 'roleAccesses')]
+    #[ORM\ManyToOne(targetEntity: 'Access', inversedBy: 'RoleAccess')]
     #[ORM\JoinColumn(name: '`core_access_id`', referencedColumnName: '`id_page`', nullable: false)]
     #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
     private ?Access $access = null;
 
-    #[ORM\Column(name: '`Droit`', type: 'integer', nullable: true)]
-    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
-    private ?int $droit = null;
+    #[ORM\Column(name: '`Droit`', type: 'boolean', options: ["default" => false], nullable: false)]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
+    private ?bool $ajout = false;
 
-    #[ORM\Column(name: '`edition`', type: 'integer', nullable: true)]
-    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
-    private ?int $edition = null;
+    #[ORM\Column(name: '`edition`', type: 'boolean', options: ["default" => false], nullable: false)]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
+    private ?bool $edition = false;
+
+    #[ORM\Column(name: '`suppression`', type: 'boolean', options: ["default" => false], nullable: false)]
+    #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
+    private ?bool $suppression = null;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
     #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
@@ -48,9 +52,11 @@ class RoleAccess
     #[Groups(['GetCollection:RoleAccess', 'Get:RoleAccess'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
+
     public function __toString(): string
     {
-        return (string) $this->getRoleAccess();
+        return ($this->getRole()?->getName() ?? 'Unknown Role') . ' - ' .
+            ($this->getAccess()?->getName() ?? 'Unknown Access');
     }
 
     public function getId(): ?int
@@ -87,23 +93,23 @@ class RoleAccess
         return $this;
     }
 
-    public function getDroit(): ?int
+    public function getAjout(): ?bool
     {
-        return $this->droit;
+        return $this->ajout;
     }
 
-    public function setDescription(?int $droit): static
+    public function setAjout(?bool $ajout): static
     {
-        $this->droit = $droit;
+        $this->ajout = $ajout;
         return $this;
     }
 
-    public function getEdition(): ?string
+    public function getEdition(): ?bool
     {
         return $this->edition;
     }
 
-    public function setEdition(?string $edition): static
+    public function setEdition(?bool $edition): static
     {
         $this->edition = $edition;
         return $this;
@@ -140,6 +146,18 @@ class RoleAccess
     public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
+
+        return $this;
+    }
+
+    public function isSuppression(): ?bool
+    {
+        return $this->suppression;
+    }
+
+    public function setSuppression(bool $suppression): static
+    {
+        $this->suppression = $suppression;
 
         return $this;
     }

@@ -19,13 +19,13 @@ class EtapeCreance
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Compte', 'Get:Compte'])]
+    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`LIBELLE`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Compte', 'Get:Compte'])]
+    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:LogAction'])]
     private ?string $libelle = null;
 
     #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]

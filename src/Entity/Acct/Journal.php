@@ -23,19 +23,19 @@ class Journal
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`idJnal`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Journal', 'Get:Journal', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Journal', 'GetCollection:SoldeIni', 'Get:SoldeIni', 'Get:Journal', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`CodeJnal`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 50)]
-    #[Groups(['GetCollection:Journal', 'Get:Journal', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
+    #[Groups(['GetCollection:Journal', 'Get:Journal', 'GetCollection:SoldeIni', 'Get:SoldeIni', 'GetCollection:Engagement', 'GetCollection:LogAction', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
     private ?string $codeJnal = null;
 
     #[ORM\Column(name: '`Libelle`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Journal', 'Get:Journal', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
+    #[Groups(['GetCollection:Journal', 'Get:Journal', 'GetCollection:Engagement', 'GetCollection:LogAction', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
     private ?string $libelle = null;
 
 
@@ -84,11 +84,18 @@ class Journal
     #[ORM\OneToMany(targetEntity: Paiement::class, mappedBy: 'journal')]
     private Collection $paiements;
 
+    /**
+     * @var Collection<int, SoldeIni>
+     */
+    #[ORM\OneToMany(targetEntity: SoldeIni::class, mappedBy: 'journal')]
+    private Collection $soldeInis;
+
     public function __construct()
     {
         $this->engagements = new ArrayCollection();
         $this->recouvrements = new ArrayCollection();
         $this->paiements = new ArrayCollection();
+        $this->soldeInis = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -308,6 +315,36 @@ class Journal
             // set the owning side to null (unless already changed)
             if ($paiements->getJournal() === $this) {
                 $paiements->setJournal(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SoldeIni>
+     */
+    public function getSoldeInis(): Collection
+    {
+        return $this->soldeInis;
+    }
+
+    public function addSoldeIni(SoldeIni $soldeIni): static
+    {
+        if (!$this->soldeInis->contains($soldeIni)) {
+            $this->soldeInis->add($soldeIni);
+            $soldeIni->setJournal($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSoldeIni(SoldeIni $soldeIni): static
+    {
+        if ($this->soldeInis->removeElement($soldeIni)) {
+            // set the owning side to null (unless already changed)
+            if ($soldeIni->getJournal() === $this) {
+                $soldeIni->setJournal(null);
             }
         }
 

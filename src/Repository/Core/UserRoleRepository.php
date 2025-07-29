@@ -128,6 +128,19 @@ class UserRoleRepository extends ServiceEntityRepository
         ];
     }
 
+    
+    public function findByDepartment(int $departmentId): array
+    {
+        return $this->createQueryBuilder('ur')
+            ->select('ur, r, u')
+            ->join('ur.role', 'r')
+            ->join('ur.user', 'u')
+            ->where('r.IdDepartement = :departmentId')
+            ->setParameter('departmentId', $departmentId)
+            ->getQuery()
+            ->getResult();
+    }
+
     //    /**
 //     * @return UserRole[] Returns an array of UserRole objects
 //     */

@@ -244,6 +244,103 @@
                 ]
             }
         },
+        "/core/access/user": {
+            "get": {
+                "tags": [
+                    "Access"
+                ],
+                "summary": "Retrieves the collection of Access resources.",
+                "description": "Retrieves the collection of Access resources.",
+                "operationId": "f4710beff23a29174416a54af6835446",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "query",
+                        "description": "User.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "default": null
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "tresorerie"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "example": "tresorerie"
+                                                    },
+                                                    "categorie": {
+                                                        "type": "string",
+                                                        "example": "Comptabilité"
+                                                    },
+                                                    "sousCategorie": {
+                                                        "type": "string",
+                                                        "example": "tresorerie"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    },
+                                                    "updatedAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2024-11-09T12:35:32+00:00"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "total_items": {
+                                            "type": "integer",
+                                            "example": 100
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "total_pages": {
+                                            "type": "integer",
+                                            "example": 10
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/core/access": {
             "get": {
                 "tags": [
@@ -351,6 +448,16 @@
                         "required": false,
                         "schema": {
                             "type": "string",
+                            "default": null
+                        }
+                    },
+                    {
+                        "name": "user",
+                        "in": "query",
+                        "description": "User.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
                             "default": null
                         }
                     }
@@ -1090,22 +1197,136 @@
                 ]
             }
         },
-        "/logs": {
+        "/acct/departement/delete-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Departement"
+                ],
+                "summary": "Removes logical the Departement resource.",
+                "description": "Removes logical the Departement resource.",
+                "operationId": "1bc824871407ed0ae9af001a937025dc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete logical successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/acct/departement/restore-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Departement"
+                ],
+                "summary": "Restore logical the Departement resource.",
+                "operationId": "292d00675541902b64ed35e98ddf6141",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Restore logical successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/logger": {
             "get": {
                 "tags": [
                     "LogAction"
                 ],
                 "summary": "Retrieves a collection of LogAction resources with filters.",
                 "description": "Retrieves the collection of LogAction resources, filtered by various parameters.",
-                "operationId": "2d3ce8f680cf70481fc84a5c192906fa",
+                "operationId": "1230cc086c9733c19be25165643e26f0",
                 "parameters": [
                     {
                         "name": "operation_type",
                         "in": "query",
-                        "description": "Filter by the type of operation (e.g., \"create\", \"update\", \"delete\").",
+                        "description": "Filter by the type of operation (e.g., \"create\", \"update\", \"delete\", etc.).",
                         "required": false,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "create",
+                                "update",
+                                "delete_physical",
+                                "delete_logical",
+                                "restore_logical"
+                            ]
                         }
                     },
                     {
@@ -1114,16 +1335,22 @@
                         "description": "Filter by the category of the log.",
                         "required": false,
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "enum": [
+                                "Comptabilité",
+                                "Gestion de projet",
+                                "Gestion du système",
+                                "Non défini"
+                            ]
                         }
                     },
                     {
                         "name": "author",
                         "in": "query",
-                        "description": "Filter by the author (username).",
+                        "description": "Filter by the author (id).",
                         "required": false,
                         "schema": {
-                            "type": "string"
+                            "type": "integer"
                         }
                     },
                     {
@@ -1171,7 +1398,7 @@
                                                         "example": "Category1"
                                                     },
                                                     "author": {
-                                                        "type": "string",
+                                                        "type": "integer",
                                                         "example": "john_doe"
                                                     },
                                                     "createdAt": {
@@ -1435,13 +1662,17 @@
                                             "type": "string",
                                             "example": "Tresorerie"
                                         },
-                                        "droit": {
-                                            "type": "integer",
-                                            "example": 1
+                                        "ajout": {
+                                            "type": "boolean",
+                                            "example": false
                                         },
                                         "edition": {
-                                            "type": "integer",
-                                            "example": 0
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "suppression": {
+                                            "type": "boolean",
+                                            "example": false
                                         },
                                         "createdAt": {
                                             "type": "string",
@@ -1556,13 +1787,17 @@
                                         "type": "integer",
                                         "example": 1
                                     },
-                                    "droit": {
-                                        "type": "integer",
-                                        "example": 1
+                                    "ajout": {
+                                        "type": "boolean",
+                                        "example": false
                                     },
                                     "edition": {
-                                        "type": "integer",
-                                        "example": 0
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "suppression": {
+                                        "type": "boolean",
+                                        "example": false
                                     }
                                 },
                                 "type": "object"
@@ -1589,13 +1824,17 @@
                                             "type": "string",
                                             "example": "Tresorerie"
                                         },
-                                        "droit": {
-                                            "type": "integer",
-                                            "example": 1
+                                        "ajout": {
+                                            "type": "boolean",
+                                            "example": false
                                         },
                                         "edition": {
-                                            "type": "integer",
-                                            "example": 0
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "suppression": {
+                                            "type": "boolean",
+                                            "example": false
                                         },
                                         "createdAt": {
                                             "type": "string",
@@ -1730,13 +1969,17 @@
                                                         "type": "string",
                                                         "example": "Tresorerie"
                                                     },
-                                                    "droit": {
-                                                        "type": "integer",
-                                                        "example": 1
+                                                    "ajout": {
+                                                        "type": "boolean",
+                                                        "example": false
                                                     },
                                                     "edition": {
-                                                        "type": "integer",
-                                                        "example": 0
+                                                        "type": "boolean",
+                                                        "example": false
+                                                    },
+                                                    "suppression": {
+                                                        "type": "boolean",
+                                                        "example": false
                                                     },
                                                     "createdAt": {
                                                         "type": "string",
@@ -1772,6 +2015,368 @@
                     },
                     "404": {
                         "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "RoleAccess"
+                ],
+                "summary": "Creates a RoleAccess resource.",
+                "description": "Creates a RoleAccess resource.",
+                "operationId": "dc087c1c2175c6d173869446bc7d366b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "role": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "access": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "ajout": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "edition": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "suppression": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 4
+                                        },
+                                        "role": {
+                                            "type": "string",
+                                            "example": "SDE"
+                                        },
+                                        "access": {
+                                            "type": "string",
+                                            "example": "Tresorerie"
+                                        },
+                                        "ajout": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "edition": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "suppression": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/roles/{id}": {
+            "get": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Retrieves a Role resource.",
+                "description": "Retrieves a Role resource.",
+                "operationId": "b6b42b78df7fd19608d77f56dec299aa",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "SDE"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "Service de Developpement"
+                                        },
+                                        "statut": {
+                                            "type": "string",
+                                            "example": "Cadre"
+                                        },
+                                        "isActif": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "IdDepartement": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "posteSup": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "access": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Removes the Role resource.",
+                "description": "Removes the Role resource.",
+                "operationId": "4de46e3ade55dae6a815655d3a57b2a6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "401": {
+                        "description": "Error 401: Unauthorized access."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Updates the Role resource.",
+                "description": "Updates the Role resource.",
+                "operationId": "87da2175206a4fb0bd529c5c57e2501b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "The entity ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "SDE"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Service de Developpement"
+                                    },
+                                    "statut": {
+                                        "type": "string",
+                                        "example": "Cadre"
+                                    },
+                                    "isActif": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "IdDepartement": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "posteSup": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": "SDE"
+                                        },
+                                        "description": {
+                                            "type": "string",
+                                            "example": "Service de Developpement"
+                                        },
+                                        "statut": {
+                                            "type": "string",
+                                            "example": "Cadre"
+                                        },
+                                        "isActif": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "IdDepartement": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "posteSup": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "createdAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        },
+                                        "updatedAt": {
+                                            "type": "string",
+                                            "format": "date-time",
+                                            "example": "2024-11-09T12:35:32+00:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Error 404: Not Found."
+                    },
+                    "400": {
+                        "description": "Error 400: Bad Request."
                     },
                     "401": {
                         "description": "Error 401: Unauthorized access."
@@ -1926,6 +2531,14 @@
                                                         "type": "boolean",
                                                         "example": true
                                                     },
+                                                    "IdDepartement": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "posteSup": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
                                                     "createdAt": {
                                                         "type": "string",
                                                         "format": "date-time",
@@ -1973,32 +2586,40 @@
             },
             "post": {
                 "tags": [
-                    "RoleAccess"
+                    "Role"
                 ],
-                "summary": "Creates a RoleAccess resource.",
-                "description": "Creates a RoleAccess resource.",
-                "operationId": "2d770871512bbba3c472992feaec94c4",
+                "summary": "Creates a Role resource.",
+                "description": "Creates a Role resource.",
+                "operationId": "6fae38a907b79a201c46a85810e25300",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "role": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "SDE"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Service de Developpement"
+                                    },
+                                    "statut": {
+                                        "type": "string",
+                                        "example": "Cadre"
+                                    },
+                                    "isActif": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "IdDepartement": {
                                         "type": "integer",
                                         "example": 1
                                     },
-                                    "access": {
+                                    "posteSup": {
                                         "type": "integer",
                                         "example": 1
-                                    },
-                                    "droit": {
-                                        "type": "integer",
-                                        "example": 1
-                                    },
-                                    "edition": {
-                                        "type": "integer",
-                                        "example": 0
                                     }
                                 },
                                 "type": "object"
@@ -2017,21 +2638,29 @@
                                             "type": "integer",
                                             "example": 4
                                         },
-                                        "role": {
+                                        "name": {
                                             "type": "string",
                                             "example": "SDE"
                                         },
-                                        "access": {
+                                        "description": {
                                             "type": "string",
-                                            "example": "Tresorerie"
+                                            "example": "Service de Developpement"
                                         },
-                                        "droit": {
+                                        "statut": {
+                                            "type": "string",
+                                            "example": "Cadre"
+                                        },
+                                        "isActif": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "IdDepartement": {
                                             "type": "integer",
                                             "example": 1
                                         },
-                                        "edition": {
+                                        "posteSup": {
                                             "type": "integer",
-                                            "example": 0
+                                            "example": 1
                                         },
                                         "createdAt": {
                                             "type": "string",
@@ -2063,20 +2692,29 @@
                 ]
             }
         },
-        "/core/roles/{id}": {
+        "/notifications": {
             "get": {
                 "tags": [
-                    "Role"
+                    "Notification"
                 ],
-                "summary": "Retrieves a Role resource.",
-                "description": "Retrieves a Role resource.",
-                "operationId": "b6b42b78df7fd19608d77f56dec299aa",
+                "summary": "Liste les notifications d’un utilisateur spécifié ou de l’utilisateur connecté.",
+                "operationId": "29b0c5074fa3e254baf1b4baa1dbb149",
                 "parameters": [
                     {
-                        "name": "id",
-                        "in": "path",
-                        "description": "The entity ID",
-                        "required": true,
+                        "name": "unreadOnly",
+                        "in": "query",
+                        "description": "Filtrer pour afficher uniquement les notifications non lues (true/false)",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "description": "ID de l’utilisateur pour récupérer ses notifications (réservé aux admins, sinon utilise l’utilisateur connecté)",
+                        "required": false,
                         "schema": {
                             "type": "integer"
                         }
@@ -2084,81 +2722,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "id": {
-                                            "type": "integer",
-                                            "example": 1
-                                        },
-                                        "name": {
-                                            "type": "string",
-                                            "example": "SDE"
-                                        },
-                                        "description": {
-                                            "type": "string",
-                                            "example": "Service de Developpement"
-                                        },
-                                        "statut": {
-                                            "type": "string",
-                                            "example": "Cadre"
-                                        },
-                                        "isActif": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "createdAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
-                                        },
-                                        "updatedAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Error 404: Not Found."
-                    },
-                    "401": {
-                        "description": "Error 401: Unauthorized access."
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            },
-            "delete": {
-                "tags": [
-                    "Role"
-                ],
-                "summary": "Removes the Role resource.",
-                "description": "Removes the Role resource.",
-                "operationId": "4de46e3ade55dae6a815655d3a57b2a6",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "The entity ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "Successful operation.",
+                        "description": "Notifications récupérées avec succès.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2169,7 +2733,91 @@
                                         },
                                         "message": {
                                             "type": "string",
-                                            "example": "Delete successfully."
+                                            "example": "Notifications récupérées avec succès."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "type": {
+                                                        "type": "string",
+                                                        "example": "NEW_SUBTASK"
+                                                    },
+                                                    "message": {
+                                                        "type": "string",
+                                                        "example": "Nouvelle sous-tâche \"Tests unitaires\" ajoutée à la tâche \"Exécuter les développements prévus\"."
+                                                    },
+                                                    "tache": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 492
+                                                            },
+                                                            "nomTache": {
+                                                                "type": "string",
+                                                                "example": "Tests unitaires"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "nullable": true
+                                                    },
+                                                    "user": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 123
+                                                            },
+                                                            "lastName": {
+                                                                "type": "string",
+                                                                "example": "Doe"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    },
+                                                    "projet": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 10
+                                                            },
+                                                            "nom": {
+                                                                "type": "string",
+                                                                "example": "Projet 2025"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "nullable": true
+                                                    },
+                                                    "actualite": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 5
+                                                            },
+                                                            "titre": {
+                                                                "type": "string",
+                                                                "example": "Mise à jour projet"
+                                                            }
+                                                        },
+                                                        "type": "object",
+                                                        "nullable": true
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-07-24T18:00:00+01:00"
+                                                    },
+                                                    "isRead": {
+                                                        "type": "boolean",
+                                                        "example": false
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
                                         }
                                     },
                                     "type": "object"
@@ -2177,11 +2825,14 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Error 404: Not Found."
-                    },
                     "401": {
-                        "description": "Error 401: Unauthorized access."
+                        "description": "Erreur 401 : Accès non autorisé."
+                    },
+                    "403": {
+                        "description": "Erreur 403 : Accès interdit pour cet utilisateur."
+                    },
+                    "404": {
+                        "description": "Erreur 404 : Utilisateur non trouvé."
                     }
                 },
                 "security": [
@@ -2189,89 +2840,121 @@
                         "bearerAuth": []
                     }
                 ]
-            },
+            }
+        },
+        "/notifications/{id}/read": {
             "patch": {
                 "tags": [
-                    "Role"
+                    "Notification"
                 ],
-                "summary": "Updates the Role resource.",
-                "description": "Updates the Role resource.",
-                "operationId": "87da2175206a4fb0bd529c5c57e2501b",
+                "summary": "Marque une notification comme lue pour l’utilisateur connecté.",
+                "operationId": "37575a6f7eeebdf0f9908a7ce55e8505",
                 "parameters": [
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "The entity ID",
+                        "description": "L’ID de la notification à marquer comme lue",
                         "required": true,
                         "schema": {
                             "type": "integer"
                         }
                     }
                 ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "example": "SDE"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "example": "Service de Developpement"
-                                    },
-                                    "statut": {
-                                        "type": "string",
-                                        "example": "Cadre"
-                                    },
-                                    "isActif": {
-                                        "type": "boolean",
-                                        "example": true
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
-                        "description": "Successful operation.",
+                        "description": "Notification marquée comme lue avec succès.",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "properties": {
-                                        "id": {
+                                        "code": {
                                             "type": "integer",
-                                            "example": 1
+                                            "example": 200
                                         },
-                                        "name": {
+                                        "message": {
                                             "type": "string",
-                                            "example": "SDE"
+                                            "example": "Notification marquée comme lue avec succès."
                                         },
-                                        "description": {
-                                            "type": "string",
-                                            "example": "Service de Developpement"
-                                        },
-                                        "statut": {
-                                            "type": "string",
-                                            "example": "Cadre"
-                                        },
-                                        "isActif": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "createdAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
-                                        },
-                                        "updatedAt": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2024-11-09T12:35:32+00:00"
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "type": {
+                                                    "type": "string",
+                                                    "example": "NEW_SUBTASK"
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "example": "Nouvelle sous-tâche \"Tests unitaires\" ajoutée à la tâche \"Exécuter les développements prévus\"."
+                                                },
+                                                "tache": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 492
+                                                        },
+                                                        "nomTache": {
+                                                            "type": "string",
+                                                            "example": "Tests unitaires"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                },
+                                                "user": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 123
+                                                        },
+                                                        "lastName": {
+                                                            "type": "string",
+                                                            "example": "Doe"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "projet": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 10
+                                                        },
+                                                        "nom": {
+                                                            "type": "string",
+                                                            "example": "Projet 2025"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                },
+                                                "actualite": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 5
+                                                        },
+                                                        "titre": {
+                                                            "type": "string",
+                                                            "example": "Mise à jour projet"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                },
+                                                "createdAt": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2025-07-24T18:00:00+01:00"
+                                                },
+                                                "isRead": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            },
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -2279,14 +2962,14 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Error 404: Not Found."
-                    },
-                    "400": {
-                        "description": "Error 400: Bad Request."
-                    },
                     "401": {
-                        "description": "Error 401: Unauthorized access."
+                        "description": "Erreur 401 : Accès non autorisé."
+                    },
+                    "403": {
+                        "description": "Erreur 403 : Notification non accessible."
+                    },
+                    "404": {
+                        "description": "Erreur 404 : Notification non trouvée."
                     }
                 },
                 "security": [
@@ -4077,6 +4760,9 @@
         },
         {
             "name": "Role"
+        },
+        {
+            "name": "Notification"
         },
         {
             "name": "UserRole"

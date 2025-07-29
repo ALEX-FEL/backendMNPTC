@@ -4,10 +4,13 @@ namespace App\Controller\Projet\Tache;
 
 use App\Entity\Projet\Tache;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\DocumentTypeRepository;
 use App\Repository\Projet\LivrableRepository;
 use App\Repository\Projet\ProjetRepository;
 use App\Repository\Projet\TacheRepository;
 use App\Repository\Projet\TypePrestationRepository;
+use App\Service\Projet\TacheBatchGenerationService;
+use App\Service\Projet\TachePeriodiciteService;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FileService;
@@ -17,6 +20,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
 
 #[OA\Tag(name: "Tache")]
 class PostController extends AbstractController
@@ -31,6 +35,7 @@ class PostController extends AbstractController
         private LivrableRepository $livrableRepository,
         private UserRepository $userRepository,
         private TacheRepository $tacheRepository,
+        private DocumentTypeRepository $documentTypeRepository,
     ) {
     }
 
@@ -58,6 +63,7 @@ class PostController extends AbstractController
                         new OA\Property(property: 'Commentaire', type: 'string', example: 'ffttrreedd'),
                         new OA\Property(property: 'statut', type: 'string', example: 'Pas commencé'),
                         new OA\Property(property: 'livrable', type: 'integer', example: 1),
+                        new OA\Property(property: 'documentType', type: 'integer', example: 1),
                     ]
                 )
             )
@@ -80,6 +86,8 @@ class PostController extends AbstractController
                         new OA\Property(property: 'Commentaire', type: 'string', example: 'ffttrreedd'),
                         new OA\Property(property: 'statut', type: 'string', example: 'Pas commencé'),
                         new OA\Property(property: 'livrable', type: 'integer', example: 1),
+                        new OA\Property(property: 'documentType', type: 'integer', example: 1),
+                        new OA\Property(property: 'numeroOrdre', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -115,11 +123,26 @@ class PostController extends AbstractController
         }
         try {
             $entity = new Tache();
-            $projet = $this->livrableRepository->findProjet($data['livrable']);
-            $data['projet'] = $this->projetRepository->find($projet);
-            $data['livrable'] = $this->livrableRepository->find($data['livrable']);
-            $data['dependance'] = $this->tacheRepository->find($data['dependance']);
-            $data['responsable'] = $this->userRepository->find($data['responsable']);
+
+            if (empty($data['dateDebut'])) {
+                $data['dateDebut'] = (new \DateTime())->format('Y-m-d H:i:s');
+            }
+            if (!empty($data['livrable'])) {
+                $projet = $this->livrableRepository->findProjet($data['livrable']);
+                $data['projet'] = $projet ? $this->projetRepository->find($projet) : null;
+                $data['livrable'] = $this->livrableRepository->find($data['livrable']);
+            }
+
+            if (!empty($data['dependance'])) {
+                $data['dependance'] = $this->tacheRepository->find($data['dependance']);
+            }
+
+            if (!empty($data['responsable'])) {
+                $data['responsable'] = $this->userRepository->find($data['responsable']);
+            }
+            if (!empty($data['documentType'])) {
+                $data['documentType'] = $this->documentTypeRepository->find($data['documentType']);
+            }
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
@@ -128,4 +151,54 @@ class PostController extends AbstractController
         // Retourner la réponse JSON
         return $this->json($data, 201, [], ['groups' => 'Get:Tache']);
     }
+ 
+
+
+#[Route('/projet2/tache/generer_periodique', name: 'app_projet_tache_generer_periodique', methods: ['POST'])]
+public function genererPeriodicite(
+    TachePeriodiciteService $tachePeriodiciteService,
+    Request $request,
+    Security $security
+): Response {
+    // 1. Vérification pour le Cron (prioritaire)
+    if ($request->headers->get('X-Cron-Secret') === $_ENV['CRON_SECRET']) {
+        $tachePeriodiciteService->genererTachesPeriodiques();
+        return $this->json(['code' => 200, 'message' => 'Tâches générées (automatique).']);
+    }
+
+    // 2. Vérification pour les utilisateurs (JWT)
+    if ($security->isGranted('ROLE_USER')) {
+        $tachePeriodiciteService->genererTachesPeriodiques();
+        return $this->json(['code' => 200, 'message' => 'Tâches générées (manuel).']);
+    }
+
+    // 3. Accès refusé par défaut
+    return $this->json(['code' => 401, 'message' => 'Accès refusé.'], 401);
+}
+
+
+
+
+#[Route('/projet2/tache/generer_toutes_taches', name: 'app_projet_tache_generer_toutes_taches', methods: ['POST'])]
+public function genererToutePeriodicite(
+    TacheBatchGenerationService $TacheBatchGenerationService,
+    Request $request,
+    Security $security
+): Response {
+    // 1. Vérification pour le Cron (prioritaire)
+    if ($request->headers->get('X-Cron-Secret') === $_ENV['CRON_SECRET']) {
+        $TacheBatchGenerationService->genererToutesLesTaches();
+        return $this->json(['code' => 200, 'message' => 'Tâches générées (automatique).']);
+    }
+
+    // 2. Vérification pour les utilisateurs (JWT)
+    if ($security->isGranted('ROLE_USER')) {
+        $TacheBatchGenerationService->genererToutesLesTaches();
+        return $this->json(['code' => 200, 'message' => 'Tâches générées (manuel).']);
+    }
+
+    // 3. Accès refusé par défaut
+    return $this->json(['code' => 401, 'message' => 'Accès refusé.'], 401);
+}
+
 }

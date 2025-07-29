@@ -43,7 +43,7 @@ class GetController extends AbstractController
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
-                        new OA\Property(property: 'numCpt', type: 'integer', example: 1),
+                        new OA\Property(property: 'journal', type: 'integer', example: 1),
                         new OA\Property(property: 'initialDebit', type: 'integer', example: 0),
                         new OA\Property(property: 'initialCredit', type: 'integer', example: 40000000),
                         new OA\Property(property: 'annee', type: 'integer', example: 2024),

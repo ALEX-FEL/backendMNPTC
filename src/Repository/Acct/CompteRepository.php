@@ -62,12 +62,34 @@ class CompteRepository extends ServiceEntityRepository
 
     public function findAchat($classe): array
     {
+        // Si la classe est 7, on prend aussi 5
+        $classesRecherchees = ($classe == 7) ? [5, 7] : [$classe];
+        $classesRecherchees = ($classe == 2) ? [1, 2] : [$classe];
+
         return $this->createQueryBuilder('c')
             ->select('c.id', 'COALESCE(c.codeCpt, \'N/A\') as codeCpt', 'COALESCE(c.libelleCpt, \'N/A\') as libelleCpt')
             ->where('c.isDelete = :is_delete')
-            ->andWhere('c.classe = :classes') // Use IN instead of separate conditions
+            ->andWhere('c.classe IN (:classes)') // Utilisation de IN pour plusieurs valeurs
             ->setParameter('is_delete', false)
-            ->setParameter('classes', $classe) // Pass as an array
+            ->setParameter('classes', $classesRecherchees) // Passer un tableau
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findCaisse(): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select('c')
+            ->andwhere('c.codeCpt LIKE :code')  // Condition LIKE
+            ->orWhere('c.codeCpt = :caisse') // Condition OR
+            ->orWhere('c.codeCpt = :CDCE') // Condition OR
+            ->orWhere('c.codeCpt = :PCA') // Condition OR
+            ->orWhere('c.codeCpt = :DETTE') // Condition OR
+            ->setParameter('code', '521%')   // Paramètre sécurisé
+            ->setParameter('caisse', 571000) // Paramètre sécurisé
+            ->setParameter('CDCE', 275601) // Paramètre sécurisé
+            ->setParameter('PCA', 455000) // Paramètre sécurisé
+            ->setParameter('DETTE', 162000) // Paramètre sécurisé
             ->getQuery()
             ->getResult();
     }
@@ -122,7 +144,7 @@ class CompteRepository extends ServiceEntityRepository
         $page = max((int) $request->query->get('page', 1), 1);  // Page actuelle (minimum 1)
         $limit = (int) $request->query->get('limit', 10);       // Nombre d'éléments par page
         $search = (string) $request->query->get('search');           // Recherche par mot-clé
-        $orderBy = (string) $request->query->get('order_by', 'DESC');    // Tri (ASC ou DESC)
+        $orderBy = (string) $request->query->get('order_by', 'ASC');    // Tri (ASC ou DESC)
         $isDelete = $request->query->get('is_delete', 'false'); // Filtrage par suppression
         $startDate = (string) $request->query->get('start_date');        // Filtrage par date de début
         $endDate = (string) $request->query->get('end_date');            // Filtrage par date de fin
@@ -240,14 +262,14 @@ class CompteRepository extends ServiceEntityRepository
             $items = $queryBuilder
                 ->setFirstResult(($page - 1) * $limit)  // Index de départ
                 ->setMaxResults($limit)                 // Nombre maximum d'éléments
-                ->orderBy('c.createdAt', $orderBy)      // Tri par date de création
+                ->orderBy('c.classe', 'ASC')      // Tri par date de création
                 ->getQuery()
                 ->getResult()
             ;
         } else {
             // Récupération sans pagination (tous les éléments)
             $items = $queryBuilder
-                ->orderBy('c.createdAt', $orderBy)
+                ->orderBy('c.classe', 'ASC')
                 ->getQuery()
                 ->getResult()
             ;

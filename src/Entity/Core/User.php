@@ -4,12 +4,24 @@ namespace App\Entity\Core;
 
 use App\Entity\Acct\Engagement;
 use App\Entity\Acct\Recouvrement;
+use App\Entity\Com\Courrier;
+use App\Entity\Com\RendezVous;
+use App\Entity\Dcao\ProjetDcao;
+use App\Entity\Dcao\DepouillementMarche;
 use App\Entity\Projet\Actualite;
 use App\Entity\Projet\Commentaire;
+use App\Entity\Projet\ListeTache;
 use App\Entity\Projet\Livrable;
 use App\Entity\Projet\Programme;
 use App\Entity\Projet\Projet;
 use App\Entity\Projet\Tache;
+use App\Entity\Rh\Abscence;
+use App\Entity\Rh\EvalMensuel;
+use App\Entity\Rh\Permission;
+use App\Entity\Rh\Presence;
+use App\Entity\Rh\ProgrammationConge;
+use App\Entity\Rh\Reclamation;
+use App\Entity\Rh\Sanction;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Repository\Core\UserRepository;
@@ -17,6 +29,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Serializer\Annotation\Ignore;
+use Symfony\Component\Serializer\Annotation\MaxDepth;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -36,7 +49,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:User', 'Get:User', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet', 'GetCollection:Programme', 'Get:Programme', 'GetCollection:UserRole', 'Get:UserRole', 'Get:All', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Log', 'GetCollection:Engagement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
+    #[Groups(['GetCollection:User', 'Get:User','Get:Notification','GetCollection:ListeForms', 'Get:ListeForms','GetCollection:ValeurChamp', 'Get:ValeurChamp','GetCollection:ChampForms', 'Get:ChampForms','GetCollection:barbillard', 'Get:barbillard','GetCollection:RendezVous', 'Get:RendezVous', 'GetCollection:Courrier', 'Get:Courrier', 'GetCollection:EvalMensuel','GetCollection:ProgrammationConge', 'GetCollection:Sanction', 'Get:Sanction','GetCollection:Reclamation', 'Get:Reclamation','Get:ProgrammationConge', 'GetCollection:Permission', 'Get:Permission','GetCollection:Presence','GetCollection:Abscence', 'Get:Abscence', 'Get:Presence','Get:EvalMensuel','Select:Membre', 'GetCollection:ListeTache', 'Get:ListeTache','GetCollection:DepouillementMarche', 'Get:DepouillementMarche', 'GetCollection:LogAction', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet', 'GetCollection:Programme', 'Get:Programme', 'GetCollection:UserRole', 'Get:UserRole', 'Get:All', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Log', 'GetCollection:Engagement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`username`', type: 'string', length: 100, nullable: false, unique: true)]
@@ -68,7 +81,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(name: '`last_name`', type: 'string', length: 100, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
-    #[Groups(['GetCollection:User', 'Get:User', 'GetCollection:Actualite', 'Get:Actualite', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet', 'GetCollection:Programme', 'Get:Programme', 'GetCollection:UserRole', 'Get:UserRole', 'Get:All', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Engagement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
+    #[Groups(['GetCollection:User', 'Get:User','Get:Notification','GetCollection:ListeForms', 'Get:ListeForms','GetCollection:ValeurChamp', 'Get:ValeurChamp','GetCollection:ChampForms', 'Get:ChampForms','GetCollection:barbillard', 'Get:barbillard','GetCollection:RendezVous', 'Get:RendezVous', 'GetCollection:Courrier', 'Get:Courrier', 'GetCollection:EvalMensuel','GetCollection:ProgrammationConge','GetCollection:Sanction', 'Get:Sanction', 'GetCollection:Reclamation', 'Get:Reclamation','Get:ProgrammationConge', 'Get:EvalMensuel','GetCollection:Permission','GetCollection:Abscence', 'Get:Abscence', 'GetCollection:Presence', 'Get:Presence','Get:Permission', 'Select:Membre', 'GetCollection:ListeTache', 'Get:ListeTache','GetCollection:DepouillementMarche', 'Get:DepouillementMarche', 'GetCollection:LogAction', 'GetCollection:Actualite', 'Get:Actualite', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet', 'GetCollection:Programme', 'Get:Programme', 'GetCollection:UserRole', 'Get:UserRole', 'Get:All', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Engagement', 'GetCollection:Recouvrement', 'Get:Recouvrement'])]
     private ?string $lastName = null;
 
     #[ORM\Column(name: '`first_name`', type: 'string', length: 100, nullable: true)]
@@ -252,13 +265,105 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, LogAction>
      */
-
-    /**
-     * @Groups({"user_detail"})
-     */
-    #[Groups(['user_detail'])]
+    #[Ignore]  // Ignore la relation dans la sérialisation
     #[ORM\OneToMany(targetEntity: LogAction::class, mappedBy: 'user')]
     private Collection $logActions;
+
+    /**
+     * @var Collection<int, ProjetDcao>
+     */
+    #[ORM\OneToMany(targetEntity: ProjetDcao::class, mappedBy: 'client')]
+    private Collection $projetDcaos;
+
+    /**
+     * @var Collection<int, ProjetDcao>
+     */
+    #[ORM\OneToMany(targetEntity: ProjetDcao::class, mappedBy: 'groupement')]
+    private Collection $GroupementDcao;
+
+    /**
+     * @var Collection<int, ProjetDcao>
+     */
+    #[ORM\OneToMany(targetEntity: ProjetDcao::class, mappedBy: 'mandataireGroupement')]
+    private Collection $MandataireGroupementDcao;
+
+    /**
+     * @var Collection<int, ProjetDcao>
+     */
+    #[ORM\OneToMany(targetEntity: ProjetDcao::class, mappedBy: 'idAdjudicataire')]
+    private Collection $AdjudicataireDcao;
+
+    /**
+     * @var Collection<int, DepouillementMarche>
+     */
+    #[ORM\OneToMany(targetEntity: DepouillementMarche::class, mappedBy: 'soumissionnaire')]
+    private Collection $depouillementMarches;
+
+    /**
+     * @var Collection<int, ListeTache>
+     */
+    #[ORM\OneToMany(targetEntity: ListeTache::class, mappedBy: 'responsable')]
+    private Collection $listeTaches;
+
+    /**
+     * @var Collection<int, Permission>
+     */
+    #[ORM\OneToMany(targetEntity: Permission::class, mappedBy: 'demandeur')]
+    private Collection $permissions;
+
+    /**
+     * @var Collection<int, EvalMensuel>
+     */
+    #[ORM\OneToMany(targetEntity: EvalMensuel::class, mappedBy: 'personnel')]
+    private Collection $evalMensuels;
+
+    /**
+     * @var Collection<int, Presence>
+     */
+    #[ORM\OneToMany(targetEntity: Presence::class, mappedBy: 'personnel')]
+    private Collection $presences;
+
+    /**
+     * @var Collection<int, Abscence>
+     */
+    #[ORM\OneToMany(targetEntity: Abscence::class, mappedBy: 'personnel', orphanRemoval: true)]
+    private Collection $abscences;
+
+    /**
+     * @var Collection<int, ProgrammationConge>
+     */
+    #[ORM\OneToMany(targetEntity: ProgrammationConge::class, mappedBy: 'personnel')]
+    private Collection $programmationConges;
+
+    /**
+     * @var Collection<int, Reclamation>
+     */
+    #[ORM\OneToMany(targetEntity: Reclamation::class, mappedBy: 'personnel')]
+    private Collection $reclamations;
+
+    /**
+     * @var Collection<int, Sanction>
+     */
+    #[ORM\OneToMany(targetEntity: Sanction::class, mappedBy: 'destinataire')]
+    private Collection $sanctionsDestinataire;
+
+    /**
+     * @var Collection<int, Sanction>
+     */
+    #[ORM\OneToMany(targetEntity: Sanction::class, mappedBy: 'origine')]
+    private Collection $sanctionsOrigine;
+
+    /**
+     * @var Collection<int, Courrier>
+     */
+    #[ORM\OneToMany(targetEntity: Courrier::class, mappedBy: 'responsableTraitement')]
+    private Collection $courriers;
+
+    /**
+     * @var Collection<int, RendezVous>
+     */
+    #[ORM\OneToMany(targetEntity: RendezVous::class, mappedBy: 'personnel')]
+    private Collection $rendezVouses;
 
 
 
@@ -279,6 +384,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->taches = new ArrayCollection();
         $this->actualites = new ArrayCollection();
         $this->logActions = new ArrayCollection();
+        $this->projetDcaos = new ArrayCollection();
+        $this->GroupementDcao = new ArrayCollection();
+        $this->MandataireGroupementDcao = new ArrayCollection();
+        $this->AdjudicataireDcao = new ArrayCollection();
+        $this->depouillementMarches = new ArrayCollection();
+        $this->listeTaches = new ArrayCollection();
+        $this->permissions = new ArrayCollection();
+        $this->evalMensuels = new ArrayCollection();
+        $this->presences = new ArrayCollection();
+        $this->abscences = new ArrayCollection();
+        $this->programmationConges = new ArrayCollection();
+        $this->reclamations = new ArrayCollection();
+        $this->sanctionsDestinataire = new ArrayCollection();
+        $this->sanctionsOrigine = new ArrayCollection();
+        $this->courriers = new ArrayCollection();
+        $this->rendezVouses = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -1131,30 +1252,521 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    /**
-     * @return Collection<int, LogAction>
-     */
+    // Optionnel : si vous ne voulez pas de `logActions` dans le setter/getter
     public function getLogActions(): Collection
     {
         return $this->logActions;
     }
 
-    public function addLogAction(LogAction $logAction): static
+    public function setLogActions(Collection $logActions): void
     {
-        if (!$this->logActions->contains($logAction)) {
-            $this->logActions->add($logAction);
-            $logAction->setUser($this);
+        $this->logActions = $logActions;
+    }
+
+    // /**
+    //  * @return Collection<int, LogAction>
+    //  */
+    // public function getLogActions(): Collection
+    // {
+    //     return $this->logActions;
+    // }
+
+    // public function addLogAction(LogAction $logAction): static
+    // {
+    //     if (!$this->logActions->contains($logAction)) {
+    //         $this->logActions->add($logAction);
+    //         $logAction->setUser($this);
+    //     }
+
+    //     return $this;
+    // }
+
+    // public function removeLogAction(LogAction $logAction): static
+    // {
+    //     if ($this->logActions->removeElement($logAction)) {
+    //         // set the owning side to null (unless already changed)
+    //         if ($logAction->getUser() === $this) {
+    //             $logAction->setUser(null);
+    //         }
+    //     }
+
+    //     return $this;
+    // }
+
+    /**
+     * @return Collection<int, ProjetDcao>
+     */
+    public function getProjetDcaos(): Collection
+    {
+        return $this->projetDcaos;
+    }
+
+    public function addProjetDcao(ProjetDcao $projetDcao): static
+    {
+        if (!$this->projetDcaos->contains($projetDcao)) {
+            $this->projetDcaos->add($projetDcao);
+            $projetDcao->setClient($this);
         }
 
         return $this;
     }
 
-    public function removeLogAction(LogAction $logAction): static
+    public function removeProjetDcao(ProjetDcao $projetDcao): static
     {
-        if ($this->logActions->removeElement($logAction)) {
+        if ($this->projetDcaos->removeElement($projetDcao)) {
             // set the owning side to null (unless already changed)
-            if ($logAction->getUser() === $this) {
-                $logAction->setUser(null);
+            if ($projetDcao->getClient() === $this) {
+                $projetDcao->setClient(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ProjetDcao>
+     */
+    public function getGroupementDcao(): Collection
+    {
+        return $this->GroupementDcao;
+    }
+
+    public function addGroupementDcao(ProjetDcao $groupementDcao): static
+    {
+        if (!$this->GroupementDcao->contains($groupementDcao)) {
+            $this->GroupementDcao->add($groupementDcao);
+            $groupementDcao->setGroupement($this);
+        }
+
+        return $this;
+    }
+
+    public function removeGroupementDcao(ProjetDcao $groupementDcao): static
+    {
+        if ($this->GroupementDcao->removeElement($groupementDcao)) {
+            // set the owning side to null (unless already changed)
+            if ($groupementDcao->getGroupement() === $this) {
+                $groupementDcao->setGroupement(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ProjetDcao>
+     */
+    public function getMandataireGroupementDcao(): Collection
+    {
+        return $this->MandataireGroupementDcao;
+    }
+
+    public function addMandataireGroupementDcao(ProjetDcao $mandataireGroupementDcao): static
+    {
+        if (!$this->MandataireGroupementDcao->contains($mandataireGroupementDcao)) {
+            $this->MandataireGroupementDcao->add($mandataireGroupementDcao);
+            $mandataireGroupementDcao->setMandataireGroupement($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMandataireGroupementDcao(ProjetDcao $mandataireGroupementDcao): static
+    {
+        if ($this->MandataireGroupementDcao->removeElement($mandataireGroupementDcao)) {
+            // set the owning side to null (unless already changed)
+            if ($mandataireGroupementDcao->getMandataireGroupement() === $this) {
+                $mandataireGroupementDcao->setMandataireGroupement(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ProjetDcao>
+     */
+    public function getAdjudicataireDcao(): Collection
+    {
+        return $this->AdjudicataireDcao;
+    }
+
+    public function addAdjudicataireDcao(ProjetDcao $adjudicataireDcao): static
+    {
+        if (!$this->AdjudicataireDcao->contains($adjudicataireDcao)) {
+            $this->AdjudicataireDcao->add($adjudicataireDcao);
+            $adjudicataireDcao->setIdAdjudicataire($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAdjudicataireDcao(ProjetDcao $adjudicataireDcao): static
+    {
+        if ($this->AdjudicataireDcao->removeElement($adjudicataireDcao)) {
+            // set the owning side to null (unless already changed)
+            if ($adjudicataireDcao->getIdAdjudicataire() === $this) {
+                $adjudicataireDcao->setIdAdjudicataire(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, DepouillementMarche>
+     */
+    public function getDepouillementMarches(): Collection
+    {
+        return $this->depouillementMarches;
+    }
+
+    public function addDepouillementMarch(DepouillementMarche $depouillementMarch): static
+    {
+        if (!$this->depouillementMarches->contains($depouillementMarch)) {
+            $this->depouillementMarches->add($depouillementMarch);
+            $depouillementMarch->setSoumissionnaire($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDepouillementMarch(DepouillementMarche $depouillementMarch): static
+    {
+        if ($this->depouillementMarches->removeElement($depouillementMarch)) {
+            // set the owning side to null (unless already changed)
+            if ($depouillementMarch->getSoumissionnaire() === $this) {
+                $depouillementMarch->setSoumissionnaire(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ListeTache>
+     */
+    public function getListeTaches(): Collection
+    {
+        return $this->listeTaches;
+    }
+
+    public function addListeTach(ListeTache $listeTach): static
+    {
+        if (!$this->listeTaches->contains($listeTach)) {
+            $this->listeTaches->add($listeTach);
+            $listeTach->setResponsable($this);
+        }
+
+        return $this;
+    }
+
+    public function removeListeTach(ListeTache $listeTach): static
+    {
+        if ($this->listeTaches->removeElement($listeTach)) {
+            // set the owning side to null (unless already changed)
+            if ($listeTach->getResponsable() === $this) {
+                $listeTach->setResponsable(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Permission>
+     */
+    public function getPermissions(): Collection
+    {
+        return $this->permissions;
+    }
+
+    public function addPermission(Permission $permission): static
+    {
+        if (!$this->permissions->contains($permission)) {
+            $this->permissions->add($permission);
+            $permission->setDemandeur($this);
+        }
+
+        return $this;
+    }
+
+    public function removePermission(Permission $permission): static
+    {
+        if ($this->permissions->removeElement($permission)) {
+            // set the owning side to null (unless already changed)
+            if ($permission->getDemandeur() === $this) {
+                $permission->setDemandeur(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, EvalMensuel>
+     */
+    public function getEvalMensuels(): Collection
+    {
+        return $this->evalMensuels;
+    }
+
+    public function addEvalMensuel(EvalMensuel $evalMensuel): static
+    {
+        if (!$this->evalMensuels->contains($evalMensuel)) {
+            $this->evalMensuels->add($evalMensuel);
+            $evalMensuel->setPersonnel($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEvalMensuel(EvalMensuel $evalMensuel): static
+    {
+        if ($this->evalMensuels->removeElement($evalMensuel)) {
+            // set the owning side to null (unless already changed)
+            if ($evalMensuel->getPersonnel() === $this) {
+                $evalMensuel->setPersonnel(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Presence>
+     */
+    public function getPresences(): Collection
+    {
+        return $this->presences;
+    }
+
+    public function addPresence(Presence $presence): static
+    {
+        if (!$this->presences->contains($presence)) {
+            $this->presences->add($presence);
+            $presence->setPersonnel($this);
+        }
+
+        return $this;
+    }
+
+    public function removePresence(Presence $presence): static
+    {
+        if ($this->presences->removeElement($presence)) {
+            // set the owning side to null (unless already changed)
+            if ($presence->getPersonnel() === $this) {
+                $presence->setPersonnel(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Abscence>
+     */
+    public function getAbscences(): Collection
+    {
+        return $this->abscences;
+    }
+
+    public function addAbscence(Abscence $abscence): static
+    {
+        if (!$this->abscences->contains($abscence)) {
+            $this->abscences->add($abscence);
+            $abscence->setPersonnel($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAbscence(Abscence $abscence): static
+    {
+        if ($this->abscences->removeElement($abscence)) {
+            // set the owning side to null (unless already changed)
+            if ($abscence->getPersonnel() === $this) {
+                $abscence->setPersonnel(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ProgrammationConge>
+     */
+    public function getProgrammationConges(): Collection
+    {
+        return $this->programmationConges;
+    }
+
+    public function addProgrammationConge(ProgrammationConge $programmationConge): static
+    {
+        if (!$this->programmationConges->contains($programmationConge)) {
+            $this->programmationConges->add($programmationConge);
+            $programmationConge->setPersonnel($this);
+        }
+
+        return $this;
+    }
+
+    public function removeProgrammationConge(ProgrammationConge $programmationConge): static
+    {
+        if ($this->programmationConges->removeElement($programmationConge)) {
+            // set the owning side to null (unless already changed)
+            if ($programmationConge->getPersonnel() === $this) {
+                $programmationConge->setPersonnel(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Reclamation>
+     */
+    public function getReclamations(): Collection
+    {
+        return $this->reclamations;
+    }
+
+    public function addReclamation(Reclamation $reclamation): static
+    {
+        if (!$this->reclamations->contains($reclamation)) {
+            $this->reclamations->add($reclamation);
+            $reclamation->setPersonnel($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReclamation(Reclamation $reclamation): static
+    {
+        if ($this->reclamations->removeElement($reclamation)) {
+            // set the owning side to null (unless already changed)
+            if ($reclamation->getPersonnel() === $this) {
+                $reclamation->setPersonnel(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Sanction>
+     */
+    public function getSanctionsDestinataire(): Collection
+    {
+        return $this->sanctionsDestinataire;
+    }
+
+    public function addSanctionsDestinataire(Sanction $sanctionsDestinataire): static
+    {
+        if (!$this->sanctionsDestinataire->contains($sanctionsDestinataire)) {
+            $this->sanctionsDestinataire->add($sanctionsDestinataire);
+            $sanctionsDestinataire->setDestinataire($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSanctionsDestinataire(Sanction $sanctionsDestinataire): static
+    {
+        if ($this->sanctionsDestinataire->removeElement($sanctionsDestinataire)) {
+            // set the owning side to null (unless already changed)
+            if ($sanctionsDestinataire->getDestinataire() === $this) {
+                $sanctionsDestinataire->setDestinataire(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Sanction>
+     */
+    public function getSanctionsOrigine(): Collection
+    {
+        return $this->sanctionsOrigine;
+    }
+
+    public function addSanctionsOrigine(Sanction $sanctionsOrigine): static
+    {
+        if (!$this->sanctionsOrigine->contains($sanctionsOrigine)) {
+            $this->sanctionsOrigine->add($sanctionsOrigine);
+            $sanctionsOrigine->setOrigine($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSanctionsOrigine(Sanction $sanctionsOrigine): static
+    {
+        if ($this->sanctionsOrigine->removeElement($sanctionsOrigine)) {
+            // set the owning side to null (unless already changed)
+            if ($sanctionsOrigine->getOrigine() === $this) {
+                $sanctionsOrigine->setOrigine(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Courrier>
+     */
+    public function getCourriers(): Collection
+    {
+        return $this->courriers;
+    }
+
+    public function addCourrier(Courrier $courrier): static
+    {
+        if (!$this->courriers->contains($courrier)) {
+            $this->courriers->add($courrier);
+            $courrier->setResponsableTraitement($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCourrier(Courrier $courrier): static
+    {
+        if ($this->courriers->removeElement($courrier)) {
+            // set the owning side to null (unless already changed)
+            if ($courrier->getResponsableTraitement() === $this) {
+                $courrier->setResponsableTraitement(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, RendezVous>
+     */
+    public function getRendezVouses(): Collection
+    {
+        return $this->rendezVouses;
+    }
+
+    public function addRendezVouse(RendezVous $rendezVouse): static
+    {
+        if (!$this->rendezVouses->contains($rendezVouse)) {
+            $this->rendezVouses->add($rendezVouse);
+            $rendezVouse->setPersonnel($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRendezVouse(RendezVous $rendezVouse): static
+    {
+        if ($this->rendezVouses->removeElement($rendezVouse)) {
+            // set the owning side to null (unless already changed)
+            if ($rendezVouse->getPersonnel() === $this) {
+                $rendezVouse->setPersonnel(null);
             }
         }
 

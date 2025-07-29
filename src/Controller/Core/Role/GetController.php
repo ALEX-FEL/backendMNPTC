@@ -3,6 +3,7 @@
 namespace App\Controller\Core\Role;
 
 use App\Entity\Core\Role;
+use App\Repository\Core\AccessRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\AccessCheckerService;
@@ -16,6 +17,7 @@ class GetController extends AbstractController
     public function __construct(
         private CrudService $crudService,
         private AccessCheckerService $accessChecker,
+        private AccessRepository $accessRepository,
     ) {
     }
 
@@ -25,7 +27,7 @@ class GetController extends AbstractController
         summary: 'Retrieves a Role resource.',
         tags: ['Role'],
         description: "Retrieves a Role resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -47,8 +49,11 @@ class GetController extends AbstractController
                         new OA\Property(property: 'description', type: 'string', example: 'Service de Developpement'),
                         new OA\Property(property: 'statut', type: 'string', example: 'Cadre'),
                         new OA\Property(property: 'isActif', type: 'boolean', example: true),
+                        new OA\Property(property: 'IdDepartement', type: 'integer', example: 1),
+                        new OA\Property(property: 'posteSup', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
-                        new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
+                        new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
+                        new OA\Property(property: 'access', type: 'array', items: new OA\Items(type: 'object'))
                     ]
                 )
             ),
@@ -58,13 +63,28 @@ class GetController extends AbstractController
     )]
     public function data(Role $entity): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
+        // Vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetRole');
 
-        // Appeler le service pour récupérer les données
-        $data = $this->crudService->getEntity(Role::class, $entity->getId());
+        // Récupération du rôle via CrudService
+        $role = $this->crudService->getEntity(Role::class, $entity->getId());
 
-        // Retourner la réponse JSON
-        return $this->json($data, 200, [], ['groups' => 'Get:Role']);
+        // Récupération des accès du rôle via la relation (déjà gérée dans l'entité)
+        $RoleAccess = $role->getRoleAccesses();
+
+        // Récupération des accès groupés par catégorie avec le statut d'assignation
+        $groupedAccesses = $this->accessRepository->getAccessGroupedByCategoryWithRoleStatus($role->getId());
+
+        // Construction de la réponse JSON
+        return $this->json([
+            'id' => $role->getId(),
+            'name' => $role->getName(),
+            'statut' => $role->getStatut(),
+            'description' => $role->getDescription(),
+            'createdAt' => $role->getCreatedAt(),
+            'updatedAt' => $role->getUpdatedAt(),
+            'RoleAccess' => $RoleAccess, // Récupérés via la relation
+            'access' => $groupedAccesses, // Ajout de la liste des accès groupés par catégorie
+        ], Response::HTTP_OK, [], ['groups' => 'Get:Role']);
     }
 }

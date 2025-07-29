@@ -20,23 +20,23 @@ class Compte
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`NumCpt`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:User', 'GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:User', 'GetCollection:Virement', 'Get:Virement', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`CodeCpt`', type: 'integer', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 50)]
-    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:User', 'GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:User', 'GetCollection:Virement', 'Get:Virement', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:LogAction'])]
     private ?string $codeCpt = null;
 
     #[ORM\Column(name: '`LibelleCpt`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:User', 'GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:User', 'GetCollection:Virement', 'Get:Virement', 'GetCollection:Engagement', 'Get:Engagement', 'GetCollection:LogAction'])]
     private ?string $libelleCpt = null;
 
     #[ORM\Column(name: '`classe`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Compte', 'Get:Compte'])]
+    #[Groups(['GetCollection:Compte', 'Get:Compte', 'GetCollection:LogAction'])]
     private ?int $classe = null;
 
     #[ORM\Column(name: '`Commentaire`', type: 'string', length: 255, nullable: false)]
@@ -86,11 +86,25 @@ class Compte
     #[ORM\OneToMany(targetEntity: Engagement::class, mappedBy: 'typeOperation')]
     private Collection $engagements;
 
+    /**
+     * @var Collection<int, Engagement>
+     */
+    #[ORM\OneToMany(targetEntity: Engagement::class, mappedBy: 'compteDebite')]
+    private Collection $compteDebite;
+
+    /**
+     * @var Collection<int, Engagement>
+     */
+    #[ORM\OneToMany(targetEntity: Engagement::class, mappedBy: 'compteCredite')]
+    private Collection $compteCredite;
+
     public function __construct()
     {
         $this->soldeInis = new ArrayCollection();
-        $this->UserCompte = new ArrayCollection();
+        $this->userComptes = new ArrayCollection();
         $this->engagements = new ArrayCollection();
+        $this->compteDebite = new ArrayCollection();
+        $this->compteCredite = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -314,5 +328,65 @@ class Compte
     public function getEngagements(): Collection
     {
         return $this->engagements;
+    }
+
+    /**
+     * @return Collection<int, Engagement>
+     */
+    public function getCompteDebite(): Collection
+    {
+        return $this->compteDebite;
+    }
+
+    public function addCompteDebite(Engagement $compteDebite): static
+    {
+        if (!$this->compteDebite->contains($compteDebite)) {
+            $this->compteDebite->add($compteDebite);
+            $compteDebite->setCompteDebite($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCompteDebite(Engagement $compteDebite): static
+    {
+        if ($this->compteDebite->removeElement($compteDebite)) {
+            // set the owning side to null (unless already changed)
+            if ($compteDebite->getCompteDebite() === $this) {
+                $compteDebite->setCompteDebite(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Engagement>
+     */
+    public function getCompteCredite(): Collection
+    {
+        return $this->compteCredite;
+    }
+
+    public function addCompteCredite(Engagement $compteCredite): static
+    {
+        if (!$this->compteCredite->contains($compteCredite)) {
+            $this->compteCredite->add($compteCredite);
+            $compteCredite->setCompteCredite($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCompteCredite(Engagement $compteCredite): static
+    {
+        if ($this->compteCredite->removeElement($compteCredite)) {
+            // set the owning side to null (unless already changed)
+            if ($compteCredite->getCompteCredite() === $this) {
+                $compteCredite->setCompteCredite(null);
+            }
+        }
+
+        return $this;
     }
 }

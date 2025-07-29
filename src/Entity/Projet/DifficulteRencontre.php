@@ -21,7 +21,7 @@ class DifficulteRencontre
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:DifficulteRencontre', 'Get:DifficulteRencontre', 'GetCollection:Tache', 'Get:Tache'])]
+    #[Groups(['GetCollection:DifficulteRencontre', 'Get:DifficulteRencontre', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Tache::class, inversedBy: 'difficulteRencontres')]
@@ -31,7 +31,7 @@ class DifficulteRencontre
 
     #[ORM\Column(name: '`name`', type: 'string', length: 255, nullable: false)]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:DifficulteRencontre', 'Get:DifficulteRencontre', 'GetCollection:Tache', 'Get:Tache'])]
+    #[Groups(['GetCollection:DifficulteRencontre', 'Get:DifficulteRencontre', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction'])]
     private ?string $name = null;
 
 

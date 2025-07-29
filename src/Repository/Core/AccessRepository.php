@@ -29,6 +29,55 @@ class AccessRepository extends ServiceEntityRepository
     }
 
 
+    public function findAllUserData(Request $request): array
+    {
+        // Get user ID from the request and validate it
+        $userId = $request->query->getInt('user');
+
+        if (!$userId) {
+            throw new \InvalidArgumentException("User ID is required.");
+        }
+
+        return $this->createQueryBuilder('a')
+            ->select('a', 'ra.ajout', 'ra.edition', 'ra.suppression')
+            ->leftJoin('a.RoleAccess', 'ra')
+            ->leftJoin('ra.role', 'role')
+            ->leftJoin('role.userRoles', 'userRole')
+            ->leftJoin('userRole.user', 'u')
+            ->where('a.isDelete = :isDelete')
+            ->andWhere('u.id = :userId')
+            ->setParameter('userId', $userId)
+            ->setParameter('isDelete', false)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findforUserData(int $user): array
+    {
+        // Get user ID from the request and validate it
+        $userId = $user;
+
+        if (!$userId) {
+            throw new \InvalidArgumentException("User ID is required.");
+        }
+
+        return $this->createQueryBuilder('a')
+        ->leftJoin('a.RoleAccess', 'ra')
+        ->addSelect('ra')
+        ->leftJoin('ra.role', 'role')
+        ->leftJoin('role.userRoles', 'userRole')
+        ->leftJoin('userRole.user', 'u')
+        ->where('a.isDelete = :isDelete')
+        ->andWhere('u.id = :userId')
+        ->setParameter('userId', $userId)
+        ->setParameter('isDelete', false)
+        ->getQuery()
+        ->getResult();
+    }
+
+
+
+
     public function findAllData(Request $request, array $searchFields = []): array
     {
         // Récupère les paramètres de pagination et de filtrage depuis la requête
@@ -41,6 +90,7 @@ class AccessRepository extends ServiceEntityRepository
         $endDate = (string) $request->query->get('end_date');            // Filtrage par date de fin
         $categorie = (string) $request->query->get('categorie');            // Filtrage par date de fin
         $date = (string) $request->query->get('date');            // Filtrage par date
+        $userId = $request->query->getInt('user');
 
         // Si "limit" est égal à 0, désactive la pagination
         if ($limit === 0) {
@@ -61,8 +111,12 @@ class AccessRepository extends ServiceEntityRepository
         $queryBuilder = $this->createQueryBuilder('a')
 
 
-            ->select('a')
+            ->select('a', 'ra.ajout', 'ra.edition', 'ra.suppression')
             ->groupBy('a.id')  // Groupement par utilisateur
+            ->leftJoin('a.RoleAccess', 'ra')
+            ->leftJoin('ra.role', 'role')
+            ->leftJoin('role.userRoles', 'userRole')
+            ->leftJoin('userRole.user', 'u')
 
 
             // ->andWhere('a.id = :compteId')
@@ -101,11 +155,17 @@ class AccessRepository extends ServiceEntityRepository
             $queryBuilder->setParameter('date2', new \DateTime($date2));
         }
 
+        if ($userId) {
+
+            $queryBuilder->andWhere('u.id = :userId');
+            $queryBuilder->setParameter('userId', $userId);
+        }
+
+
         if ($categorie) {
 
-            $queryBuilder
-                ->andWhere('a.categorie = categorie')
-                ->setParameter('categorie', $categorie);
+            $queryBuilder->andWhere('a.categorie = :categorie');
+            $queryBuilder->setParameter('categorie', $categorie);
         }
 
         // Filtrage par isDelete
@@ -163,6 +223,39 @@ class AccessRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult(); // Retourne un tableau d'utilisateurs
     }
+
+    public function getAccessGroupedByCategoryWithRoleStatus(int $roleId): array
+    {
+        $qb = $this->createQueryBuilder('a')
+            ->select('a.id AS accessId, a.name AS accessName, a.description AS accessDescription, a.categorie, ra.ajout, ra.edition, ra.suppression, 
+              CASE WHEN ra.id IS NOT NULL THEN true ELSE false END AS isAssigned')
+            ->leftJoin('a.RoleAccess', 'ra', 'WITH', 'ra.access = a.id AND ra.role = :roleId') // Correct : Relation correcte avec RoleAccess
+            ->leftJoin('ra.role', 'r') // Jointure avec Role
+            ->andWhere('a.isDelete = :isDelete')
+            ->setParameter('isDelete', false)
+            ->setParameter('roleId', $roleId)
+            ->orderBy('a.categorie', 'ASC');
+
+        $results = $qb->getQuery()->getResult();
+
+        // Regrouper par catégorie
+        $grouped = [];
+        foreach ($results as $result) {
+            $category = $result['categorie'] ?? 'Uncategorized';
+            $grouped[$category][] = [
+                'accessId' => $result['accessId'],
+                'accessName' => $result['accessName'],
+                'isAssigned' => (bool) $result['isAssigned'],
+                'ajout' => (bool) $result['ajout'],
+                'edition' => (bool) $result['edition'],
+                'suppression' => (bool) $result['suppression'],
+            ];
+        }
+
+        return $grouped;
+    }
+
+
 
 
 

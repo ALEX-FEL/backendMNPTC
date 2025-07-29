@@ -17,7 +17,7 @@ class PieceJointe
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:LogAction', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet'])]
     private ?int $id = null;
 
 
@@ -29,7 +29,7 @@ class PieceJointe
     #[ORM\Column(name: '`name`', type: 'string', length: 100, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 100)]
-    #[Groups(['GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:LogAction', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet'])]
     private ?string $name = null;
 
     #[ORM\Column(name: '`fichier`', type: 'string', length: 100, nullable: true)]

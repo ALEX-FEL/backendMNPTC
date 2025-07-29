@@ -20,13 +20,13 @@ class TypePrestation
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:TypePrestation', 'Get:TypePrestation', 'GetCollection:Indicateur', 'Get:Indicateur', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:TypePrestation', 'Get:TypePrestation', 'GetCollection:LogAction', 'GetCollection:Indicateur', 'Get:Indicateur', 'GetCollection:Projet', 'Get:Projet'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`name`', type: 'string', length: 250, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 250)]
-    #[Groups(['GetCollection:TypePrestation', 'Get:TypePrestation', 'GetCollection:Indicateur', 'Get:Indicateur', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:TypePrestation', 'Get:TypePrestation', 'GetCollection:LogAction', 'GetCollection:Indicateur', 'Get:Indicateur', 'GetCollection:Projet', 'Get:Projet'])]
     private ?string $name = null;
 
     #[ORM\Column(name: '`description`', type: 'string', length: 300, nullable: true)]
@@ -50,23 +50,23 @@ class TypePrestation
     #[ORM\Column(name: '`search`', type: 'string', length: 1000, nullable: true)]
     private ?string $search = null;
 
-    /**
-     * @var Collection<int, Indicateur>
-     */
-    #[ORM\OneToMany(targetEntity: Indicateur::class, mappedBy: 'TypePrestation', orphanRemoval: true)]
-    private Collection $indicateurs;
+    // /**
+    //  * @var Collection<int, Indicateur>
+    //  */
+    // #[ORM\OneToMany(targetEntity: Indicateur::class, mappedBy: 'TypePrestation', orphanRemoval: true)]
+    // private Collection $indicateurs;
 
-    /**
-     * @var Collection<int, Projet>
-     */
-    #[ORM\OneToMany(targetEntity: Projet::class, mappedBy: 'typePrestation')]
-    private Collection $projets;
+    // /**
+    //  * @var Collection<int, Projet>
+    //  */
+    // #[ORM\OneToMany(targetEntity: Projet::class, mappedBy: 'typePrestation')]
+    // private Collection $projets;
 
-    public function __construct()
-    {
-        $this->indicateurs = new ArrayCollection();
-        $this->projets = new ArrayCollection();
-    }
+    // public function __construct()
+    // {
+    //     $this->indicateurs = new ArrayCollection();
+    //     $this->projets = new ArrayCollection();
+    // }
 
     public function getId(): ?int
     {
@@ -173,63 +173,63 @@ class TypePrestation
         return $this;
     }
 
-    /**
-     * @return Collection<int, Indicateur>
-     */
-    public function getIndicateurs(): Collection
-    {
-        return $this->indicateurs;
-    }
+    // /**
+    //  * @return Collection<int, Indicateur>
+    //  */
+    // public function getIndicateurs(): Collection
+    // {
+    //     return $this->indicateurs;
+    // }
 
-    public function addIndicateur(Indicateur $indicateur): static
-    {
-        if (!$this->indicateurs->contains($indicateur)) {
-            $this->indicateurs->add($indicateur);
-            $indicateur->setTypePrestation($this);
-        }
+    // public function addIndicateur(Indicateur $indicateur): static
+    // {
+    //     if (!$this->indicateurs->contains($indicateur)) {
+    //         $this->indicateurs->add($indicateur);
+    //         $indicateur->setTypePrestation($this);
+    //     }
 
-        return $this;
-    }
+    //     return $this;
+    // }
 
-    public function removeIndicateur(Indicateur $indicateur): static
-    {
-        if ($this->indicateurs->removeElement($indicateur)) {
-            // set the owning side to null (unless already changed)
-            if ($indicateur->getTypePrestation() === $this) {
-                $indicateur->setTypePrestation(null);
-            }
-        }
+    // public function removeIndicateur(Indicateur $indicateur): static
+    // {
+    //     if ($this->indicateurs->removeElement($indicateur)) {
+    //         // set the owning side to null (unless already changed)
+    //         if ($indicateur->getTypePrestation() === $this) {
+    //             $indicateur->setTypePrestation(null);
+    //         }
+    //     }
 
-        return $this;
-    }
+    //     return $this;
+    // }
 
-    /**
-     * @return Collection<int, Projet>
-     */
-    public function getProjets(): Collection
-    {
-        return $this->projets;
-    }
+    // /**
+    //  * @return Collection<int, Projet>
+    //  */
+    // public function getProjets(): Collection
+    // {
+    //     return $this->projets;
+    // }
 
-    public function addProjet(Projet $projet): static
-    {
-        if (!$this->projets->contains($projet)) {
-            $this->projets->add($projet);
-            $projet->setTypePrestation($this);
-        }
+    // public function addProjet(Projet $projet): static
+    // {
+    //     if (!$this->projets->contains($projet)) {
+    //         $this->projets->add($projet);
+    //         $projet->setTypePrestation($this);
+    //     }
 
-        return $this;
-    }
+    //     return $this;
+    // }
 
-    public function removeProjet(Projet $projet): static
-    {
-        if ($this->projets->removeElement($projet)) {
-            // set the owning side to null (unless already changed)
-            if ($projet->getTypePrestation() === $this) {
-                $projet->setTypePrestation(null);
-            }
-        }
+    // public function removeProjet(Projet $projet): static
+    // {
+    //     if ($this->projets->removeElement($projet)) {
+    //         // set the owning side to null (unless already changed)
+    //         if ($projet->getTypePrestation() === $this) {
+    //             $projet->setTypePrestation(null);
+    //         }
+    //     }
 
-        return $this;
-    }
+    //     return $this;
+    // }
 }

@@ -26,9 +26,9 @@ class PostController extends AbstractController
     ) {
     }
 
-    #[Route('/core/roles', name: 'app_core_roles_post', methods: ['POST'])]
+    #[Route('/core/role_access', name: 'app_core_role_access_post', methods: ['POST'])]
     #[OA\Post(
-        path: '/core/roles',
+        path: '/core/role_access',
         summary: 'Creates a RoleAccess resource.',
         tags: ['RoleAccess'],
         description: "Creates a RoleAccess resource.",
@@ -40,8 +40,9 @@ class PostController extends AbstractController
                 properties: [
                     new OA\Property(property: 'role', type: 'integer', example: 1),
                     new OA\Property(property: 'access', type: 'integer', example: 1),
-                    new OA\Property(property: 'droit', type: 'integer', example: 1),
-                    new OA\Property(property: 'edition', type: 'integer', example: 0),
+                    new OA\Property(property: 'ajout', type: 'boolean', example: false),
+                    new OA\Property(property: 'edition', type: 'boolean', example: false),
+                    new OA\Property(property: 'suppression', type: 'boolean', example: false),
                 ]
             )
         ),
@@ -55,8 +56,9 @@ class PostController extends AbstractController
                         new OA\Property(property: 'id', type: 'integer', example: 4),
                         new OA\Property(property: 'role', type: 'string', example: 'SDE'),
                         new OA\Property(property: 'access', type: 'string', example: 'Tresorerie'),
-                        new OA\Property(property: 'droit', type: 'integer', example: 1),
-                        new OA\Property(property: 'edition', type: 'integer', example: 0),
+                        new OA\Property(property: 'ajout', type: 'boolean', example: false),
+                        new OA\Property(property: 'edition', type: 'boolean', example: false),
+                        new OA\Property(property: 'suppression', type: 'boolean', example: false),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]

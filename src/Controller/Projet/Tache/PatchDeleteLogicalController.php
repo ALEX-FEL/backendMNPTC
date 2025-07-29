@@ -108,4 +108,6 @@ class PatchDeleteLogicalController extends AbstractController
         // Retourner la réponse JSON
         return $this->json(['code' => 200, 'message' => 'Restore logical successfully.'], 200);
     }
+
+
 }

@@ -257,10 +257,10 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         if (isset($classe)) {
             // Define the $compte values correctly based on $classe
             $compte = match ($classe) {
-                6 => [52, 159, 160],
+                6 => [52, 159, 160, 54],
                 7 => [53],
                 42 => [54],
-                2 => [52, 159, 160],
+                2 => [52, 159, 160, 54],
                 default => null,
             };
         }
@@ -283,6 +283,34 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return [];
     }
 
+    public function countUsersByType($classe): int
+    {
+        $compte = null;
+        if (isset($classe)) {
+            $compte = match ($classe) {
+                6 => [52, 159, 160, 54],
+                7 => [53],
+                42 => [54],
+                2 => [52, 159, 160, 54],
+                default => null,
+            };
+        }
+
+        if ($compte !== null) {
+            return $this->createQueryBuilder('u')
+                ->select('COUNT(DISTINCT u.id)')
+                ->leftJoin('u.UserComptes', 'uc')
+                ->leftJoin('uc.compte', 'c')
+                ->where('u.isDelete = :is_delete')
+                ->setParameter('is_delete', 0)
+                ->andWhere('c.id IN (:compte)')
+                ->setParameter('compte', $compte)
+                ->getQuery()
+                ->getSingleScalarResult();
+        }
+
+        return 0;
+    }
 
 
 

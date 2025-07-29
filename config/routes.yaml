@@ -18,4 +18,4 @@ app_swagger_module:
     path: /{module}
     controller: App\Controller\Swagger\SwaggerController::module
     requirements:
-        module: core|acct|projet|profile|reset|security
+        module: core|acct|projet|dcao|rh|com|forms|profile|reset|security

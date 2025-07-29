@@ -129,9 +129,10 @@ class GetCollectionController extends AbstractController
     {
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetCollectionDepartement');
-
+ 
         // Appeler le service pour récupérer les données avec pagination et recherche
-        $data = $this->crudService->getCollectionEntity(Departement::class, $request, ['search']);
+        // $data = $this->crudService->getCollectionEntity(Departement::class, $request, ['search']);
+        $data = $this->DepartementRepository->findAllData($request, ['search']);
 
         // Compter les postes supprimer
         $deleteCount = $this->DepartementRepository->countDeleteDepartement();

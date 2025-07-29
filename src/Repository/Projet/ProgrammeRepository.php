@@ -155,6 +155,37 @@ class ProgrammeRepository extends ServiceEntityRepository
         ];
     }
 
+
+
+
+
+
+
+
+
+    
+    public function findProgrammesForDashboard(\DateTimeInterface $periodStart, \DateTimeInterface $periodEnd, ?int $anneeFiscale = null): array
+    {
+        $qb = $this->createQueryBuilder('pg')
+            ->select([
+                'pg.id',
+                'pg.nomProgramme',
+                's.lastName AS superviseur',
+                'pg.createdAt',
+                'pg.budget',
+            ])
+            ->leftJoin('pg.superviseur', 's')
+            ->where('pg.isDelete = false');
+
+        if ($anneeFiscale) {
+            $qb->andWhere('pg.anneeFiscale = :annee')
+                ->setParameter('annee', $anneeFiscale);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+    
+
     //    /**
 //     * @return Programme[] Returns an array of Programme objects
 //     */

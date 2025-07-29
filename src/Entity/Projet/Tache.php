@@ -9,6 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Annotation\MaxDepth;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
@@ -21,24 +22,19 @@ class Tache
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
+    #[Groups(['GetCollection:Tache','Get:Notification', 'Get:Tache', 'GetCollection:Livrable', 'GetCollection:LogAction', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Projet::class, inversedBy: 'taches')]
-    #[ORM\JoinColumn(name: '`projet`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
+    #[ORM\JoinColumn(name: '`projet`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'GetCollection:LogAction', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
     private ?Projet $projet = null;
 
     #[ORM\Column(name: '`nomTache`', type: 'string', length: 300, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 300)]
-    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
+    #[Groups(['GetCollection:Tache','Get:Notification', 'Get:Tache', 'GetCollection:Livrable', 'GetCollection:LogAction', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
     private ?string $nomTache = null;
-
-    /**
-     * @var Collection<int, User>
-     */
-
 
     #[ORM\Column(name: '`date_debut`', type: 'datetime', nullable: true)]
     #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
@@ -51,19 +47,33 @@ class Tache
     #[ORM\Column(name: '`statut`', type: 'string', length: 300, nullable: true)]
     #[Assert\Length(max: 100)]
     #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
-    private ?string $statut = null;
+    private ?string $statut = 'Pas Commencé';
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'tachesDependance')]
     #[ORM\JoinColumn(name: '`dependance`', referencedColumnName: '`id`', nullable: true)]
     #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
+    #[MaxDepth(1)]
     private ?self $dependance = null;
 
     /**
      * @var Collection<int, self>
      */
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'dependance')]
-    #[ORM\JoinColumn(name: '`tachesDependance`', referencedColumnName: '`id`', nullable: true)]
+    #[MaxDepth(1)]
     private Collection $tachesDependance;
+
+    #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'sousTaches')]
+    #[ORM\JoinColumn(name: '`parent_tache`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable'])]
+    #[MaxDepth(1)]
+    private ?self $parentTache = null;
+
+    /**
+     * @var Collection<int, self>
+     */
+    #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parentTache')]
+    #[MaxDepth(1)]
+    private Collection $sousTaches;
 
     #[ORM\Column(name: '`justificatif_achevement`', type: 'string', length: 100, nullable: true)]
     #[Assert\Length(max: 100)]
@@ -77,12 +87,11 @@ class Tache
     #[ORM\Column(name: '`Commentaire`', type: 'string', length: 250, nullable: true)]
     #[Assert\Length(max: 250)]
     #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable'])]
-
     private ?string $Commentaire = null;
 
     #[ORM\ManyToOne(targetEntity: Livrable::class, inversedBy: 'taches')]
-    #[ORM\JoinColumn(name: '`livrable`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
+    #[ORM\JoinColumn(name: '`livrable`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
     private ?Livrable $livrable = null;
 
     #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
@@ -133,9 +142,28 @@ class Tache
     #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Commentaire', 'Get:Commentaire', 'GetCollection:Actualite', 'Get:Actualite'])]
     private ?User $responsable = null;
 
+    #[ORM\ManyToOne(targetEntity: DocumentType::class, inversedBy: 'Taches')]
+    #[ORM\JoinColumn(name: '`documentType`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable'])]
+    private ?DocumentType $documentType = null;
+
+    #[ORM\Column(name: '`isArchive`', type: 'boolean', options: ["default" => false], nullable: false)]
+    #[Groups(['GetCollection:Tache', 'Get:Tache'])]
+    private ?bool $isArchive = false;
+
+    #[ORM\ManyToOne(targetEntity: ListeTache::class, inversedBy: 'Taches')]
+    #[ORM\JoinColumn(name: '`listeTache`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Tache', 'Get:Tache', 'GetCollection:Livrable', 'Get:Livrable'])]
+    private ?ListeTache $listeTache = null;
+
+    #[ORM\Column(name: '`numero_ordre`', type: 'integer', nullable: true)]
+    #[Groups(['GetCollection:Tache', 'Get:Tache'])]
+    private ?int $numeroOrdre = null;
+
     public function __construct()
     {
         $this->tachesDependance = new ArrayCollection();
+        $this->sousTaches = new ArrayCollection();
         $this->pieceJointes = new ArrayCollection();
         $this->actualites = new ArrayCollection();
         $this->commentaires = new ArrayCollection();
@@ -155,7 +183,6 @@ class Tache
     public function setProjet(?Projet $projet): static
     {
         $this->projet = $projet;
-
         return $this;
     }
 
@@ -168,42 +195,36 @@ class Tache
     {
         $this->nomTache = $nomTache;
         $this->updateSearchField();
-
         return $this;
     }
-
 
     public function getDateDebut(): ?\DateTimeInterface
     {
         return $this->dateDebut;
     }
+
     public function setDateDebut(null|string|\DateTimeInterface $dateDebut): self
     {
         if ($dateDebut === null) {
             $this->dateDebut = null;
         } elseif (is_string($dateDebut)) {
-            // Essayer plusieurs formats
             $formats = ['Y-m-d H:i:s', 'Y-m-d'];
             $convertedDate = false;
-
             foreach ($formats as $format) {
                 $convertedDate = \DateTime::createFromFormat($format, $dateDebut);
                 if ($convertedDate) {
-                    break; // Conversion réussie
+                    break;
                 }
             }
-
             if (!$convertedDate) {
                 throw new \InvalidArgumentException("Format de date invalide pour dateDebut : $dateDebut. Formats acceptés : 'YYYY-MM-DD' ou 'YYYY-MM-DD HH:MM:SS'.");
             }
-
             $this->dateDebut = $convertedDate;
         } elseif ($dateDebut instanceof \DateTimeInterface) {
             $this->dateDebut = new \DateTime($dateDebut->format('Y-m-d H:i:s'));
         } else {
             throw new \InvalidArgumentException("Le type de dateDebut est invalide. Attendu : null, string ou \DateTimeInterface.");
         }
-
         $this->updateSearchField();
         return $this;
     }
@@ -213,34 +234,28 @@ class Tache
         return $this->dateFin;
     }
 
-
     public function setDateFin(null|string|\DateTimeInterface $dateFin): self
     {
         if ($dateFin === null) {
             $this->dateFin = null;
         } elseif (is_string($dateFin)) {
-            // Essayer plusieurs formats
             $formats = ['Y-m-d H:i:s', 'Y-m-d'];
             $convertedDate = false;
-
             foreach ($formats as $format) {
                 $convertedDate = \DateTime::createFromFormat($format, $dateFin);
                 if ($convertedDate) {
-                    break; // Conversion réussie
+                    break;
                 }
             }
-
             if (!$convertedDate) {
                 throw new \InvalidArgumentException("Format de date invalide pour dateFin : $dateFin. Formats acceptés : 'YYYY-MM-DD' ou 'YYYY-MM-DD HH:MM:SS'.");
             }
-
             $this->dateFin = $convertedDate;
         } elseif ($dateFin instanceof \DateTimeInterface) {
             $this->dateFin = new \DateTime($dateFin->format('Y-m-d H:i:s'));
         } else {
             throw new \InvalidArgumentException("Le type de dateFin est invalide. Attendu : null, string ou \DateTimeInterface.");
         }
-
         $this->updateSearchField();
         return $this;
     }
@@ -254,7 +269,6 @@ class Tache
     {
         $this->statut = $statut;
         $this->updateSearchField();
-
         return $this;
     }
 
@@ -266,7 +280,6 @@ class Tache
     public function setDependance(?self $dependance): static
     {
         $this->dependance = $dependance;
-
         return $this;
     }
 
@@ -284,19 +297,54 @@ class Tache
             $this->tachesDependance->add($tachesDependance);
             $tachesDependance->setDependance($this);
         }
-
         return $this;
     }
 
     public function removeTachesDependance(self $tachesDependance): static
     {
         if ($this->tachesDependance->removeElement($tachesDependance)) {
-            // set the owning side to null (unless already changed)
             if ($tachesDependance->getDependance() === $this) {
                 $tachesDependance->setDependance(null);
             }
         }
+        return $this;
+    }
 
+    public function getParentTache(): ?self
+    {
+        return $this->parentTache;
+    }
+
+    public function setParentTache(?self $parentTache): static
+    {
+        $this->parentTache = $parentTache;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, self>
+     */
+    public function getSousTaches(): Collection
+    {
+        return $this->sousTaches;
+    }
+
+    public function addSousTache(self $sousTache): static
+    {
+        if (!$this->sousTaches->contains($sousTache)) {
+            $this->sousTaches->add($sousTache);
+            $sousTache->setParentTache($this);
+        }
+        return $this;
+    }
+
+    public function removeSousTache(self $sousTache): static
+    {
+        if ($this->sousTaches->removeElement($sousTache)) {
+            if ($sousTache->getParentTache() === $this) {
+                $sousTache->setParentTache(null);
+            }
+        }
         return $this;
     }
 
@@ -308,7 +356,6 @@ class Tache
     public function setJustificatifAchevement(?string $justificatifAchevement): static
     {
         $this->justificatifAchevement = $justificatifAchevement;
-
         return $this;
     }
 
@@ -320,7 +367,6 @@ class Tache
     public function setNiveauPriorite(string $niveauPriorite): static
     {
         $this->niveauPriorite = $niveauPriorite;
-
         return $this;
     }
 
@@ -333,7 +379,6 @@ class Tache
     {
         $this->Commentaire = $Commentaire;
         $this->updateSearchField();
-
         return $this;
     }
 
@@ -345,7 +390,6 @@ class Tache
     public function setLivrable(?Livrable $livrable): static
     {
         $this->livrable = $livrable;
-
         return $this;
     }
 
@@ -362,7 +406,6 @@ class Tache
     public function setDelete(?bool $isDelete): static
     {
         $this->isDelete = $isDelete;
-
         return $this;
     }
 
@@ -373,7 +416,6 @@ class Tache
         if ($this->getCreatedAt() === null) {
             $this->setCreatedAt(new \DateTimeImmutable);
         }
-
         $this->setUpdatedAt(new \DateTimeImmutable);
     }
 
@@ -385,7 +427,6 @@ class Tache
     public function setCreatedAt(?\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 
@@ -397,13 +438,20 @@ class Tache
     public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
-
         return $this;
     }
 
-    /**
-     * Met à jour le champ `search` en combinant `username`, `email`, ..., et `about`.
-     */
+    public function getDocumentType(): ?DocumentType
+    {
+        return $this->documentType;
+    }
+
+    public function setDocumentType(?DocumentType $documentType): static
+    {
+        $this->documentType = $documentType;
+        return $this;
+    }
+
     #[ORM\PrePersist]
     #[ORM\PreUpdate]
     public function updateSearchField(): void
@@ -416,7 +464,6 @@ class Tache
             ($this->Commentaire ?? '');
     }
 
-
     public function getSearch(): ?string
     {
         return $this->search;
@@ -425,7 +472,6 @@ class Tache
     public function setSearch(?string $search): static
     {
         $this->search = $search;
-
         return $this;
     }
 
@@ -443,19 +489,16 @@ class Tache
             $this->pieceJointes->add($pieceJointe);
             $pieceJointe->setTache($this);
         }
-
         return $this;
     }
 
     public function removePieceJointe(PieceJointe $pieceJointe): static
     {
         if ($this->pieceJointes->removeElement($pieceJointe)) {
-            // set the owning side to null (unless already changed)
             if ($pieceJointe->getTache() === $this) {
                 $pieceJointe->setTache(null);
             }
         }
-
         return $this;
     }
 
@@ -473,19 +516,16 @@ class Tache
             $this->actualites->add($actualite);
             $actualite->setTache($this);
         }
-
         return $this;
     }
 
     public function removeActualite(Actualite $actualite): static
     {
         if ($this->actualites->removeElement($actualite)) {
-            // set the owning side to null (unless already changed)
             if ($actualite->getTache() === $this) {
                 $actualite->setTache(null);
             }
         }
-
         return $this;
     }
 
@@ -503,19 +543,16 @@ class Tache
             $this->commentaires->add($commentaire);
             $commentaire->setTache($this);
         }
-
         return $this;
     }
 
     public function removeCommentaire(Commentaire $commentaire): static
     {
         if ($this->commentaires->removeElement($commentaire)) {
-            // set the owning side to null (unless already changed)
             if ($commentaire->getTache() === $this) {
                 $commentaire->setTache(null);
             }
         }
-
         return $this;
     }
 
@@ -533,19 +570,16 @@ class Tache
             $this->difficulteRencontres->add($difficulteRencontre);
             $difficulteRencontre->setTache($this);
         }
-
         return $this;
     }
 
     public function removeDifficulteRencontre(DifficulteRencontre $difficulteRencontre): static
     {
         if ($this->difficulteRencontres->removeElement($difficulteRencontre)) {
-            // set the owning side to null (unless already changed)
             if ($difficulteRencontre->getTache() === $this) {
                 $difficulteRencontre->setTache(null);
             }
         }
-
         return $this;
     }
 
@@ -557,7 +591,39 @@ class Tache
     public function setResponsable(?User $responsable): static
     {
         $this->responsable = $responsable;
-
         return $this;
     }
-}
+
+    public function getIsArchive(): ?bool
+    {
+        return $this->isArchive;
+    }
+
+    public function setIsArchive(bool $isArchive): static
+    {
+        $this->isArchive = $isArchive;
+        return $this;
+    }
+
+    public function getListeTache(): ?ListeTache
+    {
+        return $this->listeTache;
+    }
+
+    public function setListeTache(?ListeTache $listeTache): static
+    {
+        $this->listeTache = $listeTache;
+        return $this;
+    }
+
+    public function getNumeroOrdre(): ?int
+    {
+        return $this->numeroOrdre;
+    }
+
+    public function setNumeroOrdre(?int $numeroOrdre): static
+    {
+        $this->numeroOrdre = $numeroOrdre;
+        return $this;
+    }
+}   

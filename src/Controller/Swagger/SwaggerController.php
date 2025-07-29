@@ -29,7 +29,7 @@ class SwaggerController extends AbstractController
         return $this->render('swagger-ui/api.html.twig');
     }
 
-    #[Route('/{module}', name: 'app_swagger_module', methods: ['GET'], requirements: ['module' => 'core|acct|profile|reset|security'])]
+    #[Route('/{module}', name: 'app_swagger_module', methods: ['GET'], requirements: ['module' => 'core|acct|projet|dcao|rh|forms|com|profile|reset|security'])]
     public function module(Request $request, string $module, SessionInterface $session): Response
     {
         // Vérifier la session
@@ -42,6 +42,10 @@ class SwaggerController extends AbstractController
             'core' => 'swagger-ui/core.html.twig',
             'acct' => 'swagger-ui/acct.html.twig',
             'projet' => 'swagger-ui/projet.html.twig',
+            'dcao' => 'swagger-ui/dcao.html.twig',
+            'com' => 'swagger-ui/com.html.twig',
+            'rh' => 'swagger-ui/rh.html.twig',
+            'forms' => 'swagger-ui/forms.html.twig',
             'profile' => 'swagger-ui/profile.html.twig',
             'reset' => 'swagger-ui/reset.html.twig',
             'security' => 'swagger-ui/security.html.twig',

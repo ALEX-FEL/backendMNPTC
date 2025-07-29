@@ -69,8 +69,9 @@ class GetProjetByTypeController extends AbstractController
                                     new OA\Property(property: 'gestionnaire', type: 'integer', example: 1),
                                     new OA\Property(property: 'delegue', type: 'integer', example: 354),
                                     new OA\Property(property: 'superviseur', type: 'integer', example: 345),
-                                    new OA\Property(property: 'typePrestation', type: 'integer', example: 1),
+                                    new OA\Property(property: 'indicateur', type: 'integer', example: 1),
                                     new OA\Property(property: 'Programme', type: 'integer', example: 1),
+                                    new OA\Property(property: 'groupeTravail', type: 'integer', example: 1),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                                 ]

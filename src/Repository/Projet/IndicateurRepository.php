@@ -23,6 +23,8 @@ class IndicateurRepository extends ServiceEntityRepository
     {
         return $this->createQueryBuilder('i')
             ->select('i')
+            ->where('i.isDelete = :is_delete')
+            ->setParameter('is_delete', 0)
             ->getQuery()
             ->getResult(); // Retourne un tableau d'utilisateurs
     }
@@ -56,7 +58,7 @@ class IndicateurRepository extends ServiceEntityRepository
     public function findAllData(Request $request, array $searchFields = []): array
     {
         // Récupère les paramètres de pagination et de filtrage depuis la requête
-        $typePrestation = (int) $request->query->get('typePrestation', null);
+
         $page = max((int) $request->query->get('page', 1), 1);  // Page actuelle (minimum 1)
         $limit = (int) $request->query->get('limit', 10);       // Nombre d'éléments par page
         $search = (string) $request->query->get('search');           // Recherche par mot-clé
@@ -86,7 +88,6 @@ class IndicateurRepository extends ServiceEntityRepository
         $queryBuilder = $this->createQueryBuilder('i')
 
             ->select('i')
-            ->leftJoin('i.TypePrestation', 't') // Inclut tous les comptesp
             ->groupBy('i.id') // Regrouper par NumCpt (car pg'est l'identifiant de Compte)
         ;
 
@@ -138,11 +139,6 @@ class IndicateurRepository extends ServiceEntityRepository
         } elseif ($isDelete == 'true') {
             $queryBuilder->andWhere('i.isDelete = :isDelete')
                 ->setParameter('isDelete', true);
-        }
-
-        if ($typePrestation) {
-            $queryBuilder->andWhere('t.id = :typePrestation')
-                ->setParameter('typePrestation', $typePrestation);
         }
 
         $totalItems = count($queryBuilder->getQuery()->getResult());

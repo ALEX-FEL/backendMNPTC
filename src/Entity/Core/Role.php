@@ -22,36 +22,30 @@ class Role
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
+    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:LogAction', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`nom_poste`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 50)]
-    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
+    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:LogAction', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
     private ?string $name = null;
 
     #[ORM\Column(name: '`statut`', type: 'string', length: 255, nullable: true)]
     #[Assert\Length(max: 50)]
-    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:LogAction'])]
     private ?string $statut = null;
 
     #[ORM\Column(name: '`description`', type: 'string', length: 255, nullable: true)]
-    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
+    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
     private ?string $description = null;
 
     #[ORM\Column(name: '`actif`', type: 'boolean', options: ["default" => true], nullable: false)]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
     private ?bool $isActif = true;
 
-
-    #[ORM\ManyToOne(targetEntity: 'Departement', inversedBy: 'userRoles')]
-    #[ORM\JoinColumn(name: '`id_unite`', referencedColumnName: '`id_unite`', nullable: true)]
-    #[Groups(['GetCollection:Role', 'Get:Role'])]
-    private ?Departement $idDepartement = null;
-
     #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    #[Groups(['Get:User'])]
+    #[Groups(['Get:Role'])]
     private ?bool $isDelete = false;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
@@ -70,7 +64,7 @@ class Role
      */
     #[ORM\OneToMany(targetEntity: RoleAccess::class, mappedBy: 'role', orphanRemoval: true)]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
-    private Collection $roleAccesses;
+    private Collection $RoleAccess;
 
     /**
      * @var Collection<int, UserRole>
@@ -78,10 +72,27 @@ class Role
     #[ORM\OneToMany(targetEntity: UserRole::class, mappedBy: 'role', orphanRemoval: true)]
     private Collection $userRoles;
 
+    #[ORM\ManyToOne(targetEntity: Departement::class, inversedBy: 'role')]
+    #[ORM\JoinColumn(name: '`departement`', referencedColumnName: '`id_unite`', nullable: true)]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    private ?Departement $IdDepartement = null;
+
+    #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'roles')]
+    #[ORM\JoinColumn(name: '`posteSup`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    private ?self $posteSup = null;
+
+    /**
+     * @var Collection<int, self> 
+     */
+    #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'posteSup')]
+    private Collection $roles;
+
     public function __construct()
     {
-        $this->roleAccesses = new ArrayCollection();
+        $this->RoleAccess = new ArrayCollection();
         $this->userRoles = new ArrayCollection();
+        $this->roles = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -139,18 +150,6 @@ class Role
     public function setActif(bool $isActif): static
     {
         $this->isActif = $isActif;
-
-        return $this;
-    }
-
-    public function getIdDepartement(): ?Departement
-    {
-        return $this->idDepartement;
-    }
-
-    public function setIdDepartement(?Departement $idDepartement): static
-    {
-        $this->idDepartement = $idDepartement;
 
         return $this;
     }
@@ -234,13 +233,13 @@ class Role
      */
     public function getRoleAccesses(): Collection
     {
-        return $this->roleAccesses;
+        return $this->RoleAccess;
     }
 
     public function addRoleAccess(RoleAccess $roleAccess): static
     {
-        if (!$this->roleAccesses->contains($roleAccess)) {
-            $this->roleAccesses->add($roleAccess);
+        if (!$this->RoleAccess->contains($roleAccess)) {
+            $this->RoleAccess->add($roleAccess);
             $roleAccess->setRole($this);
         }
 
@@ -249,7 +248,7 @@ class Role
 
     public function removeRoleAccess(RoleAccess $roleAccess): static
     {
-        if ($this->roleAccesses->removeElement($roleAccess)) {
+        if ($this->RoleAccess->removeElement($roleAccess)) {
             // set the owning side to null (unless already changed)
             if ($roleAccess->getRole() === $this) {
                 $roleAccess->setRole(null);
@@ -283,6 +282,60 @@ class Role
             // set the owning side to null (unless already changed)
             if ($userRole->getRole() === $this) {
                 $userRole->setRole(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getIdDepartement(): ?Departement
+    {
+        return $this->IdDepartement;
+    }
+
+    public function setIdDepartement(?Departement $IdDepartement): static
+    {
+        $this->IdDepartement = $IdDepartement;
+
+        return $this;
+    }
+
+    public function getPosteSup(): ?self
+    {
+        return $this->posteSup;
+    }
+
+    public function setPosteSup(?self $posteSup): static
+    {
+        $this->posteSup = $posteSup;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, self>
+     */
+    public function getRoles(): Collection
+    {
+        return $this->roles;
+    }
+
+    public function addRole(self $role): static
+    {
+        if (!$this->roles->contains($role)) {
+            $this->roles->add($role);
+            $role->setPosteSup($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRole(self $role): static
+    {
+        if ($this->roles->removeElement($role)) {
+            // set the owning side to null (unless already changed)
+            if ($role->getPosteSup() === $this) {
+                $role->setPosteSup(null);
             }
         }
 

@@ -4,8 +4,9 @@ namespace App\Controller\Projet\Projet;
 
 use App\Entity\Projet\Projet;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\GroupeTravailRepository;
 use App\Repository\Projet\ProgrammeRepository;
-use App\Repository\Projet\TypePrestationRepository;
+use App\Repository\Projet\IndicateurRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\AccessCheckerService;
@@ -24,7 +25,8 @@ class GetCollectionController extends AbstractController
         private ProjetRepository $ProjetRepository, // Injection du repository directement
         private ProgrammeRepository $programmeRepository,
         private UserRepository $userRepository,
-        private TypePrestationRepository $typePrestationRepository,
+        private IndicateurRepository $indicateurRepository,
+        private GroupeTravailRepository $groupeTravailRepository,
     ) {
     }
 
@@ -72,10 +74,10 @@ class GetCollectionController extends AbstractController
                 schema: new OA\Schema(type: 'integer', default: NULL)
             ),
             new OA\Parameter(
-                name: 'typePrestation',
+                name: 'indicateur',
                 in: 'query',
                 required: false,
-                description: 'Filter by the typePrestation.',
+                description: 'Filter by the indicateur.',
                 schema: new OA\Schema(type: 'integer', default: NULL)
             ),
             new OA\Parameter(
@@ -155,8 +157,9 @@ class GetCollectionController extends AbstractController
                                     new OA\Property(property: 'gestionnaire', type: 'integer', example: 1),
                                     new OA\Property(property: 'delegue', type: 'integer', example: 354),
                                     new OA\Property(property: 'superviseur', type: 'integer', example: 345),
-                                    new OA\Property(property: 'typePrestation', type: 'integer', example: 1),
+                                    new OA\Property(property: 'indicateur', type: 'integer', example: 1),
                                     new OA\Property(property: 'Programme', type: 'integer', example: 1),
+                                    new OA\Property(property: 'groupeTravail', type: 'integer', example: 1),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2025-01-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2020-01-09T12:35:32+00:00')
                                 ]
@@ -190,10 +193,11 @@ class GetCollectionController extends AbstractController
         $data['delete_Projet_count'] = $deleteCount;
         $data['ProjetCloturer'] = $this->ProjetRepository->findclosed();
         $data['ProjetDCAO'] = $this->ProjetRepository->findAllDCAO();
-        $data['TypePrestation'] = $this->typePrestationRepository->findAllTypePrestation();
+        $data['Indicateur'] = $this->indicateurRepository->findAllIndicateur();
         $data['Programme'] = $this->programmeRepository->findAllProgrammebyYear();
         $data['Personnel'] = $this->userRepository->finduserByType($compte);
         $data['Client'] = $this->userRepository->finduserByType($compte2);
+        $data['Groupe'] = $this->groupeTravailRepository->findAllGroupeTravail();
         // $data['user'] = $this->getUser();
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => ['GetCollection:Projet']]);

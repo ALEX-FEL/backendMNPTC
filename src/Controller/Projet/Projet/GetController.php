@@ -3,6 +3,7 @@
 namespace App\Controller\Projet\Projet;
 
 use App\Entity\Projet\Projet;
+use App\Repository\Projet\ProjetRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\AccessCheckerService;
@@ -16,6 +17,7 @@ class GetController extends AbstractController
     public function __construct(
         private CrudService $crudService,
         private AccessCheckerService $accessChecker,
+        private ProjetRepository $ProjetRepository,
     ) {
     }
 
@@ -56,8 +58,9 @@ class GetController extends AbstractController
                         new OA\Property(property: 'gestionnaire', type: 'integer', example: 1),
                         new OA\Property(property: 'delegue', type: 'integer', example: 354),
                         new OA\Property(property: 'superviseur', type: 'integer', example: 345),
-                        new OA\Property(property: 'typePrestation', type: 'integer', example: 1),
+                        new OA\Property(property: 'indicateur', type: 'integer', example: 1),
                         new OA\Property(property: 'Programme', type: 'integer', example: 1),
+                        new OA\Property(property: 'groupeTravail', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -67,16 +70,43 @@ class GetController extends AbstractController
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
-    public function data(Projet $entity): Response
+    // public function data(Projet $entity): Response
+    // {
+    //     // Récupération de l'utilisateur connecté et vérification des droits d'accès
+    //     $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetProjet');
+    //     // Appeler le service pour récupérer les données
+
+    //     $data[] = $this->crudService->getEntity(Projet::class, $entity->getId());
+    //     // $data['user'] = $this->getUser();
+
+    //     // Retourner la réponse JSON
+    //     return $this->json($data, 200, [], ['groups' => ['Get:Projet']]);
+    // }
+
+
+    public function data(int $id): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetProjet');
-        // Appeler le service pour récupérer les données
 
-        $data[] = $this->crudService->getEntity(Projet::class, $entity->getId());
-        // $data['user'] = $this->getUser();
+        // Récupérer le projet ET les délégués via la méthode du repository
+        $result = $this->ProjetRepository->findProjetWithDelegues($id);
 
-        // Retourner la réponse JSON
+        if (!$result) {
+            return $this->json(['message' => 'Projet non trouvé'], 404);
+        }
+
+        $data = [
+            'projet' => $result['projet'],
+            'delegues' => $result['delegues'],
+        ];
+
         return $this->json($data, 200, [], ['groups' => ['Get:Projet']]);
     }
+
+
+
+
+
+
+
 }

@@ -18,7 +18,7 @@ class GetCollectionController extends AbstractController
     public function __construct(
         private CrudService $crudService,
         private AccessCheckerService $accessChecker,
-        private AccessRepository $roleRepository,
+        private AccessRepository $accessRepository,
     ) {
     }
 
@@ -92,6 +92,13 @@ class GetCollectionController extends AbstractController
                 required: false,
                 description: 'categorie.',
                 schema: new OA\Schema(type: 'string', default: NULL)
+            ),
+            new OA\Parameter(
+                name: 'user',
+                in: 'query',
+                required: false,
+                description: 'User.',
+                schema: new OA\Schema(type: 'integer', default: NULL)
             )
         ],
         responses: [
@@ -134,7 +141,7 @@ class GetCollectionController extends AbstractController
 
         // Appeler le service pour récupérer les données avec pagination et recherche
         // $data = $this->crudService->getCollectionEntity(Access::class, $request, ['search']);
-        $data = $this->roleRepository->findAllData($request, ['search']);
+        $data = $this->accessRepository->findAllData($request, ['search']);
 
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'GetCollection:Access']);

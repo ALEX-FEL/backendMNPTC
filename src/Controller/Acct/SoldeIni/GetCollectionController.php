@@ -3,6 +3,7 @@
 namespace App\Controller\Acct\SoldeIni;
 
 use App\Entity\Acct\SoldeIni;
+use App\Repository\Acct\JournalRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\AccessCheckerService;
@@ -18,7 +19,8 @@ class GetCollectionController extends AbstractController
     public function __construct(
         private CrudService $crudService,
         private AccessCheckerService $accessChecker,
-        private SoldeIniRepository $SoldeIniRepository // Injection du repository directement
+        private SoldeIniRepository $SoldeIniRepository, // Injection du repository directement
+        private JournalRepository $journalRepository
     ) {
     }
 
@@ -108,7 +110,7 @@ class GetCollectionController extends AbstractController
                                 type: 'object',
                                 properties: [
                                     new OA\Property(property: 'id', type: 'integer', example: 1),
-                                    new OA\Property(property: 'NumCpt', type: 'integer', example: 1),
+                                    new OA\Property(property: 'journal', type: 'integer', example: 1),
                                     new OA\Property(property: 'initial_debit', type: 'integer', example: 0),
                                     new OA\Property(property: 'initial_credit', type: 'integer', example: 40000000),
                                     new OA\Property(property: 'annee', type: 'integer', example: 2024),
@@ -133,8 +135,9 @@ class GetCollectionController extends AbstractController
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetCollectionSoldeIni');
 
         // Appeler le service pour récupérer les données avec pagination et recherche
-        $data = $this->crudService->getCollectionEntity(SoldeIni::class, $request, ['search']);
+        $data = $this->SoldeIniRepository->findAllData($request, ['search']);
 
+        $data['Journal'] = $this->journalRepository->findAllTresorerie();
         // SoldeInir les postes supprimer
         $deleteCount = $this->SoldeIniRepository->countDeleteSoldeIni();
 

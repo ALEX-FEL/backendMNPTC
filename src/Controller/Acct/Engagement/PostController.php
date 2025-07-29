@@ -7,6 +7,7 @@ use App\Repository\Acct\CompteRepository;
 use App\Repository\Acct\JournalRepository;
 use App\Repository\Core\UserCompteRepository;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\LivrableRepository;
 use App\Repository\Projet\ProjetRepository;
 use App\Service\Core\FileService;
 use OpenApi\Attributes as OA;
@@ -30,6 +31,7 @@ class PostController extends AbstractController
         private CompteRepository $compteRepository,
         private FileService $fileService,
         private ProjetRepository $projetRepository,
+        private LivrableRepository $livrableRepository,
     ) {
     }
 
@@ -64,6 +66,9 @@ class PostController extends AbstractController
                         new OA\Property(property: 'projet', type: 'string', example: 1),
                         new OA\Property(property: 'commentaire', type: 'string', example: 'XXXXXXXXXXX'),
                         new OA\Property(property: 'pjFacture', type: 'string', format: 'binary', description: 'URL of the file'),
+                        new OA\Property(property: "typeEngage", type: "string", enum: ['Ordinaire', 'Special'], example: "Ordinaire"),
+                        new OA\Property(property: 'isRecouvrement', type: 'boolean', example: false, description: 'Indique si c\'est un recouvrement'),
+                        new OA\Property(property: 'livrable', type: 'integer', example: 1),
                     ]
                 )
             )
@@ -94,7 +99,8 @@ class PostController extends AbstractController
                         new OA\Property(property: 'commentaire', type: 'string', example: 'XXXXXXXXXXX'),
                         new OA\Property(property: 'pjFacture', type: 'string', example: '/uploads/acct/achat/creation/uniqueid.pdf', description: 'URL of the file'),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
-                        new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
+                        new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
+                        new OA\Property(property: "typeEngage", type: "string", enum: ['Ordinaire', 'Special'], example: "Ordinaire"),
                     ]
                 )
             ),
@@ -117,6 +123,9 @@ class PostController extends AbstractController
         // $journalID = 1;
         // $compteID = 1;
 
+        if (!empty($data['livrable'])) {
+            $data['livrable'] = $this->livrableRepository->find($data['livrable']);
+        }
 
         $journalID = !empty($data['journal']) ? $this->journalRepository->findID($data['journal']) : null;
         $compteID = !empty($data['typeOperation']) ? $this->compteRepository->findID($data['typeOperation']) : null;

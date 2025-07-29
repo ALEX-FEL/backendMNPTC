@@ -23,7 +23,7 @@ class SoldeIni
 
     #[ORM\ManyToOne(targetEntity: Compte::class, inversedBy: 'compteSolde')]
     #[ORM\JoinColumn(name: '`NumCpt`', referencedColumnName: '`NumCpt`', nullable: true)]
-    #[Groups(['GetCollection:SoldeIni', 'Get:SoldeIni'])]
+    #[Groups(['GetCollection:Solde'])]
     private ?Compte $numCpt = null; // Type corrigé ici
 
     #[ORM\Column(name: '`initial_debit`', type: 'integer', nullable: false)]
@@ -52,6 +52,11 @@ class SoldeIni
 
     #[ORM\Column(name: '`search`', type: 'string', length: 1000, nullable: true)]
     private ?string $search = null;
+
+    #[ORM\ManyToOne(targetEntity: Journal::class, inversedBy: 'soldeInis')]
+    #[ORM\JoinColumn(name: '`journal`', referencedColumnName: '`idJnal`', nullable: true)]
+    #[Groups(['GetCollection:SoldeIni', 'Get:SoldeIni'])]
+    private ?Journal $journal = null;
 
     public function getId(): ?int
     {
@@ -178,6 +183,18 @@ class SoldeIni
     public function setSearch(?string $search): static
     {
         $this->search = $search;
+
+        return $this;
+    }
+
+    public function getJournal(): ?Journal
+    {
+        return $this->journal;
+    }
+
+    public function setJournal(?Journal $journal): static
+    {
+        $this->journal = $journal;
 
         return $this;
     }

@@ -18,18 +18,18 @@ class Actualite
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache'])]
+    #[Groups(['GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Tache::class, inversedBy: 'actualites')]
     #[ORM\JoinColumn(name: '`tache`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:Actualite', 'Get:Actualite'])]
+    #[Groups(['GetCollection:Actualite', 'Get:Actualite', 'GetCollection:LogAction'])]
     private ?Tache $tache = null;
 
     #[ORM\Column(name: '`name`', type: 'string', length: 300, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 300)]
-    #[Groups(['GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache'])]
+    #[Groups(['GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction'])]
     private ?string $name = null;
 
     #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
@@ -50,7 +50,7 @@ class Actualite
     #[ORM\Column(name: '`typeOperation`', type: 'string', length: 300, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 300)]
-    #[Groups(['GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache'])]
+    #[Groups(['GetCollection:Actualite', 'Get:Actualite', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:LogAction'])]
     private ?string $typeOperation = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'actualites')]

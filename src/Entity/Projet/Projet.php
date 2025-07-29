@@ -4,7 +4,10 @@ namespace App\Entity\Projet;
 
 
 use App\Entity\Acct\Engagement;
+use App\Entity\Com\RendezVous;
 use App\Entity\Core\User;
+use App\Entity\Forms\ListeForms;
+use App\Entity\Rh\Permission;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Repository\Projet\ProjetRepository;
@@ -25,12 +28,12 @@ class Projet
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Projet', 'Get:Projet', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Projet', 'Get:Projet','Get:Notification','GetCollection:ListeForms', 'Get:ListeForms','GetCollection:ValeurChamp', 'Get:ValeurChamp','GetCollection:ChampForms', 'Get:ChampForms', 'GetCollection:barbillard', 'Get:barbillard','GetCollection:RendezVous', 'Get:RendezVous', 'GetCollection:Courrier', 'Get:Courrier', 'GetCollection:PieceJointe', 'GetCollection:LogAction', 'Get:PieceJointe', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Engagement', 'Get:Engagement'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`NOMPROJ`', type: 'string', length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Projet', 'Get:Projet', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Projet', 'Get:Projet', 'Get:Notification','GetCollection:PieceJointe','GetCollection:ListeForms', 'Get:ListeForms','GetCollection:ValeurChamp', 'Get:ValeurChamp','GetCollection:ChampForms', 'Get:ChampForms','GetCollection:barbillard', 'Get:barbillard','GetCollection:RendezVous', 'Get:RendezVous', 'GetCollection:Courrier', 'Get:Courrier',  'GetCollection:LogAction', 'Get:PieceJointe', 'GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Engagement', 'Get:Engagement'])]
     private ?string $name = null;
 
     /**
@@ -107,7 +110,7 @@ class Projet
     private ?string $search = null;
 
     /**
-     * @var Collection<int, Livrable>
+     * @var Collection<int, Livrable> 
      */
     #[ORM\OneToMany(targetEntity: Livrable::class, mappedBy: 'projet', orphanRemoval: true)]
     private Collection $livrables;
@@ -119,10 +122,10 @@ class Projet
     private Collection $taches;
 
 
-    #[ORM\ManyToOne(targetEntity: TypePrestation::class, inversedBy: 'projets')]
-    #[ORM\JoinColumn(name: '`typePrestation`', referencedColumnName: '`id`', nullable: true)]
+    #[ORM\ManyToOne(targetEntity: Indicateur::class, inversedBy: 'projets')]
+    #[ORM\JoinColumn(name: '`indicateur`', referencedColumnName: '`id`', nullable: true)]
     #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Projet', 'Get:Projet'])]
-    private ?TypePrestation $typePrestation = null;
+    private ?Indicateur $indicateur = null;
 
     #[ORM\ManyToOne(inversedBy: 'projets')]
     #[Groups(['GetCollection:Projet', 'Get:Projet'])]
@@ -130,7 +133,7 @@ class Projet
 
     #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'ProjetDcao')]
     #[ORM\JoinColumn(name: '`marche_dcao`', referencedColumnName: '`id`', nullable: true)]
-    #[Groups(['GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:tache', 'Get:tache'])]
     private ?self $marcheDcao = null;
 
     /**
@@ -151,6 +154,35 @@ class Projet
     #[Groups(['GetCollection:Projet', 'Get:Projet'])]
     private ?bool $isProjetDCAO = false;
 
+    #[ORM\Column(type: 'json', nullable: true)]
+    #[Groups(['GetCollection:Projet', 'Get:Projet'])]
+    private ?array $gestionnaireDelegue = null;
+
+    
+    #[ORM\ManyToOne(targetEntity: GroupeTravail::class, inversedBy: 'projets')]
+    #[ORM\JoinColumn(name: '`groupe_travail`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Projet', 'Get:Projet'])]
+    private ?GroupeTravail $groupeTravail = null;
+
+    /**
+     * @var Collection<int, Permission>
+     */
+    #[ORM\OneToMany(targetEntity: Permission::class, mappedBy: 'projet')]
+    private Collection $permissions;
+
+    /**
+     * @var Collection<int, RendezVous>
+     */
+    #[ORM\OneToMany(targetEntity: RendezVous::class, mappedBy: 'projet')]
+    private Collection $rendezVouses;
+
+    /**
+     * @var Collection<int, ListeForms>
+     */
+    #[ORM\OneToMany(targetEntity: ListeForms::class, mappedBy: 'projet')]
+    private Collection $listeForms;
+
+
 
     public function __construct()
     {
@@ -159,6 +191,9 @@ class Projet
         $this->livrables = new ArrayCollection();
         $this->taches = new ArrayCollection();
         $this->ProjetDcao = new ArrayCollection();
+        $this->permissions = new ArrayCollection();
+        $this->rendezVouses = new ArrayCollection();
+        $this->listeForms = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -555,14 +590,14 @@ class Projet
     }
 
 
-    public function getTypePrestation(): ?TypePrestation
+    public function getIndicateur(): ?Indicateur
     {
-        return $this->typePrestation;
+        return $this->indicateur;
     }
 
-    public function setTypePrestation(?TypePrestation $typePrestation): static
+    public function setIndicateur(?Indicateur $indicateur): static
     {
-        $this->typePrestation = $typePrestation;
+        $this->indicateur = $indicateur;
 
         return $this;
     }
@@ -656,6 +691,133 @@ class Projet
 
         return $this;
     }
+
+    public function getGestionnaireDelegue(): ?array
+    {
+        return $this->gestionnaireDelegue;
+    }
+
+    public function setGestionnaireDelegue(mixed $gestionnaireDelegue): static
+    {
+        if ($gestionnaireDelegue === '' || $gestionnaireDelegue === 'null' || $gestionnaireDelegue === null) {
+            if ($this->gestionnaireDelegue !== null) {  // Ajout de cette condition pour forcer Doctrine à voir un changement
+                $this->gestionnaireDelegue = null;
+            }
+        } elseif ($gestionnaireDelegue == 0) {
+            $this->gestionnaireDelegue = NULL;
+        } elseif (!is_array($gestionnaireDelegue)) {
+            $this->gestionnaireDelegue = [$gestionnaireDelegue];
+        } else {
+            $this->gestionnaireDelegue = $gestionnaireDelegue;
+        }
+
+        return $this;
+    }
+
+    public function getGroupeTravail(): ?GroupeTravail
+    {
+        return $this->groupeTravail;
+    }
+
+    public function setGroupeTravail(?GroupeTravail $groupeTravail): static
+    {
+        $this->groupeTravail = $groupeTravail;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Permission>
+     */
+    public function getPermissions(): Collection
+    {
+        return $this->permissions;
+    }
+
+    public function addPermission(Permission $permission): static
+    {
+        if (!$this->permissions->contains($permission)) {
+            $this->permissions->add($permission);
+            $permission->setProjet($this);
+        }
+
+        return $this;
+    }
+
+    public function removePermission(Permission $permission): static
+    {
+        if ($this->permissions->removeElement($permission)) {
+            // set the owning side to null (unless already changed)
+            if ($permission->getProjet() === $this) {
+                $permission->setProjet(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, RendezVous>
+     */
+    public function getRendezVouses(): Collection
+    {
+        return $this->rendezVouses;
+    }
+
+    public function addRendezVouse(RendezVous $rendezVouse): static
+    {
+        if (!$this->rendezVouses->contains($rendezVouse)) {
+            $this->rendezVouses->add($rendezVouse);
+            $rendezVouse->setProjet($this);
+        }
+
+        return $this;
+    }
+
+    public function removeRendezVouse(RendezVous $rendezVouse): static
+    {
+        if ($this->rendezVouses->removeElement($rendezVouse)) {
+            // set the owning side to null (unless already changed)
+            if ($rendezVouse->getProjet() === $this) {
+                $rendezVouse->setProjet(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ListeForms>
+     */
+    public function getListeForms(): Collection
+    {
+        return $this->listeForms;
+    }
+
+    public function addListeForm(ListeForms $listeForm): static
+    {
+        if (!$this->listeForms->contains($listeForm)) {
+            $this->listeForms->add($listeForm);
+            $listeForm->setProjet($this);
+        }
+
+        return $this;
+    }
+
+    public function removeListeForm(ListeForms $listeForm): static
+    {
+        if ($this->listeForms->removeElement($listeForm)) {
+            // set the owning side to null (unless already changed)
+            if ($listeForm->getProjet() === $this) {
+                $listeForm->setProjet(null);
+            }
+        }
+
+        return $this;
+    }
+
+
+
 
 
 

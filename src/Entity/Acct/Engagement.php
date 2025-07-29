@@ -3,6 +3,7 @@
 namespace App\Entity\Acct;
 
 use App\Entity\Core\User;
+use App\Entity\Projet\Livrable;
 use App\Entity\Projet\Projet;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -21,19 +22,18 @@ class Engagement
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`IDENGAG_FAC`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Virement', 'Get:Virement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`NUMERO`', type: 'string', length: 255, nullable: true)]
-    #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:LogAction'])]
     private ?string $idPieceFacture = null;
 
     #[ORM\Column(name: '`LIBELLE`', type: 'string', length: 255, nullable: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Virement', 'Get:Virement', 'GetCollection:Paiement', 'Get:Paiement'])]
     private ?string $libelle = null;
 
     #[ORM\Column(name: '`bon_parent`', type: 'string', length: 255, nullable: true)]
@@ -46,7 +46,7 @@ class Engagement
     private ?int $mntTva = null;
 
     #[ORM\Column(name: '`MNTHT`', type: 'integer', nullable: true)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:Virement', 'Get:Virement'])]
     private ?int $mntHt = null;
 
     #[ORM\Column(name: '`MNTTTC`', type: 'integer', nullable: true)]
@@ -66,196 +66,40 @@ class Engagement
     private ?int $mntIr = null;
 
 
-    // #[ORM\Column(name: '`TYPEVENTE`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['PRODUIT', 'SERVICE', 'TRAVAUX', 'EKIOSQUE'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $typeVente = null;
-
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'engagements')]
     #[ORM\JoinColumn(name: '`IDF`', referencedColumnName: '`id`', nullable: true)]
     #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
     private ?User $tier = null;
 
-    // #[ORM\Column(name: '`TYPEACHAT`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['SPI', 'AG', 'SOUS TRAITANCE', 'Marchandise', 'Mission'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 255)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $typeAchat = null;
-
 
     #[ORM\Column(name: '`DATEACHAT`', type: 'datetime', nullable: true)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Paiement', 'Get:Paiement', 'GetCollection:Virement', 'Get:Virement'])]
     private ?\DateTimeInterface $dateAchat = null;
 
-    // #[ORM\Column(name: '`STATUT`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['En cours', 'Paiement Effectif'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $statut = null;
+
 
     #[ORM\Column(name: '`PJ_FACTURE`', type: 'string', length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
     private ?string $pjFacture = null;
 
-    // #[ORM\Column(name: '`MNT_TRANCH1`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $mntTranch1 = null;
-
-    // #[ORM\Column(name: '`DATE_TRANCH1`', type: 'date', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?\DateTimeInterface $dateTranch1 = null;
-
-    // #[ORM\Column(name: '`MNT_TRANCH2`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $mntTranch2 = null;
-
-    // #[ORM\Column(name: '`DATE_TRANCH2`', type: 'date', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?\DateTimeInterface $dateTranch2 = null;
-
-    // #[ORM\Column(name: '`MNT_TRANCH3`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $mntTranch3 = null;
-
-    // #[ORM\Column(name: '`DATE_TRANCH3`', type: 'date', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?\DateTimeInterface $dateTranch3 = null;
-
-    // #[ORM\Column(name: '`id`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $projet = null;
-
-    // #[ORM\Column(name: '`projet_dcao`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $projetDcao = null;
-
-    // #[ORM\Column(name: '`TYPEOPE`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['', 'fonctionnement', 'investissement', 'marchandise', 'service SPI', 'bancaire', 'charge RP', 'soumission marche', 'enregistrement', 'RH', 'divers', 'Décaissement Fournisseurs', 'personnels', 'credits', 'promesse aide', 'partenaires', 'autres', 'Paiement Editeur', 'Engagement Personnel', 'Patente', 'Enregistrement Contrat', 'Bail Commercail', 'mission', 'Frais Bancaires', 'Remboursement Emprunt', 'Caisse Verte', 'Quote Part Partenaire', 'Indemnité Administrateur', 'Dividendes Actionnaire', 'Caisse Verte Special', 'Risque Fiscale', 'Bon de Carburant', 'Achat Extra Spécial', 'Mission', 'Caution', ''], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $typeOpe = null;
 
     #[ORM\Column(name: '`motif`', type: 'string', length: 255, nullable: true)]
     #[Assert\Length(max: 255)]
     #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
     private ?string $commentaire = null;
 
-    // #[ORM\Column(name: '`TYPEACTION`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['', 'J AFB', 'J BCPME', 'J CAISSE', 'J CAS MINTP', 'Mouvement', 'J SGC'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $typeAction = null;
-
-    // #[ORM\ManyToOne(targetEntity: Compte::class, inversedBy: 'engagements')]
-    // #[ORM\JoinColumn(name: '`NumCpt`', referencedColumnName: '`NumCpt`', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?Compte $numcpt = null;
-
-
-    // #[ORM\Column(name: '`age`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['ancien', 'recent'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 10)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $age = null;
-
-    // #[ORM\Column(name: '`comptabiliser`', type: 'integer', nullable: false, options: ["default" => 0])]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $comptabiliser = null;
-
-    // #[ORM\Column(name: '`TYPEENGAG`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['Salaire Net', 'Charge Sociale', 'Charge Fiscale', 'Congés Payés', 'Prime & Commission', 'Autres'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $typeEngag = null;
-
-    // #[ORM\Column(name: '`mission`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\NotBlank]
-    // #[Assert\Length(max: 255)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $mission = null;
-
-    // #[ORM\Column(name: '`duree_evenement`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $dureeEvenement = null;
-
-    // #[ORM\Column(name: '`statut_mission`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['En Cours', 'Paiement Effectif'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $statutMission = null;
-
-    // #[ORM\Column(name: '`banque_frais`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['AFB', 'AFB 2', 'BCPME', 'SGC'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $banqueFrais = null;
-
-    // #[ORM\Column(name: '`type_frais`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\Choice(choices: ['Frais Mensuel Ordinaire', 'Frais Etude Emprunt', 'Frais Mise en place Emprunt', 'Remboursement Emprunt', 'Frais Ajout Divers'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $typeFrais = null;
-
-    // #[ORM\Column(name: '`Bon_Enprunt`', type: 'string', length: 255, nullable: true)]
-    // #[Assert\NotBlank]
-    // #[Assert\Length(max: 255)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?string $bonEnprunt = null;
-
-    // #[ORM\Column(name: '`is_not_report`', type: 'string', length: 255, options: ["default" => 'OUI'], nullable: false)]
-    // #[Assert\Choice(choices: ['OUI', 'NON'], message: 'The value is not the good one.')]
-    // #[Assert\Length(max: 50)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?bool $isNotReport = null;
-
-    // #[ORM\Column(name: '`CVGAC`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $cvGac = null;
-
-    // #[ORM\Column(name: '`CVRecouvrement`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $CvRecouvrement = null;
-
-    // #[ORM\Column(name: '`CVProduction`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $CvProduction = null;
-
-    // #[ORM\Column(name: '`CVSoumission`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $CvSoumission = null;
-
-    // #[ORM\Column(name: '`CVFonctionement`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $CvFonctionement = null;
-
-    // #[ORM\Column(name: '`moi`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $moi = null;
-
-    // #[ORM\Column(name: '`annee`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $annee = null;
-
-    // #[ORM\Column(name: '`depense_non_conforme`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $depenseNonConforme = null;
-
-    // #[ORM\Column(name: '`entree_non_conforme`', type: 'integer', nullable: true)]
-    // #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
-    // private ?int $entreeNonConforme = null;
 
     #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    #[Groups(['Get:Engagement'])]
+    #[Groups(['Get:Engagement', 'Get:Virement'])]
     private ?bool $isDelete = false;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Virement', 'Get:Virement'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(name: '`updated_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Virement', 'Get:Virement'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column(name: '`search`', type: 'string', length: 1000, nullable: true)]
@@ -275,13 +119,37 @@ class Engagement
 
     #[ORM\ManyToOne(targetEntity: Compte::class, inversedBy: 'engagements')]
     #[ORM\JoinColumn(name: '`typeOperation`', referencedColumnName: '`NumCpt`', nullable: true)]
-    #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Virement', 'Get:Virement'])]
     private ?Compte $typeOperation = null;
 
     #[ORM\ManyToOne(inversedBy: 'engagements')]
     #[ORM\JoinColumn(name: '`projet_id`', referencedColumnName: '`id`', nullable: true)]
     #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
     private ?Projet $projet = null;
+
+    #[ORM\ManyToOne(targetEntity: Compte::class, inversedBy: 'compteDebite')]
+    #[ORM\JoinColumn(name: '`compteDebite`', referencedColumnName: '`NumCpt`', nullable: true)]
+    #[Groups(['GetCollection:Virement', 'Get:Virement'])]
+    private ?Compte $compteDebite = null;
+
+    #[ORM\ManyToOne(targetEntity: Compte::class, inversedBy: 'compteCredite')]
+    #[ORM\JoinColumn(name: '`compteCredite`', referencedColumnName: '`NumCpt`', nullable: true)]
+    #[Groups(['GetCollection:Virement', 'Get:Virement'])]
+    private ?Compte $compteCredite = null;
+
+    #[ORM\Column(name: '`typeEngage`', type: 'string', options: ["default" => "Ordinaire"], length: 255, nullable: true)]
+    #[Assert\Choice(choices: ['Ordinaire', 'Virement', 'Special'], message: 'The value is not the good one.')]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement', 'GetCollection:Virement', 'Get:Virement', 'GetCollection:Paiement', 'Get:Paiement'])]
+    #[Assert\Length(max: 255)]
+    private ?string $typeEngage = null;
+
+
+    #[ORM\Column(name: '`is_recouvrement`', type: 'boolean', options: ["default" => false], nullable: false)]
+    #[Groups(['GetCollection:Engagement', 'Get:Engagement'])]
+    private ?bool $isRecouvrement = false;
+
+    #[ORM\ManyToOne(inversedBy: 'engagements')]
+    private ?Livrable $livrable = null;
 
     public function __construct()
     {
@@ -993,6 +861,66 @@ class Engagement
     public function setProjet(?Projet $projet): static
     {
         $this->projet = $projet;
+
+        return $this;
+    }
+
+    public function getCompteDebite(): ?Compte
+    {
+        return $this->compteDebite;
+    }
+
+    public function setCompteDebite(?Compte $compteDebite): static
+    {
+        $this->compteDebite = $compteDebite;
+
+        return $this;
+    }
+
+    public function getCompteCredite(): ?Compte
+    {
+        return $this->compteCredite;
+    }
+
+    public function setCompteCredite(?Compte $compteCredite): static
+    {
+        $this->compteCredite = $compteCredite;
+
+        return $this;
+    }
+
+    public function getTypeEngage(): ?string
+    {
+        return $this->typeEngage;
+    }
+
+    public function setTypeEngage(?string $typeEngage): static
+    {
+        $this->typeEngage = $typeEngage;
+
+        return $this;
+    }
+
+    public function isRecouvrement(): ?bool
+    {
+        return $this->isRecouvrement;
+    }
+
+    public function setRecouvrement(bool $isRecouvrement): static
+    {
+        $this->isRecouvrement = $isRecouvrement;
+
+        return $this;
+    }
+
+    public function getLivrable(): ?Livrable
+    {
+        return $this->livrable;
+    }
+
+    public function setLivrable(?Livrable $livrable): static
+    {
+        $this->livrable = $livrable;
 
         return $this;
     }

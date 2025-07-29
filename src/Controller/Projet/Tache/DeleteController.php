@@ -64,4 +64,5 @@ class DeleteController extends AbstractController
         // Retourner la réponse JSON
         return $this->json(['code' => 204, 'message' => 'Delete successfully.'], 204);
     }
+
 }

@@ -4,6 +4,7 @@ namespace App\Controller\Projet\Tache;
 
 use App\Entity\Projet\Tache;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\DocumentTypeRepository;
 use App\Repository\Projet\LivrableRepository;
 use App\Repository\Projet\ProjetRepository;
 use OpenApi\Attributes as OA;
@@ -25,6 +26,7 @@ class GetCollectionController extends AbstractController
         private ProjetRepository $projetRepository,
         private LivrableRepository $livrableRepository,
         private UserRepository $userRepository,
+        private DocumentTypeRepository $documentRepository,
     ) {
     }
 
@@ -107,6 +109,13 @@ class GetCollectionController extends AbstractController
                 schema: new OA\Schema(type: 'boolean', default: false)
             ),
             new OA\Parameter(
+                name: 'isArchive',
+                in: 'query',
+                required: false,
+                description: 'archive one.',
+                schema: new OA\Schema(type: 'boolean', default: false)
+            ),
+            new OA\Parameter(
                 name: 'search',
                 in: 'query',
                 required: false,
@@ -145,6 +154,8 @@ class GetCollectionController extends AbstractController
                                     new OA\Property(property: 'statut', type: 'string', example: 'Pas commencé'),
                                     new OA\Property(property: 'Commentaire', type: 'string', example: 'ffttrre edd'),
                                     new OA\Property(property: 'livrable', type: 'integer', example: 1),
+                                    new OA\Property(property: 'documentType', type: 'integer', example: 1),
+                                    new OA\Property(property: 'numeroOrdre', type: 'integer', example: 1),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2025-01-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2020-01-09T12:35:32+00:00')
                                 ]
@@ -170,9 +181,14 @@ class GetCollectionController extends AbstractController
         $data = $this->TacheRepository->findAllData($request, ['search']);
 
         // Tacher les postes supprimer
+
+
         $deleteCount = $this->TacheRepository->countDeleteTache();
         $data['livrable'] = $this->livrableRepository->findAllLivrable();
+        $data['dependance'] = $this->TacheRepository->findAllTache();
         $data['projet'] = $this->projetRepository->findAllProjet();
+        $data['documentType'] = $this->documentRepository->findAllDocumentType();
+
         $compte = 42;
         $data['User'] = $this->userRepository->finduserByType($compte);
 
@@ -182,4 +198,6 @@ class GetCollectionController extends AbstractController
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => ['GetCollection:Tache']]);
     }
+
+
 }

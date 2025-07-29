@@ -4,6 +4,7 @@ namespace App\Controller\Acct\SoldeIni;
 
 use App\Entity\Acct\Compte;
 use App\Entity\Acct\SoldeIni;
+use App\Repository\Acct\JournalRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FunctionService;
@@ -20,6 +21,7 @@ class PostController extends AbstractController
         private CrudService $crudService,
         private FunctionService $functionService,
         private AccessCheckerService $accessChecker,
+        private JournalRepository $journalRepository,
     ) {
     }
 
@@ -35,7 +37,7 @@ class PostController extends AbstractController
             content: new OA\JsonContent(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'numCpt', type: 'integer', example: 1),
+                    new OA\Property(property: 'journal', type: 'integer', example: 1),
                     new OA\Property(property: 'initialDebit', type: 'integer', example: 0),
                     new OA\Property(property: 'initialCredit', type: 'integer', example: 40000000),
                     new OA\Property(property: 'annee', type: 'integer', example: 2024),
@@ -50,7 +52,7 @@ class PostController extends AbstractController
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
-                        new OA\Property(property: 'numCpt', type: 'integer', example: 1),
+                        new OA\Property(property: 'journal', type: 'integer', example: 1),
                         new OA\Property(property: 'initialDebit', type: 'integer', example: 0),
                         new OA\Property(property: 'initialCredit', type: 'integer', example: 40000000),
                         new OA\Property(property: 'annee', type: 'integer', example: 2024),
@@ -77,12 +79,13 @@ class PostController extends AbstractController
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
-        // Appeler le service pour récupérer les données
-        $data["numCpt"] = $this->crudService->getEntity(Compte::class, $data["numCpt"]);
 
         // Poster l'entité avec les données reçues
         try {
             $entity = new SoldeIni();
+            if (!empty($data['journal'])) {
+                $data['journal'] = $this->journalRepository->find($data['journal']);
+            }
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

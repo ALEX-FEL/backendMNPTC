@@ -100,11 +100,6 @@ class PatchController extends AbstractController
         // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
 
-        // Si le champ 'name' est présent, effectuer la vérification d'unicité
-        if (isset($data['nomProgramme'])) {
-            // Vérifier si l'entité existe déjà avec un autre 'name', en excluant l'entité actuelle par son ID
-            $this->functionService->entityVerify(Programme::class, ['nomProgramme' => $data['nomProgramme']], $entity->getId());
-        }
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);

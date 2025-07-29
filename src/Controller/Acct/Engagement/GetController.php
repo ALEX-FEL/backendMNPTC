@@ -80,10 +80,6 @@ class GetController extends AbstractController
         // Appeler le service pour récupérer l'entité Engagement
         // $data = $this->crudService->getEntity(Engagement::class, $entity->getId());
         $data = $this->engagementRepository->findOneEngagementById($entity->getId());
-        // $data['programme'] = $data[0]->getProjet()->getId();
-
-
-
 
 
 
@@ -115,19 +111,35 @@ class GetController extends AbstractController
                 'libelleCpt' => $data[0]->getTypeOperation()->getLibelleCpt(),
             ],
             'dateAchat' => $data[0]->getDateAchat()->format('Y-m-d H:i:s'),
-            'projet' => [
-                'id' => $data[0]->getProjet()->getId(),
-                'name' => $data[0]->getProjet()->getName(),
-                'budgetObjectif' => $data[0]->getProjet()->getBudgetObjectif(),
-            ],
             'commentaire' => $data[0]->getCommentaire(),
             'pjFacture' => $data[0]->getPjFacture(),
             'createdAt' => $data[0]->getCreatedAt()->format('Y-m-d H:i:s'),
-            'Programme' => [
-                'id' => $data[0]->getProjet()->getProgramme()->getId(),
-                'nomProgramme' => $data[0]->getProjet()->getProgramme()->getNomProgramme(),
-            ],
         ];
+
+        // Check if projet exists before accessing its properties
+        $projet = $data[0]->getProjet();
+        if ($projet !== null) {
+            $dataArray['projet'] = [
+                'id' => $projet->getId(),
+                'name' => $projet->getName(),
+                'budgetObjectif' => $projet->getBudgetObjectif(),
+            ];
+            $dataArray['Programme'] = [
+                'id' => $projet->getProgramme()->getId(),
+                'nomProgramme' => $projet->getProgramme()->getNomProgramme(),
+            ];
+        } else {
+            $dataArray['projet'] = [
+                'id' => "NULL",
+                'name' => "NULL",
+                'budgetObjectif' => "NULL",
+            ];
+            $dataArray['Programme'] = [
+                'id' => "NULL",
+                'nomProgramme' => "NULL",
+            ];
+        }
+
 
         // dd($dataArray);
 

@@ -3,6 +3,7 @@
 namespace App\Controller\Acct\SoldeIni;
 
 use App\Entity\Acct\SoldeIni;
+use App\Repository\Acct\JournalRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FunctionService;
@@ -20,6 +21,7 @@ class PatchController extends AbstractController
         private CrudService $crudService,
         private FunctionService $functionService,
         private AccessCheckerService $accessChecker,
+        private JournalRepository $journalRepository,
     ) {
     }
 
@@ -44,6 +46,7 @@ class PatchController extends AbstractController
             content: new OA\JsonContent(
                 type: 'object',
                 properties: [
+                    new OA\Property(property: 'journal', type: 'integer', example: 1),
                     new OA\Property(property: 'initialDebit', type: 'integer', example: 0),
                     new OA\Property(property: 'initialCredit', type: 'integer', example: 40000000),
                     new OA\Property(property: 'annee', type: 'integer', example: 2024),
@@ -58,6 +61,7 @@ class PatchController extends AbstractController
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
+                        new OA\Property(property: 'journal', type: 'integer', example: 1),
                         new OA\Property(property: 'initialDebit', type: 'integer', example: 0),
                         new OA\Property(property: 'initialCredit', type: 'integer', example: 40000000),
                         new OA\Property(property: 'annee', type: 'integer', example: 2024),
@@ -96,6 +100,10 @@ class PatchController extends AbstractController
 
         // Mettre à jour l'entité avec les données reçues
         try {
+
+            if (!empty($data['journal'])) {
+                $data['journal'] = $this->journalRepository->find($data['journal']);
+            }
             $data = $this->crudService->patchEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

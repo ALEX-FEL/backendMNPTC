@@ -167,6 +167,40 @@ class RoleRepository extends ServiceEntityRepository
             ->getResult(); // Retourne un tableau d'utilisateurs
     }
 
+    
+    public function findFirstUserDepartement($role): ?string
+    {
+        $result = $this->createQueryBuilder('r')
+            ->select('d.nameDepartement')
+            ->leftJoin('r.IdDepartement', 'd')
+            ->where('r.isDelete = :is_delete')
+            ->andWhere('r.name = :role')
+            ->setParameter('is_delete', 0)
+            ->setParameter('role', $role)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $result ? $result['nameDepartement'] : null;
+    }
+
+    public function findFirstUserRole($iduser): ?string
+    {
+        $result = $this->createQueryBuilder('r')
+            ->select('r.name') 
+            ->leftJoin('r.userRoles', 'ur')
+            ->leftJoin('ur.user', 'u')
+            ->where('r.isDelete = :is_delete') 
+            ->andWhere('u.id = :iduser')
+            ->setParameter('is_delete', 0)
+            ->setParameter('iduser', $iduser)
+            ->orderBy('r.id', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $result['name'] ?? null;
+    }
+
     //    /**
 //     * @return Role[] Returns an array of Role objects
 //     */

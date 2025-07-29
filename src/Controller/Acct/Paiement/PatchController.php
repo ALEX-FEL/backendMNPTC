@@ -142,9 +142,13 @@ class PatchController extends AbstractController
 
         // Mettre à jour l'entité avec les données reçues
         try {
+            if (isset($journalID) && !empty($journalID)) {
+                $data['journal'] = $this->journalRepository->find($journalID);
+            }
 
-            $data['journal'] = $this->journalRepository->find($journalID);
-            $data['engagement'] = $this->engagementRepository->find($data['engagement']);
+            if (isset($data['engagement']) && !empty($data['engagement'])) {
+                $data['engagement'] = $this->engagementRepository->find($data['engagement']);
+            }
             $data = $this->crudService->patchEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

@@ -4,9 +4,10 @@ namespace App\Controller\Projet\Projet;
 
 use App\Entity\Projet\Projet;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\GroupeTravailRepository;
 use App\Repository\Projet\ProgrammeRepository;
 use App\Repository\Projet\ProjetRepository;
-use App\Repository\Projet\TypePrestationRepository;
+use App\Repository\Projet\IndicateurRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FileService;
@@ -29,7 +30,8 @@ class PatchController extends AbstractController
         private UserRepository $userRepository,
         private ProjetRepository $projetRepository,
         private ProgrammeRepository $programmeRepository,
-        private TypePrestationRepository $prestationRepository,
+        private IndicateurRepository $prestationRepository,
+        private GroupeTravailRepository $groupeTravailRepository,
     ) {
     }
 
@@ -68,9 +70,16 @@ class PatchController extends AbstractController
                         new OA\Property(property: 'gestionnaire', type: 'integer', example: 1),
                         new OA\Property(property: 'delegue', type: 'integer', example: 354),
                         new OA\Property(property: 'superviseur', type: 'integer', example: 345),
-                        new OA\Property(property: 'typePrestation', type: 'integer', example: 1),
+                        new OA\Property(property: 'indicateur', type: 'integer', example: 1),
                         new OA\Property(property: 'Programme', type: 'integer', example: 1),
                         new OA\Property(property: 'isProjetDCAO', type: 'boolean', example: false),
+                        new OA\Property(
+                            property: 'gestionnaireDelegue',
+                            type: 'array',
+                            items: new OA\Items(type: 'integer'),
+                            example: [1, 4, 8]
+                        ),
+                        new OA\Property(property: 'groupeTravail', type: 'integer', example: 1),
                     ]
                 )
             )
@@ -96,8 +105,15 @@ class PatchController extends AbstractController
                         new OA\Property(property: 'gestionnaire', type: 'integer', example: 1),
                         new OA\Property(property: 'delegue', type: 'integer', example: 354),
                         new OA\Property(property: 'superviseur', type: 'integer', example: 345),
-                        new OA\Property(property: 'typePrestation', type: 'integer', example: 1),
+                        new OA\Property(property: 'indicateur', type: 'integer', example: 1),
                         new OA\Property(property: 'Programme', type: 'integer', example: 1),
+                        new OA\Property(
+                            property: 'gestionnaireDelegue',
+                            type: 'array',
+                            items: new OA\Items(type: 'integer'),
+                            example: [1, 4, 8]
+                        ),
+                        new OA\Property(property: 'groupeTravail', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -128,11 +144,7 @@ class PatchController extends AbstractController
         // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
 
-        // Si le champ 'name' est présent, effectuer la vérification d'unicité
-        if (isset($data['name'])) {
-            // Vérifier si l'entité existe déjà avec un autre 'name', en excluant l'entité actuelle par son ID
-            $this->functionService->entityVerify(Projet::class, ['name' => $data['name']], $entity->getId());
-        }
+
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
@@ -156,13 +168,67 @@ class PatchController extends AbstractController
             $data['duree'] = $dateFin->diff($dateDebut)->days;
 
 
-            $data['superviseur'] = $this->userRepository->find($data['superviseur']);
-            $data['gestionnaire'] = $this->userRepository->find($data['gestionnaire']);
-            $data['delegue'] = $this->userRepository->find($data['delegue']);
-            $data['client'] = $this->userRepository->find($data['client']);
-            $data['projetAssocier'] = $this->projetRepository->find($data['projetAssocier']);
-            $data['Programme'] = $this->programmeRepository->find($data['Programme']);
-            $data['typePrestation'] = $this->prestationRepository->find($data['typePrestation']);
+            if (isset($data['superviseur'])) {
+                $data['superviseur'] = $this->userRepository->find($data['superviseur']);
+            }
+            if (isset($data['groupeTravail'])) {
+                $data['groupeTravail'] = $this->groupeTravailRepository->find($data['groupeTravail']);
+            }
+
+            if (isset($data['gestionnaire'])) {
+                $data['gestionnaire'] = $this->userRepository->find($data['gestionnaire']);
+            }
+
+            if (isset($data['delegue'])) {
+                $data['delegue'] = $this->userRepository->find($data['delegue']);
+            }
+
+            if (isset($data['client'])) {
+                $data['client'] = $this->userRepository->find($data['client']);
+            }
+
+            if (isset($data['projetAssocier'])) {
+                $data['projetAssocier'] = $this->projetRepository->find($data['projetAssocier']);
+            }
+
+            if (isset($data['marcheDcao'])) {
+                $data['marcheDcao'] = $this->projetRepository->find($data['marcheDcao']);
+            }
+
+            if (isset($data['Programme'])) {
+                $data['Programme'] = $this->programmeRepository->find($data['Programme']);
+            }
+
+            if (isset($data['indicateur'])) {
+                $data['indicateur'] = $this->prestationRepository->find($data['indicateur']);
+            }
+
+            if (array_key_exists('gestionnaireDelegue', $data)) {
+                $gestionnaireDelegue = trim($data['gestionnaireDelegue']); // Supprime les espaces
+
+                if (isset($data['gestionnaireDelegue']) && $data['gestionnaireDelegue'] === '') {
+                    $data['gestionnaireDelegue'] = 0;  // Force null si c'est une chaîne vide
+                } elseif (is_string($gestionnaireDelegue)) {
+                    $decoded = json_decode($gestionnaireDelegue, true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        $data['gestionnaireDelegue'] = $decoded;
+                    } else {
+                        if (str_contains($gestionnaireDelegue, ',')) {
+                            $data['gestionnaireDelegue'] = array_map('intval', explode(',', $gestionnaireDelegue));
+                        } else {
+                            return $this->json(['code' => 400, 'message' => 'Le format de gestionnaireDelegue est invalide'], 400);
+                        }
+                    }
+                }
+            } else {
+                $data['gestionnaireDelegue'] = 0;
+            }
+
+
+
+
+
+
             $data = $this->crudService->patchEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

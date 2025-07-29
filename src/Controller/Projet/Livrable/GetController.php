@@ -48,6 +48,7 @@ class GetController extends AbstractController
                         new OA\Property(property: 'dateDebut', type: 'string', format: 'date', example: '2024-11-09'),
                         new OA\Property(property: 'dateFin', type: 'string', format: 'date', example: '2024-11-09'),
                         new OA\Property(property: 'responsable', type: 'string', example: 1),
+                        new OA\Property(property: 'modele', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -69,4 +70,5 @@ class GetController extends AbstractController
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => ['Get:Livrable']]);
     }
+
 }

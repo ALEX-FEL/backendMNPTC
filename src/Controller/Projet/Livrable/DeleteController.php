@@ -57,7 +57,7 @@ class DeleteController extends AbstractController
     {
 
         // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'DeleteLivrable');
+        // $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'DeleteLivrable');
 
         // Utiliser le service pour supprimer l'utilisateur
         $this->crudService->deleteEntity(Livrable::class, $entity->getId());
@@ -65,4 +65,5 @@ class DeleteController extends AbstractController
         // Retourner la réponse JSON
         return $this->json(['code' => 204, 'message' => 'Delete successfully.'], 204);
     }
+
 }

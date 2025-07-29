@@ -4,6 +4,7 @@ namespace App\Controller\Projet\Livrable;
 
 use App\Entity\Projet\Livrable;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\ModeleTacheRepository;
 use App\Repository\Projet\ProjetRepository;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
@@ -23,6 +24,7 @@ class GetCollectionController extends AbstractController
         private LivrableRepository $LivrableRepository, // Injection du repository directement
         private ProjetRepository $projetRepository,
         private UserRepository $userRepository,
+        private ModeleTacheRepository $modeleTacheRepository,
     ) {
     }
 
@@ -91,6 +93,13 @@ class GetCollectionController extends AbstractController
                 schema: new OA\Schema(type: 'boolean', default: false)
             ),
             new OA\Parameter(
+                name: 'isArchive',
+                in: 'query',
+                required: false,
+                description: 'archive one.',
+                schema: new OA\Schema(type: 'boolean', default: false)
+            ),
+            new OA\Parameter(
                 name: 'search',
                 in: 'query',
                 required: false,
@@ -123,7 +132,8 @@ class GetCollectionController extends AbstractController
                                     new OA\Property(property: 'nomLivrable', type: 'string', example: "livrable 1"),
                                     new OA\Property(property: 'dateDebut', type: 'string', format: 'date', example: '2024-11-09'),
                                     new OA\Property(property: 'dateFin', type: 'string', format: 'date', example: '2024-11-09'),
-                                    new OA\Property(property: 'responsable', type: 'string', example: 1),
+                                    new OA\Property(property: 'responsable', type: 'integer', example: 1),
+                                    new OA\Property(property: 'modele', type: 'integer', example: 1),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2025-01-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2020-01-09T12:35:32+00:00')
                                 ]
@@ -154,6 +164,7 @@ class GetCollectionController extends AbstractController
         $data['projet'] = $this->projetRepository->findAllProjet();
         $compte = 42;
         $data['User'] = $this->userRepository->finduserByType($compte);
+        $data['Modele'] = $this->modeleTacheRepository->findAllModeleTache();
 
         // Ajouter le nombre de postes actifs aux données
         $data['delete_Livrable_count'] = $deleteCount;
@@ -161,4 +172,5 @@ class GetCollectionController extends AbstractController
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => ['GetCollection:Livrable']]);
     }
+
 }

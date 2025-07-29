@@ -84,8 +84,6 @@ class PostController extends AbstractController
         // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
 
-        // Vérifier si l'entité existe déjà
-        $this->functionService->entityVerify(Programme::class, ['nomProgramme' => $data['nomProgramme']]);
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);

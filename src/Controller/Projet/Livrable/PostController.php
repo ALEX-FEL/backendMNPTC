@@ -4,6 +4,7 @@ namespace App\Controller\Projet\Livrable;
 
 use App\Entity\Projet\Livrable;
 use App\Repository\Core\UserRepository;
+use App\Repository\Projet\ModeleTacheRepository;
 use App\Repository\Projet\ProjetRepository;
 use App\Repository\Projet\TypePrestationRepository;
 use OpenApi\Attributes as OA;
@@ -26,6 +27,7 @@ class PostController extends AbstractController
         private AccessCheckerService $accessChecker,
         private UserRepository $userRepository,
         private ProjetRepository $projetRepository,
+        private ModeleTacheRepository $modeleRepository,
     ) {
     }
 
@@ -48,6 +50,7 @@ class PostController extends AbstractController
                         new OA\Property(property: 'dateDebut', type: 'string', format: 'date', example: '2024-11-09'),
                         new OA\Property(property: 'dateFin', type: 'string', format: 'date', example: '2024-11-09'),
                         new OA\Property(property: 'responsable', type: 'string', example: 1),
+                        new OA\Property(property: 'modele', type: 'integer', example: 1),
                     ]
                 )
             )
@@ -65,6 +68,7 @@ class PostController extends AbstractController
                         new OA\Property(property: 'dateDebut', type: 'string', format: 'date', example: '2024-11-09'),
                         new OA\Property(property: 'dateFin', type: 'string', format: 'date', example: '2024-11-09'),
                         new OA\Property(property: 'responsable', type: 'string', example: 1),
+                        new OA\Property(property: 'modele', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -104,8 +108,16 @@ class PostController extends AbstractController
         // Poster l'entité avec les données reçues
         try {
             $entity = new Livrable();
-            $data['responsable'] = $this->userRepository->find($data['responsable']);
-            $data['projet'] = $this->projetRepository->find($data['projet']);
+            if (!empty($data['responsable'])) {
+                $data['responsable'] = $this->userRepository->find($data['responsable']);
+            }
+            if (!empty($data['modele'])) {
+                $data['modele'] = $this->modeleRepository->find($data['modele']);
+            }
+
+            if (!empty($data['projet'])) {
+                $data['projet'] = $this->projetRepository->find($data['projet']);
+            }
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
@@ -114,4 +126,5 @@ class PostController extends AbstractController
         // Retourner la réponse JSON
         return $this->json($data, 201, [], ['groups' => 'Get:Livrable']);
     }
+
 }

@@ -22,13 +22,13 @@ class Access
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id_page`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Access', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'Get:Access'])]
+    #[Groups(['GetCollection:Access', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'Get:Access', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`valeur`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Access', 'Get:Access', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:Role', 'Get:Role'])]
+    #[Groups(['GetCollection:Access', 'Get:Access', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:LogAction', 'GetCollection:Role', 'Get:Role'])]
     private ?string $name = null;
 
     #[ORM\Column(name: '`nom_page`', type: 'string', length: 255, nullable: true)]
@@ -36,7 +36,6 @@ class Access
     private ?string $description = null;
 
     #[ORM\Column(name: '`categorie`', type: 'string', length: 255, nullable: true)]
-    #[Assert\Choice(choices: ['gestion', 'ressources Humaine', 'Comptabilité', 'DCAO', 'Production', 'tiers', 'ekiosque', 'Parametrage'], message: 'verify your value')]
     #[Assert\Length(max: 255)]
     #[Groups(['GetCollection:Access', 'Get:Access', 'GetCollection:Role', 'Get:Role'])]
     private ?string $categorie = null;
@@ -79,7 +78,7 @@ class Access
 
     public function __construct()
     {
-        $this->roleAccesses = new ArrayCollection();
+        $this->RoleAccess = new ArrayCollection();
     }
 
     public function __toString(): string
@@ -226,12 +225,12 @@ class Access
     /**
      * @return Collection<int, RoleAccess>
      */
-    public function getPosteAccesses(): Collection
+    public function getRoleAccess(): Collection
     {
         return $this->RoleAccess;
     }
 
-    public function addPosteAccess(RoleAccess $RoleAccess): static
+    public function addRoleAccess(RoleAccess $RoleAccess): static
     {
         if (!$this->RoleAccess->contains($RoleAccess)) {
             $this->RoleAccess->add($RoleAccess);
@@ -241,7 +240,7 @@ class Access
         return $this;
     }
 
-    public function removePosteAccess(RoleAccess $RoleAccess): static
+    public function removeRoleAccess(RoleAccess $RoleAccess): static
     {
         if ($this->RoleAccess->removeElement($RoleAccess)) {
             // set the owning side to null (unless already changed)

@@ -61,13 +61,6 @@ class GetCollectionController extends AbstractController
                 schema: new OA\Schema(type: 'string', format: 'date', default: NULL)
             ),
             new OA\Parameter(
-                name: 'typePrestation',
-                in: 'query',
-                required: false,
-                description: 'Filter by the typePrestation.',
-                schema: new OA\Schema(type: 'integer', default: NULL)
-            ),
-            new OA\Parameter(
                 name: 'page',
                 in: 'query',
                 required: false,
@@ -117,10 +110,16 @@ class GetCollectionController extends AbstractController
                                 type: 'object',
                                 properties: [
                                     new OA\Property(property: 'id', type: 'integer', example: 1),
-                                    new OA\Property(property: 'TypePrestation', type: 'integer', example: 1),
-                                    new OA\Property(property: 'categorie', type: 'string', example: "Indicateurs Qualités", description: "'Indicateurs Coûts', 'Indicateurs Délais', 'Indicateurs Qualités'"),
-                                    new OA\Property(property: 'name', type: 'string', example: 'Taux Satisfaction Client'),
-                                    new OA\Property(property: 'valeur', type: 'float', example: 55),
+                                    new OA\Property(property: 'TypePrestation', type: 'string', example: "SPI"),
+                                    new OA\Property(property: 'tauxCoutPenalite', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxEcartCout', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxEcartDelaiActivites', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxEcartDelaiProjet', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxRealisationTache', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxRentabilite', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxRetardPaiement', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxSatisfactionClient', type: 'float', example: 55),
+                                    new OA\Property(property: 'tauxSatisfactionPartenaire', type: 'float', example: 55),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2025-01-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2020-01-09T12:35:32+00:00')
                                 ]
@@ -147,7 +146,6 @@ class GetCollectionController extends AbstractController
 
         // Indicateurr les postes supprimer
         $deleteCount = $this->IndicateurRepository->countDeleteIndicateur();
-        $data['TypePrestation'] = $this->typePrestationRepository->findAllTypePrestation();
 
         // Ajouter le nombre de postes actifs aux données
         $data['delete_Indicateur_count'] = $deleteCount;

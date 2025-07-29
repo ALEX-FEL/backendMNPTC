@@ -2,6 +2,8 @@
 
 namespace App\Entity\Core;
 
+use App\Entity\Com\Courrier;
+use App\Entity\Projet\GroupeTravail;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use App\Repository\Core\DepartementRepository;
@@ -24,19 +26,19 @@ class Departement
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id_unite`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Departement', 'Get:Departement', 'Get:Poste'])]
+    #[Groups(['GetCollection:Departement', 'Get:Departement','GetCollection:ListeForms', 'Get:ListeForms','GetCollection:ValeurChamp', 'Get:ValeurChamp','GetCollection:ChampForms', 'Get:ChampForms','GetCollection:barbillard', 'Get:barbillard','GetCollection:RendezVous', 'Get:RendezVous', 'GetCollection:Courrier', 'Get:Courrier', 'GetCollection:Role', 'Get:Role', 'Get:Poste', 'GetCollection:LogAction'])]
     private ?int $id = null;
 
     #[ORM\Column(name: '`nom_unite`', type: 'string', length: 255, nullable: false, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Departement', 'Get:Departement'])]
+    #[Groups(['GetCollection:Departement','GetCollection:barbillard','GetCollection:ListeForms', 'Get:ListeForms','GetCollection:ValeurChamp', 'Get:ValeurChamp','GetCollection:ChampForms', 'Get:ChampForms', 'Get:barbillard','GetCollection:RendezVous', 'Get:RendezVous', 'GetCollection:Courrier', 'Get:Courrier',  'GetCollection:Role', 'Get:Role','Get:Departement', 'GetCollection:LogAction'])]
     private ?string $nameDepartement = null;
 
     #[ORM\Column(name: '`libelle`', type: 'string', length: 255, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 255)]
-    #[Groups(['GetCollection:Departement', 'Get:Departement'])]
+    #[Groups(['GetCollection:Departement', 'Get:Departement', 'GetCollection:LogAction'])]
     private ?string $libelleDepartement = null;
 
     #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
@@ -60,9 +62,23 @@ class Departement
     #[ORM\OneToMany(targetEntity: Role::class, mappedBy: 'idDepartement')]
     private Collection $roles;
 
+    /**
+     * @var Collection<int, GroupeTravail>
+     */
+    #[ORM\OneToMany(targetEntity: GroupeTravail::class, mappedBy: 'departement')]
+    private Collection $groupeTravails;
+
+    /**
+     * @var Collection<int, Courrier>
+     */
+    #[ORM\OneToMany(targetEntity: Courrier::class, mappedBy: 'unite')]
+    private Collection $courriers;
+
     public function __construct()
     {
         $this->roles = new ArrayCollection();
+        $this->groupeTravails = new ArrayCollection();
+        $this->courriers = new ArrayCollection();
     }
 
 
@@ -182,6 +198,66 @@ class Departement
             // set the owning side to null (unless already changed)
             if ($role->getIdDepartement() === $this) {
                 $role->setIdDepartement(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, GroupeTravail>
+     */
+    public function getGroupeTravails(): Collection
+    {
+        return $this->groupeTravails;
+    }
+
+    public function addGroupeTravail(GroupeTravail $groupeTravail): static
+    {
+        if (!$this->groupeTravails->contains($groupeTravail)) {
+            $this->groupeTravails->add($groupeTravail);
+            $groupeTravail->setDepartement($this);
+        }
+
+        return $this;
+    }
+
+    public function removeGroupeTravail(GroupeTravail $groupeTravail): static
+    {
+        if ($this->groupeTravails->removeElement($groupeTravail)) {
+            // set the owning side to null (unless already changed)
+            if ($groupeTravail->getDepartement() === $this) {
+                $groupeTravail->setDepartement(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Courrier>
+     */
+    public function getCourriers(): Collection
+    {
+        return $this->courriers;
+    }
+
+    public function addCourrier(Courrier $courrier): static
+    {
+        if (!$this->courriers->contains($courrier)) {
+            $this->courriers->add($courrier);
+            $courrier->setUnite($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCourrier(Courrier $courrier): static
+    {
+        if ($this->courriers->removeElement($courrier)) {
+            // set the owning side to null (unless already changed)
+            if ($courrier->getUnite() === $this) {
+                $courrier->setUnite(null);
             }
         }
 

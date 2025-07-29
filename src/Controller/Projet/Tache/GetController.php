@@ -53,6 +53,8 @@ class GetController extends AbstractController
                         new OA\Property(property: 'Commentaire', type: 'string', example: 'ffttrreedd'),
                         new OA\Property(property: 'statut', type: 'string', example: 'Pas commencé'),
                         new OA\Property(property: 'livrable', type: 'integer', example: 1),
+                        new OA\Property(property: 'documentType', type: 'integer', example: 1),
+                        new OA\Property(property: 'numeroOrdre', type: 'integer', example: 1),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -74,4 +76,6 @@ class GetController extends AbstractController
         // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => ['Get:Tache']]);
     }
+
+
 }

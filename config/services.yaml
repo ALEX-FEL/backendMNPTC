@@ -12,8 +12,14 @@ parameters:
     app_uploads_acct_engagement_directory: '%kernel.project_dir%/public/uploads/acct/engagement'
     app_uploads_projet_core_directory: '%kernel.project_dir%/public/uploads/projet/core'
     app_uploads_projet_tache_directory: '%kernel.project_dir%/public/uploads/projet/tache'
+    app_uploads_projet_document_type_directory: '%kernel.project_dir%/public/uploads/projet/document_type'
     app_uploads_acct_paiement_directory: '%kernel.project_dir%/public/uploads/acct/paiement'
     app_uploads_acct_justificatif_directory: '%kernel.project_dir%/public/uploads/acct/justificatif'
+    app_uploads_rh_permission_directory: '%kernel.project_dir%/public/uploads/rh/permission'
+    app_uploads_rh_sanction_directory: '%kernel.project_dir%/public/uploads/rh/sanction'
+    app_uploads_rh_core_directory: '%kernel.project_dir%/public/uploads/rh/core'
+    app_uploads_com_core_directory: '%kernel.project_dir%/public/uploads/com/core'
+    app_uploads_forms_core_directory: '%kernel.project_dir%/public/uploads/forms/core'
     app_uploads_core_avatars: '/uploads/core/avatars/'
     app_uploads_core_justificatif: '/uploads/core/tiers/justification/'
     app_uploads_acct_engagement: '/uploads/acct/engagement/'
@@ -21,6 +27,12 @@ parameters:
     app_uploads_acct_justificatif: '/uploads/acct/justificatif/'
     app_uploads_projet_core: '/uploads/projet/core/'
     app_uploads_projet_tache: '/uploads/projet/tache/'
+    app_uploads_projet_document_type: '/uploads/projet/document_type/'
+    app_uploads_rh_permission: '/uploads/rh/permission/'
+    app_uploads_rh_sanction: '/uploads/rh/sanction/'
+    app_uploads_rh_core: '/uploads/rh/core/'
+    app_uploads_com_core: '/uploads/com/core/'
+    app_uploads_forms_core: '/uploads/forms/core/'
     app_front_url: '%env(APP_FRONT_URL)%'
     app_front_url_contact: '%env(APP_FRONT_URL_CONTACT)%'
 
@@ -71,4 +83,10 @@ services:
     App\EventListener\LogListener:
         tags:
             - { name: kernel.event_listener, event: kernel.request }
-                  
+
+    # Configuration explicite pour TaskCreationService
+    App\Service\Projet\TaskCreationService:
+        arguments:
+            $em: '@doctrine.orm.entity_manager'
+            $userRepository: '@App\Repository\Core\UserRepository'
+            $livrableRepository: '@App\Repository\Projet\LivrableRepository'

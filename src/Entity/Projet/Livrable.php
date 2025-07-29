@@ -2,7 +2,10 @@
 
 namespace App\Entity\Projet;
 
+use App\Entity\Acct\Engagement;
 use App\Entity\Core\User;
+use App\Entity\Dcao\ProjetDcao;
+use App\Entity\Projet\LivrableOnglet;
 use App\Repository\Projet\LivrableRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -21,19 +24,19 @@ class Livrable
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:Livrable', 'Get:Livrable','GetCollection:LivrableOnglet', 'Get:LivrableOnglet', 'GetCollection:LogAction', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Projet', 'Get:Projet'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Projet::class, inversedBy: 'livrables')]
-    #[ORM\JoinColumn(name: '`projet`', referencedColumnName: '`id`', nullable: false)]
-    #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Projet', 'Get:Projet'])]
+    #[ORM\JoinColumn(name: '`projet`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:LogAction', 'GetCollection:Projet', 'Get:Projet'])]
 
     private ?Projet $projet = null;
 
     #[ORM\Column(name: '`nom_livrable`', type: 'string', length: 300, nullable: false)]
     #[Assert\NotBlank]
     #[Assert\Length(max: 300)]
-    #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Projet', 'Get:Projet'])]
+    #[Groups(['GetCollection:Livrable', 'Get:Livrable','GetCollection:LivrableOnglet', 'Get:LivrableOnglet', 'GetCollection:LogAction', 'GetCollection:PieceJointe', 'Get:PieceJointe', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Projet', 'Get:Projet'])]
     private ?string $nomLivrable = null;
 
     #[ORM\Column(name: '`date_debut`', type: 'datetime', nullable: true)]
@@ -45,7 +48,7 @@ class Livrable
     private ?\DateTimeInterface $dateFin = null;
 
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'livrables')]
-    #[ORM\JoinColumn(name: '`auteur`', referencedColumnName: '`id`', nullable: false)]
+    #[ORM\JoinColumn(name: '`auteur`', referencedColumnName: '`id`', nullable: true)]
     #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Projet', 'Get:Projet'])]
     private ?User $responsable = null;
 
@@ -73,9 +76,35 @@ class Livrable
     #[MaxDepth(1)] // Empêche la sérialisation infinie
     private Collection $taches;
 
+    /**
+     * @var Collection<int, ProjetDcao>
+     */
+    #[ORM\OneToMany(targetEntity: ProjetDcao::class, mappedBy: 'livrable')]
+    private Collection $projetDcaos;
+
+    /**
+     * @var Collection<int, Engagement>
+     */
+    #[ORM\OneToMany(targetEntity: Engagement::class, mappedBy: 'livrable')]
+    private Collection $engagements;
+
+    /**
+     * @var Collection<int, LivrableOnglet>
+     */
+    #[ORM\OneToMany(targetEntity: LivrableOnglet::class, mappedBy: 'id_livrable')]
+    private Collection $livrableOnglets;
+
+    #[ORM\ManyToOne(targetEntity: ModeleTache::class, inversedBy: 'livrables')]
+    #[ORM\JoinColumn(name: '`modele`', referencedColumnName: '`id`', nullable: true)]
+    #[Groups(['GetCollection:Livrable', 'Get:Livrable', 'GetCollection:Tache', 'Get:Tache', 'GetCollection:Projet', 'Get:Projet'])]
+    private ?ModeleTache $modele = null;
+
     public function __construct()
     {
         $this->taches = new ArrayCollection();
+        $this->projetDcaos = new ArrayCollection();
+        $this->engagements = new ArrayCollection();
+        $this->livrableOnglets = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -297,6 +326,108 @@ class Livrable
                 $tach->setLivrable(null);
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ProjetDcao>
+     */
+    public function getProjetDcaos(): Collection
+    {
+        return $this->projetDcaos;
+    }
+
+    public function addProjetDcao(ProjetDcao $projetDcao): static
+    {
+        if (!$this->projetDcaos->contains($projetDcao)) {
+            $this->projetDcaos->add($projetDcao);
+            $projetDcao->setLivrable($this);
+        }
+
+        return $this;
+    }
+
+    public function removeProjetDcao(ProjetDcao $projetDcao): static
+    {
+        if ($this->projetDcaos->removeElement($projetDcao)) {
+            // set the owning side to null (unless already changed)
+            if ($projetDcao->getLivrable() === $this) {
+                $projetDcao->setLivrable(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Engagement>
+     */
+    public function getEngagements(): Collection
+    {
+        return $this->engagements;
+    }
+
+    public function addEngagement(Engagement $engagement): static
+    {
+        if (!$this->engagements->contains($engagement)) {
+            $this->engagements->add($engagement);
+            $engagement->setLivrable($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEngagement(Engagement $engagement): static
+    {
+        if ($this->engagements->removeElement($engagement)) {
+            // set the owning side to null (unless already changed)
+            if ($engagement->getLivrable() === $this) {
+                $engagement->setLivrable(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, LivrableOnglet>
+     */
+    public function getLivrableOnglets(): Collection
+    {
+        return $this->livrableOnglets;
+    }
+
+    public function addLivrableOnglet(LivrableOnglet $livrableOnglet): static
+    {
+        if (!$this->livrableOnglets->contains($livrableOnglet)) {
+            $this->livrableOnglets->add($livrableOnglet);
+            $livrableOnglet->setIdLivrable($this);
+        }
+
+        return $this;
+    }
+
+    public function removeLivrableOnglet(LivrableOnglet $livrableOnglet): static
+    {
+        if ($this->livrableOnglets->removeElement($livrableOnglet)) {
+            // set the owning side to null (unless already changed)
+            if ($livrableOnglet->getIdLivrable() === $this) {
+                $livrableOnglet->setIdLivrable(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getModele(): ?ModeleTache
+    {
+        return $this->modele;
+    }
+
+    public function setModele(?ModeleTache $modele): static
+    {
+        $this->modele = $modele;
 
         return $this;
     }

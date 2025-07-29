@@ -9,14 +9,18 @@ use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Doctrine\ORM\EntityManagerInterface;
 
 #[OA\Tag(name: "Livrable")]
 class PatchDeleteLogicalController extends AbstractController
 {
+    private EntityManagerInterface $entityManager;
     public function __construct(
         private FunctionService $functionService,
         private AccessCheckerService $accessChecker,
+        EntityManagerInterface $entityManager
     ) {
+        $this->entityManager = $entityManager;
     }
 
     #[Route('/projet/livrable/delete-logical/{id<([1-9][0-9]*)>}', name: 'app_projet_livrable_delete_logical', methods: ['PATCH'])]
@@ -52,16 +56,35 @@ class PatchDeleteLogicalController extends AbstractController
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
+    // public function delete(Livrable $entity): Response
+    // {
+    //     // Récupération de l'utilisateur connecté et vérification des droits d'accès
+    //     $user = $this->getUser();
+    //     $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'DeleteLivrable');
+
+    //     // Utiliser le service pour supprimer logiquement l'utilisateur
+    //     $this->functionService->updateBooleanField(Livrable::class, $entity->getId(), 'isDelete', true);
+
+    //     // Retourner la réponse JSON
+    //     return $this->json(['code' => 200, 'message' => 'Delete logical successfully.'], 200);
+    // }
+
     public function delete(Livrable $entity): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $user = $this->getUser();
         $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'DeleteLivrable');
 
-        // Utiliser le service pour supprimer logiquement l'utilisateur
-        $this->functionService->updateBooleanField(Livrable::class, $entity->getId(), 'isDelete', true);
+        // Supprimer logiquement le livrable
+        $entity->setDelete(true);
 
-        // Retourner la réponse JSON
+        // Supprimer logiquement toutes les tâches associées
+        foreach ($entity->getTaches() as $tache) {
+            $tache->setDelete(true);
+        }
+
+        // Persist les changements dans la base de données
+        $this->entityManager->flush();
+
         return $this->json(['code' => 200, 'message' => 'Delete logical successfully.'], 200);
     }
 
@@ -108,4 +131,5 @@ class PatchDeleteLogicalController extends AbstractController
         // Retourner la réponse JSON
         return $this->json(['code' => 200, 'message' => 'Restore logical successfully.'], 200);
     }
+
 }

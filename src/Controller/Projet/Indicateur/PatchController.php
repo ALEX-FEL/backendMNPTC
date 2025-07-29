@@ -52,10 +52,16 @@ class PatchController extends AbstractController
                 schema: new OA\Schema(
                     type: 'object',
                     properties: [
-                        new OA\Property(property: 'TypePrestation', type: 'integer', example: 1),
-                        new OA\Property(property: 'categorie', type: 'string', example: "Indicateurs Qualités", description: "'Indicateurs Coûts', 'Indicateurs Délais', 'Indicateurs Qualités'"),
-                        new OA\Property(property: 'name', type: 'string', example: 'Taux Satisfaction Client'),
-                        new OA\Property(property: 'valeur', type: 'float', example: 55),
+                        new OA\Property(property: 'TypePrestation', type: 'string', example: "SPI"),
+                        new OA\Property(property: 'tauxCoutPenalite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartCout', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiActivites', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiProjet', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRealisationTache', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRentabilite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRetardPaiement', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionClient', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionPartenaire', type: 'float', example: 55),
                     ]
                 )
             )
@@ -68,10 +74,16 @@ class PatchController extends AbstractController
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
-                        new OA\Property(property: 'TypePrestation', type: 'integer', example: 1),
-                        new OA\Property(property: 'categorie', type: 'string', example: "Indicateurs Qualités", description: "'Indicateurs Coûts', 'Indicateurs Délais', 'Indicateurs Qualités'"),
-                        new OA\Property(property: 'name', type: 'string', example: 'Taux Satisfaction Client'),
-                        new OA\Property(property: 'valeur', type: 'float', example: 55),
+                        new OA\Property(property: 'TypePrestation', type: 'string', example: "SPI"),
+                        new OA\Property(property: 'tauxCoutPenalite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartCout', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiActivites', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiProjet', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRealisationTache', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRentabilite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRetardPaiement', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionClient', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionPartenaire', type: 'float', example: 55),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -104,6 +116,11 @@ class PatchController extends AbstractController
 
         // Si le champ 'name' est présent, effectuer la vérification d'unicité
 
+        // Si le champ 'TypePrestation' est présent, effectuer la vérification d'unicité
+        if (isset($data['TypePrestation'])) {
+            // Vérifier si l'entité existe déjà avec un autre 'TypePrestation', en excluant l'entité actuelle par son ID
+            $this->functionService->entityVerify(Indicateur::class, ['TypePrestation' => $data['TypePrestation']], $entity->getId());
+        }
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
@@ -122,7 +139,6 @@ class PatchController extends AbstractController
         // }
         // Mettre à jour l'entité avec les données reçues
         try {
-            $data['TypePrestation'] = $this->typePrestationRepository->find($data['TypePrestation']);
             $data = $this->crudService->patchEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);

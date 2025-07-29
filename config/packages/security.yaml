@@ -66,10 +66,51 @@ security:
                 role: ROLE_ADMIN             # Rôle requis pour utiliser cette fonctionnalité
                 # https://127.0.0.1:8000/?_switch_user=username
 
+        # Firewall principal pour les API du module com
+        app_com:
+            pattern:   ^/com # Toutes les routes de l'API Acct sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+            # https://symfony.com/doc/current/security/impersonating_user.html
+            switch_user:
+                parameter: _switch_user      # Paramètre utilisé dans l'URL
+                role: ROLE_ADMIN             # Rôle requis pour utiliser cette fonctionnalité
+                # https://127.0.0.1:8000/?_switch_user=username
             
         # Firewall principal pour les API du module projet
         app_projet:
             pattern:   ^/projet # Toutes les routes de l'API projet sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+            # https://symfony.com/doc/current/security/impersonating_user.html
+            switch_user:
+                parameter: _switch_user      # Paramètre utilisé dans l'URL
+                role: ROLE_ADMIN             # Rôle requis pour utiliser cette fonctionnalité
+                # https://127.0.0.1:8000/?_switch_user=username
+            
+        # Firewall principal pour les API du module dcao
+        app_dcao:
+            pattern:   ^/dcao # Toutes les routes de l'API dcao sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+            # https://symfony.com/doc/current/security/impersonating_user.html
+            switch_user:
+                parameter: _switch_user      # Paramètre utilisé dans l'URL
+                role: ROLE_ADMIN             # Rôle requis pour utiliser cette fonctionnalité
+                # https://127.0.0.1:8000/?_switch_user=username
+
+         # Firewall principal pour les API du module rh
+        app_rh:
+            pattern:   ^/rh # Toutes les routes de l'API rh sont protégées
+            stateless: true # Pas de session
+            jwt: ~
+            # https://symfony.com/doc/current/security/impersonating_user.html
+            switch_user:
+                parameter: _switch_user      # Paramètre utilisé dans l'URL
+                role: ROLE_ADMIN             # Rôle requis pour utiliser cette fonctionnalité
+                # https://127.0.0.1:8000/?_switch_user=username
+        app_forms:
+            pattern:   ^/forms # Toutes les routes de l'API rh sont protégées
             stateless: true # Pas de session
             jwt: ~
             # https://symfony.com/doc/current/security/impersonating_user.html
@@ -106,6 +147,9 @@ security:
         - { path: ^/profile/, roles: ROLE_USER }
         - { path: ^/acct/, roles: ROLE_USER }
         - { path: ^/projet/, roles: ROLE_USER }
+        - { path: ^/com/, roles: ROLE_USER }
+        - { path: ^/rh/, roles: ROLE_USER }
+        - { path: ^/forms/, roles: ROLE_USER }
         # - { path: ^/profile/, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

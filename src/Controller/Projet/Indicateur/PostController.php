@@ -42,10 +42,16 @@ class PostController extends AbstractController
                 schema: new OA\Schema(
                     type: 'object',
                     properties: [
-                        new OA\Property(property: 'TypePrestation', type: 'integer', example: 1),
-                        new OA\Property(property: 'categorie', type: 'string', example: "Indicateurs Qualités", description: "'Indicateurs Coûts', 'Indicateurs Délais', 'Indicateurs Qualités'"),
-                        new OA\Property(property: 'name', type: 'string', example: 'Taux Satisfaction Client'),
-                        new OA\Property(property: 'valeur', type: 'float', example: 55),
+                        new OA\Property(property: 'TypePrestation', type: 'string', example: "SPI"),
+                        new OA\Property(property: 'tauxCoutPenalite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartCout', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiActivites', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiProjet', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRealisationTache', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRentabilite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRetardPaiement', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionClient', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionPartenaire', type: 'float', example: 55),
                     ]
                 )
             )
@@ -58,10 +64,16 @@ class PostController extends AbstractController
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
-                        new OA\Property(property: 'TypePrestation', type: 'integer', example: 1),
-                        new OA\Property(property: 'categorie', type: 'string', example: "Indicateurs Qualités", description: "'Indicateurs Coûts', 'Indicateurs Délais', 'Indicateurs Qualités'"),
-                        new OA\Property(property: 'name', type: 'string', example: 'Taux Satisfaction Client'),
-                        new OA\Property(property: 'valeur', type: 'float', example: 55),
+                        new OA\Property(property: 'TypePrestation', type: 'string', example: "SPI"),
+                        new OA\Property(property: 'tauxCoutPenalite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartCout', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiActivites', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxEcartDelaiProjet', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRealisationTache', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRentabilite', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxRetardPaiement', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionClient', type: 'float', example: 55),
+                        new OA\Property(property: 'tauxSatisfactionPartenaire', type: 'float', example: 55),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -85,6 +97,7 @@ class PostController extends AbstractController
         // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
 
+        $this->functionService->entityVerify(Indicateur::class, ['TypePrestation' => $data['TypePrestation']]);
 
         // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
@@ -100,7 +113,6 @@ class PostController extends AbstractController
         // Poster l'entité avec les données reçues
         try {
             $entity = new Indicateur();
-            $data['TypePrestation'] = $this->typePrestationRepository->find($data['TypePrestation']);
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
