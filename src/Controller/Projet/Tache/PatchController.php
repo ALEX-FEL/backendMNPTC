@@ -8,7 +8,7 @@ use App\Repository\Projet\DocumentTypeRepository;
 use App\Repository\Projet\LivrableRepository;
 use App\Repository\Projet\ProjetRepository;
 use App\Repository\Projet\TacheRepository;
-use App\Repository\Projet\TypePrestationRepository;
+use App\Service\Core\NotificationService;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FileService;
@@ -28,12 +28,13 @@ class PatchController extends AbstractController
         private FileService $fileService,
         private FunctionService $functionService,
         private AccessCheckerService $accessChecker,
-        private TacheRepository $TacheRepository, // Injection du repository directement
+        private TacheRepository $TacheRepository,
         private ProjetRepository $projetRepository,
         private LivrableRepository $livrableRepository,
         private UserRepository $userRepository,
         private TacheRepository $tacheRepository,
         private DocumentTypeRepository $documentTypeRepository,
+        private NotificationService $notificationService
     ) {
     }
 
@@ -42,8 +43,8 @@ class PatchController extends AbstractController
         path: '/projet/tache/{id}',
         summary: 'Updates the Tache resource.',
         tags: ['Tache'],
-        description: "Updates the Tache resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        description: "Updates the Tache resource and sends notifications for completion.",
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -108,24 +109,18 @@ class PatchController extends AbstractController
     )]
     public function data(Request $request, Tache $entity): Response
     {
-        // Vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PatchTache');
 
-        // 404 Not Found: Si la ressource n'existe pas
         if (!$entity) {
             throw new EntityNotFoundException();
         }
 
-        // Récupérer les données de la requête (JSON ou formulaire)
         $data = array_merge($request->request->all(), $request->files->all());
 
-        // Vérifier et valider les données fournies
         $this->functionService->validate($data);
 
-        // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
 
-        // Gestion du justificatif si présent
         if (!empty($data['justificatifAchevement']) && $request->files->get('justificatifAchevement')) {
             if ($entity->getJustificatifAchevement()) {
                 $this->fileService->removeFile($this->getParameter('kernel.project_dir') . '/public' . $entity->getJustificatifAchevement());
@@ -136,7 +131,6 @@ class PatchController extends AbstractController
             }
         }
 
-        // Gérer les relations uniquement si les champs sont fournis
         try {
             if (!empty($data['livrable'])) {
                 $projet = $this->livrableRepository->findProjet($data['livrable']);
@@ -149,7 +143,7 @@ class PatchController extends AbstractController
             }
             if (strtolower($data['statut'] ?? '') === 'archive') {
                 $data['isArchive'] = 1;
-            }else{
+            } else {
                 $data['isArchive'] = 0;
             }
 
@@ -160,15 +154,16 @@ class PatchController extends AbstractController
                 $data['documentType'] = $this->documentTypeRepository->find($data['documentType']);
             }
 
-            // Appliquer les modifications seulement sur les champs fournis
             $data = $this->crudService->patchEntity($entity, $data);
+
+            // Notification pour tâche complétée
+            if (isset($data['statut']) && in_array($data['statut'], ['Fait', 'Terminé', 'Archive'])) {
+                $this->notificationService->createTaskCompletedNotification($entity, $entity->getResponsable());
+            }
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
-        // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'Get:Tache']);
     }
-
-
 }

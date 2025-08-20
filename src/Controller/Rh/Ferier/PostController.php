@@ -32,7 +32,7 @@ class PostController extends AbstractController
         summary: 'Creates a Ferier resource.',
         tags: ['Ferier'],
         description: "Creates a Ferier resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType(
@@ -41,9 +41,7 @@ class PostController extends AbstractController
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'nomFerier', type: 'string', example: "Nouvelle année"),
-                        new OA\Property(property: 'jourFerier', type: 'integer', example: 1),
-                        new OA\Property(property: 'mois', type: 'integer', example: 1),
-                        new OA\Property(property: 'annee', type: 'integer', example: 2025),
+                        new OA\Property(property: 'date', type: 'string', format: 'date', example: "2025-01-01")
                     ]
                 )
             )
@@ -57,9 +55,7 @@ class PostController extends AbstractController
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
                         new OA\Property(property: 'nomFerier', type: 'string', example: "Nouvelle année"),
-                        new OA\Property(property: 'jourFerier', type: 'integer', example: 1),
-                        new OA\Property(property: 'mois', type: 'integer', example: 1),
-                        new OA\Property(property: 'annee', type: 'integer', example: 2025),
+                        new OA\Property(property: 'date', type: 'string', format: 'date-time', example: '2025-01-01T00:00:00+00:00'),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -71,29 +67,28 @@ class PostController extends AbstractController
     )]
     public function data(Request $request): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PostFerier');
 
-        // Récupérer les données
-        // $data = json_decode($request->getContent(), true);
-        $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
+        $data = array_merge($request->request->all(), $request->files->all());
 
-        // Vérifier si les données des champs sont valide.
+        if (isset($data['date'])) {
+            try {
+                $data['date'] = new \DateTimeImmutable($data['date']);
+            } catch (\Exception $e) {
+                return $this->json(['code' => 400, 'message' => 'Format de date invalide (attendu : Y-m-d)'], 400);
+            }
+        }
+
         $this->functionService->validate($data);
-
-        // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
 
-        // Poster l'entité avec les données reçues
         try {
             $entity = new Ferier();
-            
             $data = $this->crudService->postEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
-        // Retourner la réponse JSON
         return $this->json($data, 201, [], ['groups' => 'Get:Ferier']);
     }
 }

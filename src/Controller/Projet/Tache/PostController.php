@@ -8,7 +8,7 @@ use App\Repository\Projet\DocumentTypeRepository;
 use App\Repository\Projet\LivrableRepository;
 use App\Repository\Projet\ProjetRepository;
 use App\Repository\Projet\TacheRepository;
-use App\Repository\Projet\TypePrestationRepository;
+use App\Service\Core\NotificationService;
 use App\Service\Projet\TacheBatchGenerationService;
 use App\Service\Projet\TachePeriodiciteService;
 use OpenApi\Attributes as OA;
@@ -30,12 +30,13 @@ class PostController extends AbstractController
         private FileService $fileService,
         private FunctionService $functionService,
         private AccessCheckerService $accessChecker,
-        private TacheRepository $TacheRepository, // Injection du repository directement
+        private TacheRepository $TacheRepository,
         private ProjetRepository $projetRepository,
         private LivrableRepository $livrableRepository,
         private UserRepository $userRepository,
         private TacheRepository $tacheRepository,
         private DocumentTypeRepository $documentTypeRepository,
+        private NotificationService $notificationService
     ) {
     }
 
@@ -44,8 +45,8 @@ class PostController extends AbstractController
         path: '/projet/tache',
         summary: 'Creates a Tache resource.',
         tags: ['Tache'],
-        description: "Creates a Tache resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        description: "Creates a Tache resource and notifies the responsible user.",
+        security: [["bearerAuth" => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType(
@@ -99,23 +100,15 @@ class PostController extends AbstractController
     )]
     public function data(Request $request): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PostTache');
 
-        // Récupérer les données
-        // $data = json_decode($request->getContent(), true);
-        $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
+        $data = array_merge($request->request->all(), $request->files->all());
 
-
-        // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
 
-
-        // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
 
         if ($request->files->get('justificatifAchevement')) {
-            // Téléchargez le fichier
             $filePath = $this->fileService->uploadFile($this->getParameter('app_uploads_projet_tache_directory'), $request->files->get('justificatifAchevement'));
             if ($filePath) {
                 $data['justificatifAchevement'] = $this->getParameter('app_uploads_projet_tache') . $filePath;
@@ -144,61 +137,51 @@ class PostController extends AbstractController
                 $data['documentType'] = $this->documentTypeRepository->find($data['documentType']);
             }
             $data = $this->crudService->postEntity($entity, $data);
+
+            // Notifier le responsable de la tâche
+            $this->notificationService->createNewTaskNotification($entity, $entity->getResponsable());
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
-        // Retourner la réponse JSON
         return $this->json($data, 201, [], ['groups' => 'Get:Tache']);
     }
- 
 
+    #[Route('/projet2/tache/generer_periodique', name: 'app_projet_tache_generer_periodique', methods: ['POST'])]
+    public function genererPeriodicite(
+        TachePeriodiciteService $tachePeriodiciteService,
+        Request $request,
+        Security $security
+    ): Response {
+        if ($request->headers->get('X-Cron-Secret') === $_ENV['CRON_SECRET']) {
+            $tachePeriodiciteService->genererTachesPeriodiques();
+            return $this->json(['code' => 200, 'message' => 'Tâches générées (automatique).']);
+        }
 
-#[Route('/projet2/tache/generer_periodique', name: 'app_projet_tache_generer_periodique', methods: ['POST'])]
-public function genererPeriodicite(
-    TachePeriodiciteService $tachePeriodiciteService,
-    Request $request,
-    Security $security
-): Response {
-    // 1. Vérification pour le Cron (prioritaire)
-    if ($request->headers->get('X-Cron-Secret') === $_ENV['CRON_SECRET']) {
-        $tachePeriodiciteService->genererTachesPeriodiques();
-        return $this->json(['code' => 200, 'message' => 'Tâches générées (automatique).']);
+        if ($security->isGranted('ROLE_USER')) {
+            $tachePeriodiciteService->genererTachesPeriodiques();
+            return $this->json(['code' => 200, 'message' => 'Tâches générées (manuel).']);
+        }
+
+        return $this->json(['code' => 401, 'message' => 'Accès refusé.'], 401);
     }
 
-    // 2. Vérification pour les utilisateurs (JWT)
-    if ($security->isGranted('ROLE_USER')) {
-        $tachePeriodiciteService->genererTachesPeriodiques();
-        return $this->json(['code' => 200, 'message' => 'Tâches générées (manuel).']);
+    #[Route('/projet2/tache/generer_toutes_taches', name: 'app_projet_tache_generer_toutes_taches', methods: ['POST'])]
+    public function genererToutePeriodicite(
+        TacheBatchGenerationService $TacheBatchGenerationService,
+        Request $request,
+        Security $security
+    ): Response {
+        if ($request->headers->get('X-Cron-Secret') === $_ENV['CRON_SECRET']) {
+            $TacheBatchGenerationService->genererToutesLesTaches();
+            return $this->json(['code' => 200, 'message' => 'Tâches générées (automatique).']);
+        }
+
+        if ($security->isGranted('ROLE_USER')) {
+            $TacheBatchGenerationService->genererToutesLesTaches();
+            return $this->json(['code' => 200, 'message' => 'Tâches générées (manuel).']);
+        }
+
+        return $this->json(['code' => 401, 'message' => 'Accès refusé.'], 401);
     }
-
-    // 3. Accès refusé par défaut
-    return $this->json(['code' => 401, 'message' => 'Accès refusé.'], 401);
-}
-
-
-
-
-#[Route('/projet2/tache/generer_toutes_taches', name: 'app_projet_tache_generer_toutes_taches', methods: ['POST'])]
-public function genererToutePeriodicite(
-    TacheBatchGenerationService $TacheBatchGenerationService,
-    Request $request,
-    Security $security
-): Response {
-    // 1. Vérification pour le Cron (prioritaire)
-    if ($request->headers->get('X-Cron-Secret') === $_ENV['CRON_SECRET']) {
-        $TacheBatchGenerationService->genererToutesLesTaches();
-        return $this->json(['code' => 200, 'message' => 'Tâches générées (automatique).']);
-    }
-
-    // 2. Vérification pour les utilisateurs (JWT)
-    if ($security->isGranted('ROLE_USER')) {
-        $TacheBatchGenerationService->genererToutesLesTaches();
-        return $this->json(['code' => 200, 'message' => 'Tâches générées (manuel).']);
-    }
-
-    // 3. Accès refusé par défaut
-    return $this->json(['code' => 401, 'message' => 'Accès refusé.'], 401);
-}
-
 }

@@ -33,7 +33,7 @@ class PatchController extends AbstractController
         summary: 'Updates the Ferier resource.',
         tags: ['Ferier'],
         description: "Updates the Ferier resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -51,9 +51,7 @@ class PatchController extends AbstractController
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'nomFerier', type: 'string', example: "Nouvelle année"),
-                        new OA\Property(property: 'jourFerier', type: 'integer', example: 1),
-                        new OA\Property(property: 'mois', type: 'integer', example: 1),
-                        new OA\Property(property: 'annee', type: 'integer', example: 2025),
+                        new OA\Property(property: 'date', type: 'string', format: 'date', example: "2025-01-01")
                     ]
                 )
             )
@@ -67,9 +65,7 @@ class PatchController extends AbstractController
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
                         new OA\Property(property: 'nomFerier', type: 'string', example: "Nouvelle année"),
-                        new OA\Property(property: 'jourFerier', type: 'integer', example: 1),
-                        new OA\Property(property: 'mois', type: 'integer', example: 1),
-                        new OA\Property(property: 'annee', type: 'integer', example: 2025),
+                        new OA\Property(property: 'date', type: 'string', format: 'date-time', example: '2025-01-01T00:00:00+00:00'),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -82,38 +78,32 @@ class PatchController extends AbstractController
     )]
     public function data(Request $request, Ferier $entity): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PatchFerier');
 
-        // 404 Not Found: Si la ressource n'existe pas.
         if (!$entity) {
             throw new EntityNotFoundException();
         }
 
-        // Récupérer les données
-        // $data = json_decode($request->getContent(), true);
-        $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
-        // Vérification que les notes (si fournies) sont entre 0 et 4
-       
-        // Vérification si les champs sont valides
+        $data = array_merge($request->request->all(), $request->files->all());
+
+        if (isset($data['date'])) {
+            try {
+                $data['date'] = new \DateTimeImmutable($data['date']);
+            } catch (\Exception $e) {
+                return $this->json(['code' => 400, 'message' => 'Format de date invalide (attendu : Y-m-d)'], 400);
+            }
+        }
+
         $this->functionService->entityValide($data, []);
-
-        // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
-
-        // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
 
-        // Mettre à jour l'entité avec les données reçues
         try {
-            
-            
             $data = $this->crudService->patchEntity($entity, $data);
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
-        // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'Get:Ferier']);
     }
 }

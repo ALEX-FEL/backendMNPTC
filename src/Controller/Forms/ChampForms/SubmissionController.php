@@ -932,34 +932,46 @@ class SubmissionController extends AbstractController
         $approbateursIds = array_unique($approbateursIds);
 
         // Vérification d'accès
-        if ($soumissionnaireId !== $currentUserId && !in_array($currentUserId, $approbateursIds) && !in_array($currentUserId, $validateursIds)) {
-            $this->logger->warning('Accès non autorisé à la soumission', [
-                'submissionId' => $submissionId,
-                'userId' => $currentUserId
-            ]);
-            return $this->json(['error' => 'Accès refusé'], Response::HTTP_FORBIDDEN);
-        }
+        // if ($soumissionnaireId !== $currentUserId && !in_array($currentUserId, $approbateursIds) && !in_array($currentUserId, $validateursIds)) {
+        //     $this->logger->warning('Accès non autorisé à la soumission', [
+        //         'submissionId' => $submissionId,
+        //         'userId' => $currentUserId
+        //     ]);
+        //     return $this->json(['error' => 'Accès refusé'], Response::HTTP_FORBIDDEN);
+        // }
 
         try {
-            $approbateurs = $this->listeFormsRepository->getApprobateurs($formulaire);
+           $approbateurs = $this->listeFormsRepository->getApprobateurs($formulaire);
             $validateurs = $this->listeFormsRepository->getValidateurs($formulaire);
 
-            // Ajouter les approbateurs supplémentaires aux approbateurs
-            $approbateursIdsFromForm = array_map(function($user) { return $user->getId(); }, $approbateurs);
+            // Récupérer les IDs des approbateurs standards
+            $approbateursIdsStandards = array_map(function($user) {
+                return $user->getId();
+            }, $approbateurs);
+
+            // Récupérer les IDs des approbateurs extra
+            $approbateursExtraIds = [];
             foreach ($valeurs as $valeur) {
                 $extra = $valeur->getApprobateursExtra() ?? [];
                 if (isset($extra['posteSup']) && is_numeric($extra['posteSup'])) {
-                    $approbateursIdsFromForm[] = (int)$extra['posteSup'];
+                    $approbateursExtraIds[] = (int)$extra['posteSup'];
                 }
                 if (isset($extra['chefDepartement']) && is_numeric($extra['chefDepartement'])) {
-                    $approbateursIdsFromForm[] = (int)$extra['chefDepartement'];
+                    $approbateursExtraIds[] = (int)$extra['chefDepartement'];
                 }
             }
-            $approbateursIdsFromForm = array_unique($approbateursIdsFromForm);
+
+            // Fusionner avec les extra en premier
+            $approbateursIds = array_unique(array_merge($approbateursExtraIds, $approbateursIdsStandards));
+
+            // Reconstituer les objets User
             $approbateurs = array_map(function($id) {
                 return $this->userRepository->find($id);
-            }, $approbateursIdsFromForm);
+            }, $approbateursIds);
+
+            // Supprimer les null (au cas où un ID n'existe pas)
             $approbateurs = array_filter($approbateurs);
+
         } catch (\Exception $e) {
             $this->logger->error('Erreur lors de la récupération des approbateurs/validateurs', [
                 'submissionId' => $submissionId,
@@ -1144,7 +1156,8 @@ class SubmissionController extends AbstractController
         foreach ($allChamps as $champ) {
             $allFieldNames[$champ['name']] = [
                 'label' => $champ['label'] ?? 'Champ inconnu',
-                'type' => $champ['type'] ?? 'text'
+                'type' => $champ['type'] ?? 'text',
+                'idChamp' => $champ['id'] ?? 'text'
             ];
         }
 

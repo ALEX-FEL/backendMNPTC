@@ -19,8 +19,8 @@ class GetCollectionController extends AbstractController
     public function __construct(
         private CrudService $crudService,
         private AccessCheckerService $accessChecker,
-        private FerierRepository $FerierRepository, // Injection du repository directement
-        private UserRepository $userRepository 
+        private FerierRepository $FerierRepository,
+        private UserRepository $userRepository
     ) {
     }
 
@@ -30,7 +30,7 @@ class GetCollectionController extends AbstractController
         summary: 'Retrieves the collection of Ferier resources.',
         tags: ['Ferier'],
         description: "Retrieves the collection of Ferier resources.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'order_by',
@@ -57,7 +57,7 @@ class GetCollectionController extends AbstractController
                 name: 'is_delete',
                 in: 'query',
                 required: false,
-                description: 'delete one.',
+                description: 'Filter by deleted status.',
                 schema: new OA\Schema(type: 'boolean', default: false)
             ),
             new OA\Parameter(
@@ -65,14 +65,14 @@ class GetCollectionController extends AbstractController
                 in: 'query',
                 required: false,
                 description: 'The search string used to filter the results.',
-                schema: new OA\Schema(type: 'string', default: NULL)
+                schema: new OA\Schema(type: 'string', default: null)
             ),
             new OA\Parameter(
                 name: 'year',
                 in: 'query',
                 required: false,
-                description: 'filter by the year',
-                schema: new OA\Schema(type: 'integer', default: NULL)
+                description: 'Filter by the year of the date',
+                schema: new OA\Schema(type: 'integer', default: null)
             )
         ],
         responses: [
@@ -90,9 +90,7 @@ class GetCollectionController extends AbstractController
                                 properties: [
                                     new OA\Property(property: 'id', type: 'integer', example: 1),
                                     new OA\Property(property: 'nomFerier', type: 'string', example: "Nouvelle année"),
-                                    new OA\Property(property: 'jourFerier', type: 'integer', example: 1),
-                                    new OA\Property(property: 'mois', type: 'integer', example: 1),
-                                    new OA\Property(property: 'annee', type: 'integer', example: 2025),
+                                    new OA\Property(property: 'date', type: 'string', format: 'date-time', example: '2025-01-01T00:00:00+00:00'),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                                     new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                                 ]
@@ -110,19 +108,8 @@ class GetCollectionController extends AbstractController
     )]
     public function data(Request $request): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetCollectionFerier');
-
-        // Appeler le service pour récupérer les données avec pagination et recherche
-        // $data = $this->crudService->getCollectionEntity(Ferier::class, $request, ['search']);
         $data = $this->FerierRepository->findAllData($request, ['search']);
-
-        // Ferierr les postes supprimer
-
-        // $compte = 42;
-        // Ajouter le nombre de postes actifs aux données
-        // $data['Personnel'] = $this->userRepository->finduserByType($compte);
-        // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'GetCollection:Ferier']);
     }
 }

@@ -7,9 +7,6 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
 
-/**
- * @extends ServiceEntityRepository<Ferier>
- */
 class FerierRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -19,26 +16,21 @@ class FerierRepository extends ServiceEntityRepository
 
     public function findAllData(Request $request, array $searchFields = []): array
     {
-        // Récupère les paramètres de pagination et de filtrage depuis la requête
         $year = (int) $request->query->get('year', date('Y'));
-        $page = max((int) $request->query->get('page', 1), 1);  // Page actuelle (minimum 1)
-        $limit = (int) $request->query->get('limit', 10);       // Nombre d'éléments par page
-        $search = (string) $request->query->get('search');           // Recherche par mot-clé
-        $orderBy = (string) $request->query->get('order_by', 'ASC');    // Tri (ASC ou DESC)
-        $isDelete = $request->query->get('is_delete', 'false'); // Filtrage par suppression
+        $page = max((int) $request->query->get('page', 1), 1);
+        $limit = (int) $request->query->get('limit', 10);
+        $search = (string) $request->query->get('search');
+        $orderBy = (string) $request->query->get('order_by', 'ASC');
+        $isDelete = $request->query->get('is_delete', 'false');
 
-        // Si "limit" est égal à 0, désactive la pagination
         if ($limit === 0) {
-            $limit = null; // Pas de limite
+            $limit = null;
         }
 
         $queryBuilder = $this->createQueryBuilder('f')
-
             ->select('f')
-            ->groupBy('f.id') // Regrouper par NumCpt (car c'est l'identifiant de Compte)
-        ;
+            ->groupBy('f.id');
 
-        // Recherche par mot-clé sur les champs spécifiés
         if ($search && $searchFields) {
             foreach ($searchFields as $field) {
                 $queryBuilder->orWhere("f.$field LIKE :search");
@@ -46,80 +38,46 @@ class FerierRepository extends ServiceEntityRepository
             $queryBuilder->setParameter('search', "%$search%");
         }
 
-        // Filtrage par isDelete
-        if ($isDelete == 'false') {
+        if ($isDelete === 'false') {
             $queryBuilder->andWhere('f.isDelete = :isDelete')
                 ->setParameter('isDelete', false);
-        } elseif ($isDelete == 'true') {
+        } elseif ($isDelete === 'true') {
             $queryBuilder->andWhere('f.isDelete = :isDelete')
                 ->setParameter('isDelete', true);
         }
 
-        
         if ($year) {
+            $startDate = new \DateTimeImmutable($year . '-01-01');
+            $endDate = new \DateTimeImmutable($year . '-12-31');
             $queryBuilder
-                ->andWhere('f.annee = :annee OR f.annee IS NULL')
-                ->setParameter('annee', $year);
+                ->andWhere('f.date BETWEEN :startDate AND :endDate')
+                ->setParameter('startDate', $startDate)
+                ->setParameter('endDate', $endDate);
         }
-
-
 
         $totalItems = count($queryBuilder->getQuery()->getResult());
 
-
-
-        // Gestion de la pagination
         if ($limit !== null) {
-            // Récupération des éléments paginés
             $items = $queryBuilder
-                ->setFirstResult(($page - 1) * $limit)  // Index de départ
-                ->setMaxResults($limit)                 // Nombre maximum d'éléments
+                ->setFirstResult(($page - 1) * $limit)
+                ->setMaxResults($limit)
                 ->orderBy('f.id', $orderBy)
                 ->getQuery()
-                ->getResult()
-            ;
+                ->getResult();
         } else {
-            // Récupération sans pagination (tous les éléments)
             $items = $queryBuilder
-            ->orderBy('f.id', $orderBy)
+                ->orderBy('f.id', $orderBy)
                 ->getQuery()
-                ->getResult()
-            ;
+                ->getResult();
         }
 
-        // Calcul du nombre total de pages (si la pagination est activée)
         $totalPages = $limit !== null ? (int) ceil($totalItems / $limit) : 1;
 
-        // return $data;
         return [
-            'Ferier' => $items,              // Les entités récupérées
-            'total_items' => $totalItems,   // Les entités récupérées
-            'current_page' => $page,        // Page actuelle
-            'total_pages' => $totalPages,   // Nombre total de pages
+            'Ferier' => $items,
+            'total_items' => $totalItems,
+            'current_page' => $page,
+            'total_pages' => $totalPages,
         ];
     }
-    //    /**
-    //     * @return Ferier[] Returns an array of Ferier objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('f')
-    //            ->andWhere('f.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('f.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
-
-    //    public function findOneBySomeField($value): ?Ferier
-    //    {
-    //        return $this->createQueryBuilder('f')
-    //            ->andWhere('f.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
 }

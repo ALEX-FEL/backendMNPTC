@@ -25,7 +25,7 @@ class DeleteController extends AbstractController
         summary: 'Removes the Ferier resource.',
         tags: ['Ferier'],
         description: "Removes the Ferier resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -42,26 +42,19 @@ class DeleteController extends AbstractController
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
-                        new OA\Property(property: 'code', type: 'integer', example: 200),
-                        new OA\Property(property: 'message', type: 'string', example: 'Delete successfully.'),
+                        new OA\Property(property: 'code', type: 'integer', example: 204),
+                        new OA\Property(property: 'message', type: 'string', example: 'Delete successfully.')
                     ]
                 )
             ),
-            new OA\Response(response: 204, description: 'Success 204: No Content'),
             new OA\Response(response: 404, description: 'Error 404: Not Found.'),
             new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
         ]
     )]
     public function data(Ferier $entity): Response
     {
-
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'DeleteFerier');
-
-        // Utiliser le service pour supprimer l'utilisateur
         $this->crudService->deleteEntity(Ferier::class, $entity->getId());
-
-        // Retourner la réponse JSON
         return $this->json(['code' => 204, 'message' => 'Delete successfully.'], 204);
     }
 }

@@ -548,7 +548,7 @@ public function getStatistiquesProjetsAnnuels(): array
         ->andWhere('programme.anneeFiscale = :annee')
         ->groupBy('p.id')
         ->setParameter('annee', $annee)
-        ->setParameter('termine', ['Terminé', 'Archivée', 'Fait'])
+        ->setParameter('termine', ['Terminé', 'Archive', 'Fait'])
         ->setParameter('nonExecute', ['Pas Commencé', 'En cours', 'Bloqué'])
         ->getQuery()
         ->getArrayResult();
@@ -684,7 +684,7 @@ public function findMontantProjetByPeriod(\DateTimeInterface $periodStart, \Date
             ->groupBy('p.id')
             ->setParameter('debut', $periodStart)
             ->setParameter('fin', $periodEnd)
-            ->setParameter('termine', ['Terminé', 'Archivée', 'Fait'])
+            ->setParameter('termine', ['Terminé', 'Archive', 'Fait'])
             ->setParameter('nonExecute', ['Pas Commencé', 'En cours', 'Bloqué']);
 
         if ($anneeFiscale) {

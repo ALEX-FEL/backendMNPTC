@@ -6,7 +6,7 @@ use App\Entity\Projet\Actualite;
 use App\Repository\Core\UserRepository;
 use App\Repository\Projet\ProjetRepository;
 use App\Repository\Projet\TacheRepository;
-use App\Repository\Projet\TypePrestationRepository;
+use App\Service\Core\NotificationService;
 use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\FileService;
@@ -28,16 +28,17 @@ class PostController extends AbstractController
         private ProjetRepository $projetRepository,
         private TacheRepository $tacheRepository,
         private UserRepository $userRepository,
+        private NotificationService $notificationService
     ) {
     }
 
     #[Route('/projet/actualite', name: 'app_projet_actualite_post', methods: ['POST'])]
     #[OA\Post(
         path: '/projet/actualite',
-        summary: 'Creates a Actualite resource.',
+        summary: 'Creates an Actualite resource.',
         tags: ['Actualite'],
-        description: "Creates a Actualite resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        description: "Creates an Actualite resource and notifies the responsible user.",
+        security: [["bearerAuth" => []]],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType(
@@ -56,7 +57,7 @@ class PostController extends AbstractController
         responses: [
             new OA\Response(
                 response: 201,
-                description: 'Successful operation.',
+                description: 'Actualite created successfully.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
@@ -76,32 +77,27 @@ class PostController extends AbstractController
     )]
     public function data(Request $request): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'PostActualite');
 
-        // Récupérer les données
-        // $data = json_decode($request->getContent(), true);
-        $data = array_merge($request->request->all(), $request->files->all()); // ou $data = $request->request->all();
+        $data = array_merge($request->request->all(), $request->files->all());
 
-
-        // Vérifier si les données des champs sont valide.
         $this->functionService->validate($data);
 
-        // Exclure les champs non modifiables
         $data = $this->functionService->excludeFields($data, ['createdAt', 'updatedAt']);
 
-
-        // Poster l'entité avec les données reçues
         try {
             $entity = new Actualite();
             $data['auteur'] = $this->userRepository->find($data['auteur']);
-            $data['tache'] = $this->tacheRepository->find($data['tache']);
+            $tache = $this->tacheRepository->find($data['tache']);
+            $data['tache'] = $tache;
             $data = $this->crudService->postEntity($entity, $data);
+
+            // Notifier le responsable de la tâche
+            $this->notificationService->createNewActualiteNotification($entity, $tache->getResponsable());
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
 
-        // Retourner la réponse JSON
         return $this->json($data, 201, [], ['groups' => 'Get:Actualite']);
     }
 }

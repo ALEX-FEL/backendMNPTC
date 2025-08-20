@@ -75,7 +75,7 @@ class TachePeriodiciteService
                             continue; // Exclure samedi et dimanche
                         }
                         $dateDebut = clone $jour;
-                        $dateFin = clone $jour;
+                        $dateFin = (clone $jour)->setTime(18, 59, 59);
                         if ($dateFin >= $now) { // Ignorer les jours passés
                             $this->creerTachePourLivrable($livrable, $listeTache, $dateDebut, $dateFin, $periodicite, $now);
                         }
@@ -106,7 +106,7 @@ class TachePeriodiciteService
     private function creerTachePourLivrable($livrable, $listeTache, \DateTime $dateDebut, \DateTime $dateFin, string $periodicite, \DateTime $now): void
     {
         $dateDebut->setTime(0, 0, 0);
-        $dateFin->setTime(0, 0, 0);
+        // $dateFin->setTime(0, 0, 0);
 
         // Ignorer les tâches pour les périodes passées
         if ($dateFin < $now) {

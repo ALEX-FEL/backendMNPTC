@@ -5,8 +5,6 @@ namespace App\Entity\Rh;
 use App\Repository\Rh\FerierRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -15,7 +13,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[ORM\Table(name: '`rh_ferier`')]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Index(name: 'IDX_SEARCH_FERIER', columns: ['search'])]
-class Ferier 
+class Ferier
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -28,18 +26,11 @@ class Ferier
     #[Groups(['GetCollection:Ferier', 'Get:Ferier'])]
     private ?string $nomFerier = null;
 
-    #[ORM\Column(name: '`jour_ferier`', type: 'integer', nullable: true)]
+    #[ORM\Column(name: '`date`', type: Types::DATETIME_IMMUTABLE, nullable: false)]
     #[Groups(['GetCollection:Ferier', 'Get:Ferier'])]
-    private ?int $jourFerier = null;
+    #[Assert\NotBlank]
+    private ?\DateTimeImmutable $date = null;
 
-    #[ORM\Column(name: '`mois`', type: 'integer', nullable: true)]
-    #[Groups(['GetCollection:Ferier', 'Get:Ferier'])]
-    private ?int $mois = null;
-
-    #[ORM\Column(name: '`annee`', type: 'integer', nullable: true)]
-    #[Groups(['GetCollection:Ferier', 'Get:Ferier'])]
-    private ?int $annee = null;
-    
     #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
     #[Groups(['Get:ProgrammationConge'])]
     private ?bool $isDelete = false;
@@ -73,38 +64,14 @@ class Ferier
         return $this;
     }
 
-    public function getJourFerier(): ?int
+    public function getDate(): ?\DateTimeImmutable
     {
-        return $this->jourFerier;
+        return $this->date;
     }
 
-    public function setJourFerier(?int $jourFerier): static
+    public function setDate(\DateTimeImmutable $date): static
     {
-        $this->jourFerier = $jourFerier;
-
-        return $this;
-    }
-
-    public function getMois(): ?int
-    {
-        return $this->mois;
-    }
-
-    public function setMois(?int $mois): static
-    {
-        $this->mois = $mois;
-
-        return $this;
-    }
-
-    public function getAnnee(): ?int
-    {
-        return $this->annee;
-    }
-
-    public function setAnnee(?int $annee): static
-    {
-        $this->annee = $annee;
+        $this->date = $date;
 
         return $this;
     }
@@ -161,17 +128,12 @@ class Ferier
         return $this;
     }
 
-    /**
-     * Met à jour le champ `search` en combinant `username`, `email`, ..., et `about`.
-     */
     #[ORM\PrePersist]
     #[ORM\PreUpdate]
     public function updateSearchField(): void
     {
-        $this->search =
-            ($this->nomFerier ?? '');
+        $this->search = $this->nomFerier ?? '';
     }
-
 
     public function getSearch(): ?string
     {

@@ -354,7 +354,7 @@ class TacheSousTacheController extends AbstractController
         try {
             $sousTache = $this->crudService->postEntity($sousTache, $dataForCrud);
 
-            if (isset($data['statut']) && $originalStatut !== $data['statut'] && in_array($data['statut'], ['Fait', 'Terminé', 'Archivé'])) {
+            if (isset($data['statut']) && $originalStatut !== $data['statut'] && in_array($data['statut'], ['Fait', 'Terminé', 'Archive'])) {
                 $this->notificationService->createTaskCompletedNotification($sousTache, $sousTache->getResponsable());
             }
             if (isset($data['statut']) && in_array($data['statut'], ['En Cours', 'Pas Commencé']) && $sousTache->getDateFin() < new \DateTimeImmutable()) {

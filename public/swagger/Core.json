@@ -2697,9 +2697,18 @@
                 "tags": [
                     "Notification"
                 ],
-                "summary": "Liste les notifications d’un utilisateur spécifié ou de l’utilisateur connecté.",
+                "summary": "Liste les notifications d’un utilisateur spécifié.",
                 "operationId": "29b0c5074fa3e254baf1b4baa1dbb149",
                 "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "description": "ID de l’utilisateur pour récupérer ses notifications",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
                     {
                         "name": "unreadOnly",
                         "in": "query",
@@ -2711,12 +2720,23 @@
                         }
                     },
                     {
-                        "name": "userId",
+                        "name": "page",
                         "in": "query",
-                        "description": "ID de l’utilisateur pour récupérer ses notifications (réservé aux admins, sinon utilise l’utilisateur connecté)",
+                        "description": "Numéro de la page pour la pagination",
                         "required": false,
                         "schema": {
-                            "type": "integer"
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Nombre de notifications par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
                         }
                     }
                 ],
@@ -2818,6 +2838,18 @@
                                                 },
                                                 "type": "object"
                                             }
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 50
+                                        },
+                                        "page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "limit": {
+                                            "type": "integer",
+                                            "example": 10
                                         }
                                     },
                                     "type": "object"
@@ -2825,11 +2857,8 @@
                             }
                         }
                     },
-                    "401": {
-                        "description": "Erreur 401 : Accès non autorisé."
-                    },
-                    "403": {
-                        "description": "Erreur 403 : Accès interdit pour cet utilisateur."
+                    "400": {
+                        "description": "Erreur 400 : Paramètre userId manquant ou invalide."
                     },
                     "404": {
                         "description": "Erreur 404 : Utilisateur non trouvé."
@@ -2847,7 +2876,7 @@
                 "tags": [
                     "Notification"
                 ],
-                "summary": "Marque une notification comme lue pour l’utilisateur connecté.",
+                "summary": "Marque une notification comme lue.",
                 "operationId": "37575a6f7eeebdf0f9908a7ce55e8505",
                 "parameters": [
                     {
@@ -2962,14 +2991,258 @@
                             }
                         }
                     },
-                    "401": {
-                        "description": "Erreur 401 : Accès non autorisé."
-                    },
-                    "403": {
-                        "description": "Erreur 403 : Notification non accessible."
+                    "404": {
+                        "description": "Erreur 404 : Notification non trouvée."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/notifications/{id}": {
+            "delete": {
+                "tags": [
+                    "Notification"
+                ],
+                "summary": "Supprime une notification.",
+                "operationId": "47598fa827e3113e41a0978b24a34427",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "L’ID de la notification à supprimer",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Notification supprimée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "Erreur 404 : Notification non trouvée."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Notification"
+                ],
+                "summary": "Marque une notification comme lue ou non lue.",
+                "operationId": "0c36eebbed0c1dafba66be96d583ffa0",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "L’ID de la notification à modifier",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "lu"
+                                ],
+                                "properties": {
+                                    "lu": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Notification mise à jour avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Notification mise à jour avec succès."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "type": {
+                                                    "type": "string",
+                                                    "example": "NEW_SUBTASK"
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "example": "Nouvelle sous-tâche \"Tests unitaires\" ajoutée à la tâche \"Exécuter les développements prévus\"."
+                                                },
+                                                "tache": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 492
+                                                        },
+                                                        "nomTache": {
+                                                            "type": "string",
+                                                            "example": "Tests unitaires"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                },
+                                                "user": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 123
+                                                        },
+                                                        "lastName": {
+                                                            "type": "string",
+                                                            "example": "Doe"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "projet": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 10
+                                                        },
+                                                        "nom": {
+                                                            "type": "string",
+                                                            "example": "Projet 2025"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                },
+                                                "actualite": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 5
+                                                        },
+                                                        "titre": {
+                                                            "type": "string",
+                                                            "example": "Mise à jour projet"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                },
+                                                "createdAt": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2025-07-24T18:00:00+01:00"
+                                                },
+                                                "isRead": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Erreur 400 : Données invalides."
+                    },
+                    "404": {
+                        "description": "Erreur 404 : Notification non trouvée."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/notifications/mark-all-read": {
+            "patch": {
+                "tags": [
+                    "Notification"
+                ],
+                "summary": "Marque toutes les notifications de l’utilisateur comme lues.",
+                "operationId": "debdad9670ae03641a1bb32c0e70b909",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "description": "ID de l’utilisateur dont les notifications doivent être marquées comme lues",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Toutes les notifications marquées comme lues.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "count": {
+                                            "type": "integer",
+                                            "example": 5
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Erreur 400 : Paramètre userId manquant ou invalide."
+                    },
+                    "404": {
+                        "description": "Erreur 404 : Utilisateur non trouvé."
                     }
                 },
                 "security": [

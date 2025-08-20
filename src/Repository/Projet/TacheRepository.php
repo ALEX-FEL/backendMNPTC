@@ -125,6 +125,7 @@ public function findDeletedTacheForPeriod($livrable, $listeTache, $dateDebut, $d
             ->andWhere('t.isArchive = :isArchive')
             ->setParameter('isDelete', false)
             ->setParameter('isArchive', false)
+            ->setMaxResults(5)
             ->getQuery()
             ->getResult(); // Retourne un tableau d'utilisateurs
     }
@@ -713,43 +714,46 @@ public function findDeletedTacheForPeriod($livrable, $listeTache, $dateDebut, $d
     
     private function formatTaches2(array $taches, bool $groupByStatus = true): array
 {
-    $result = $groupByStatus 
-        ? ['terminees' => [], 'non_terminees' => []]
-        : [];
+    $result = [];
 
     foreach ($taches as $tache) {
         $isArchived = $tache->getIsArchive();
         $statut = $tache->getStatut();
+        $projet = $tache->getProjet()?->getName() ?? 'Sans projet';
+        $livrable = $tache->getLivrable()?->getNomLivrable() ?? 'Sans livrable';
 
-        // Statut affiché pour affichage final
+        // Statut affiché
         $statutAffiche = $isArchived
             ? (in_array($statut, ['Archive', 'Archivée']) ? 'Terminé' : $statut)
             : $statut;
 
         $entry = [
-            'projet' => $tache->getProjet()?->getName(),
             'tache' => $tache->getNomTache(),
-            'livrable' => $tache->getLivrable()?->getNomLivrable(),
             'date_debut' => $tache->getDateDebut()?->format('Y-m-d'),
             'date_fin' => $tache->getDateFin()?->format('Y-m-d'),
             'responsable' => $tache->getResponsable()?->getLastName(),
             'statut' => $statutAffiche
         ];
 
+        // Initialisation du projet et livrable dans le résultat
+        if (!isset($result[$projet])) {
+            $result[$projet] = [];
+        }
+        if (!isset($result[$projet][$livrable])) {
+            $result[$projet][$livrable] = $groupByStatus ? ['terminees' => [], 'non_terminees' => []] : [];
+        }
+
+        // Ajout de la tâche
         if ($groupByStatus) {
-            if ($isArchived) {
-                // Archivée : on l'ajoute uniquement si son statut est "Fait", "Terminé" ou "Archive"
-                if (in_array($statut, ['Fait', 'Terminé', 'Archive', 'Archivée'])) {
-                    $result['terminees'][] = $entry;
-                }
-                // Sinon on ignore cette tâche archivée
+            if ($isArchived && in_array($statut, ['Fait', 'Terminé', 'Archive', 'Archivée'])) {
+                $result[$projet][$livrable]['terminees'][] = $entry;
             } elseif (in_array($statut, ['Fait', 'Terminé'])) {
-                $result['terminees'][] = $entry;
+                $result[$projet][$livrable]['terminees'][] = $entry;
             } else {
-                $result['non_terminees'][] = $entry;
+                $result[$projet][$livrable]['non_terminees'][] = $entry;
             }
         } else {
-            $result[] = $entry;
+            $result[$projet][$livrable][] = $entry;
         }
     }
 
@@ -1057,7 +1061,8 @@ public function suiviToutesTachesParDepartement(
             ->andWhere('t.projet = :projet')
             ->setParameter('isDelete', false)
             ->setParameter('projet', $projet)
-            ->orderBy('t.updatedAt', 'DESC');
+            ->orderBy('t.updatedAt', 'DESC')
+            ->setMaxResults(100);
 
         $tasks = $queryBuilder->getQuery()->getResult();
 
@@ -1777,7 +1782,7 @@ public function suiviToutesTachesParDepartement(
             ->setParameter('projet', $projetId)
             ->setParameter('debut', $periodStart)
             ->setParameter('fin', $periodEnd)
-            ->setParameter('termine', ['Terminé', 'Archivée', 'Fait']);
+            ->setParameter('termine', ['Terminé', 'Archive', 'Fait']);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
@@ -1833,7 +1838,7 @@ public function suiviToutesTachesParDepartement(
             ->setParameter('programme', $programmeId)
             ->setParameter('debut', $periodStart)
             ->setParameter('fin', $periodEnd)
-            ->setParameter('termine', ['Terminé', 'Archivée', 'Fait']);
+            ->setParameter('termine', ['Terminé', 'Archive', 'Fait']);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }

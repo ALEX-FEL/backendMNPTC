@@ -106,11 +106,11 @@ class GetLivrableController extends AbstractController
         if (!empty($projetId)) {
             $projetId = $this->projetRepository->find($projetId);
         }
-        /* $data['User'] = $this->groupeTravailRepository->getMembresFromProjet($projetId);
+        $data['User'] = $this->groupeTravailRepository->getMembresFromProjet($projetId);
         // $data['User'] = $this->groupeTravailRepository->getMembresFromProjet(projet);
         $data['dependance'] = $this->tacheRepository->findAllTache();
         $data['documentType'] = $this->documentRepository->findAllDocumentType();
-        $data['modele'] = $this->modeleRepository->findAllModeleTache(); */
+        $data['modele'] = $this->modeleRepository->findAllModeleTache(); 
 
 
         return $this->json($data, 200, [], ['groups' => ['GetCollection:Livrable']]);

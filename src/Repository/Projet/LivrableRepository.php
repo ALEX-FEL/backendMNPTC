@@ -425,179 +425,178 @@ class LivrableRepository extends ServiceEntityRepository
 } */
 
 public function findAllLivrablebyProjet(Request $request, array $searchFields = []): array
-{
-    $projet = (int) $request->query->get('projet', null);
-    if (!$projet) {
-        throw new \InvalidArgumentException('Projet ID is required');
-    }
-    $showArchived = $request->query->getBoolean('showArchived', false);
-
-    $queryBuilder = $this->createQueryBuilder('l')
-        ->select('l', 't', 'p', 'g', 'u', 's', 'm')
-        ->leftJoin('l.taches', 't', 'WITH', 't.isDelete = :tisDelete')
-        ->leftJoin('l.projet', 'p')
-        ->leftJoin('p.groupeTravail', 'g')
-        ->leftJoin('p.gestionnaire', 'u')
-        ->leftJoin('p.superviseur', 's')
-        ->leftJoin('l.modele', 'm')
-        ->andWhere('l.isDelete = :isDelete')
-        ->andWhere('l.projet = :projet')
-        ->setParameter('projet', $projet)
-        ->setParameter('isDelete', false)
-        ->setParameter('tisDelete', false)
-        ->orderBy('l.id', 'ASC')
-        ->setMaxResults(5);
-
-    if (!$showArchived) {
-        $queryBuilder->andWhere('(t.isArchive = false OR t.id IS NULL)');
-    }
-
-    $livrables = $queryBuilder->getQuery()->getResult();
-
-    $items = [];
-    foreach ($livrables as $livrable) {
-        $livrableIsFlash = false;
-        $tachesArray = [];
-        $prefix = $livrable->getModele() 
-            ? $livrable->getModele()->getNomModele() 
-            : $livrable->getNomLivrable();
-        $words = preg_split('/[\s-]+/', trim($prefix));
-        $prefix = '';
-        foreach ($words as $word) {
-            if (!empty($word)) {
-                $prefix .= $word[0];
-            }
+    {
+        $projet = (int) $request->query->get('projet', null);
+        if (!$projet) {
+            throw new \InvalidArgumentException('Projet ID is required');
         }
-        $prefix = strtoupper(substr($prefix, 0, 10));
-        $livrableIdentifier = $prefix . '-' . $livrable->getId();
+        $showArchived = $request->query->getBoolean('showArchived', false);
 
-        foreach ($livrable->getTaches() as $tache) {
-            $isFlash = false;
-            if (method_exists($tache, 'getListeTache')) {
-                $listeTache = $tache->getListeTache();
-                if ($listeTache && method_exists($listeTache, 'getPeriodicite')) {
-                    $periodicite = $listeTache->getPeriodicite();
-                    error_log('Periodicite for tache ' . $tache->getId() . ': ' . print_r($periodicite, true));
-                    $isFlash = !empty($periodicite);
+        $queryBuilder = $this->createQueryBuilder('l')
+            ->select('l, t, p, g, u, s, m')
+            ->leftJoin('l.taches', 't', 'WITH', 't.isDelete = :tisDelete')
+            ->leftJoin('l.projet', 'p')
+            ->leftJoin('p.groupeTravail', 'g')
+            ->leftJoin('p.gestionnaire', 'u')
+            ->leftJoin('p.superviseur', 's')
+            ->leftJoin('l.modele', 'm')
+            ->andWhere('l.isDelete = :isDelete')
+            ->andWhere('l.projet = :projet')
+            ->setParameter('projet', $projet)
+            ->setParameter('isDelete', false)
+            ->setParameter('tisDelete', false)
+            ->orderBy('l.id', 'ASC');
+
+        if (!$showArchived) {
+            $queryBuilder->andWhere('(t.isArchive = false OR t.id IS NULL)');
+        }
+
+        $livrables = $queryBuilder->getQuery()->getResult();
+
+        $items = [];
+        foreach ($livrables as $livrable) {
+            $livrableIsFlash = false;
+            $tachesArray = [];
+            $prefix = $livrable->getModele() 
+                ? $livrable->getModele()->getNomModele() 
+                : $livrable->getNomLivrable();
+            $words = preg_split('/[\s-]+/', trim($prefix));
+            $prefix = '';
+            foreach ($words as $word) {
+                if (!empty($word)) {
+                    $prefix .= $word[0];
                 }
             }
-            $livrableIsFlash = $livrableIsFlash || $isFlash;
+            $prefix = strtoupper(substr($prefix, 0, 10));
+            $livrableIdentifier = $prefix . '-' . $livrable->getId();
 
-            $tacheIdentifier = $prefix . '-' . $livrable->getId() . '-' . $tache->getId();
+            foreach ($livrable->getTaches() as $tache) {
+                $isFlash = false;
+                if (method_exists($tache, 'getListeTache')) {
+                    $listeTache = $tache->getListeTache();
+                    if ($listeTache && method_exists($listeTache, 'getPeriodicite')) {
+                        $periodicite = $listeTache->getPeriodicite();
+                        error_log('Periodicite for tache ' . $tache->getId() . ': ' . print_r($periodicite, true));
+                        $isFlash = !empty($periodicite);
+                    }
+                }
+                $livrableIsFlash = $livrableIsFlash || $isFlash;
 
-            $tachesArray[] = [
-                'id' => $tache->getId(),
-                'projet' => $tache->getProjet() ? [
-                    'id' => $tache->getProjet()->getId(),
-                    'name' => $tache->getProjet()->getName(),
-                    'budgetObjectif' => $tache->getProjet()->getBudgetObjectif(),
-                    'montant' => $tache->getProjet()->getMontant(),
-                    'dateDebut' => $tache->getProjet()->getDateDebut() ? $tache->getProjet()->getDateDebut()->format('c') : null,
-                    'dateFin' => $tache->getProjet()->getDateFin() ? $tache->getProjet()->getDateFin()->format('c') : null,
-                    'ficheValidation' => $tache->getProjet()->getFicheValidation(),
-                    'gestionnaire' => $tache->getProjet()->getGestionnaire() ? [
-                        'id' => $tache->getProjet()->getGestionnaire()->getId(),
-                        'lastName' => $tache->getProjet()->getGestionnaire()->getLastName(),
+                $tacheIdentifier = $prefix . '-' . $livrable->getId() . '-' . $tache->getId();
+
+                $tachesArray[] = [
+                    'id' => $tache->getId(),
+                    'projet' => $tache->getProjet() ? [
+                        'id' => $tache->getProjet()->getId(),
+                        'name' => $tache->getProjet()->getName(),
+                        'budgetObjectif' => $tache->getProjet()->getBudgetObjectif(),
+                        'montant' => $tache->getProjet()->getMontant(),
+                        'dateDebut' => $tache->getProjet()->getDateDebut() ? $tache->getProjet()->getDateDebut()->format('c') : null,
+                        'dateFin' => $tache->getProjet()->getDateFin() ? $tache->getProjet()->getDateFin()->format('c') : null,
+                        'ficheValidation' => $tache->getProjet()->getFicheValidation(),
+                        'gestionnaire' => $tache->getProjet()->getGestionnaire() ? [
+                            'id' => $tache->getProjet()->getGestionnaire()->getId(),
+                            'lastName' => $tache->getProjet()->getGestionnaire()->getLastName(),
+                        ] : null,
+                        'delegue' => $tache->getProjet()->getDelegue() ? [
+                            'id' => $tache->getProjet()->getDelegue()->getId(),
+                            'lastName' => $tache->getProjet()->getDelegue()->getLastName(),
+                        ] : null,
+                        'superviseur' => $tache->getProjet()->getSuperviseur() ? [
+                            'id' => $tache->getProjet()->getSuperviseur()->getId(),
+                            'lastName' => $tache->getProjet()->getSuperviseur()->getLastName(),
+                        ] : null,
+                        'indicateur' => $tache->getProjet()->getIndicateur() ?? [],
+                        'duree' => $tache->getProjet()->getDuree(),
+                        'groupeTravail' => $tache->getProjet()->getGroupeTravail() ? [
+                            'id' => $tache->getProjet()->getGroupeTravail()->getId(),
+                            'name' => $tache->getProjet()->getGroupeTravail()->getName(),
+                            'membre' => $tache->getProjet()->getGroupeTravail()->getMembre(),
+                            'departement' => $tache->getProjet()->getGroupeTravail()->getDepartement(),
+                        ] : null,
                     ] : null,
-                    'delegue' => $tache->getProjet()->getDelegue() ? [
-                        'id' => $tache->getProjet()->getDelegue()->getId(),
-                        'lastName' => $tache->getProjet()->getDelegue()->getLastName(),
+                    'nomTache' => $tache->getNomTache(),
+                    'dateDebut' => $tache->getDateDebut() ? $tache->getDateDebut()->format('c') : null,
+                    'dateFin' => $tache->getDateFin() ? $tache->getDateFin()->format('c') : null,
+                    'statut' => $tache->getStatut(),
+                    'dependance' => $tache->getDependance(),
+                    'justificatifAchevement' => $tache->getJustificatifAchevement(),
+                    'niveauPriorite' => $tache->getNiveauPriorite(),
+                    'Commentaire' => $tache->getCommentaire(),
+                    'createdAt' => $tache->getCreatedAt() ? $tache->getCreatedAt()->format('c') : null,
+                    'updatedAt' => $tache->getUpdatedAt() ? $tache->getUpdatedAt()->format('c') : null,
+                    'pieceJointes' => $tache->getPieceJointes() ? $tache->getPieceJointes()->toArray() : [],
+                    'actualites' => $tache->getActualites() ? $tache->getActualites()->toArray() : [],
+                    'commentaires' => $tache->getCommentaires() ? $tache->getCommentaires()->toArray() : [],
+                    'difficulteRencontres' => $tache->getDifficulteRencontres() ? $tache->getDifficulteRencontres()->toArray() : [],
+                    'responsable' => $tache->getResponsable() ? [
+                        'id' => $tache->getResponsable()->getId(),
+                        'lastName' => $tache->getResponsable()->getLastName(),
                     ] : null,
-                    'superviseur' => $tache->getProjet()->getSuperviseur() ? [
-                        'id' => $tache->getProjet()->getSuperviseur()->getId(),
-                        'lastName' => $tache->getProjet()->getSuperviseur()->getLastName(),
+                    'documentType' => $tache->getDocumentType(),
+                    'isArchive' => $tache->getIsArchive(),
+                    'listeTache' => $tache->getListeTache() ? [
+                        'id' => $tache->getListeTache()->getId(),
+                        'nomTache' => $tache->getListeTache()->getNomTache(),
+                        'periodicite' => $tache->getListeTache()->getPeriodicite(),
+                        'groupe' => $tache->getListeTache()->getGroupe(),
                     ] : null,
-                    'indicateur' => $tache->getProjet()->getIndicateur() ?? [],
+                    'numeroOrdre' => $tache->getNumeroOrdre(),
+                    'is_flash' => $isFlash,
+                    'identifier' => $tacheIdentifier,
+                ];
+            }
+
+            $items[] = [
+                'id' => $livrable->getId(),
+                'projet' => $livrable->getProjet() ? [
+                    'id' => $livrable->getProjet()->getId(),
+                    'name' => $livrable->getProjet()->getName(),
+                    'budgetObjectif' => $livrable->getProjet()->getBudgetObjectif(),
+                    'montant' => $livrable->getProjet()->getMontant(),
+                    'dateDebut' => $livrable->getProjet()->getDateDebut() ? $livrable->getProjet()->getDateDebut()->format('c') : null,
+                    'dateFin' => $livrable->getProjet()->getDateFin() ? $livrable->getProjet()->getDateFin()->format('c') : null,
+                    'ficheValidation' => $livrable->getProjet()->getFicheValidation(),
+                    'gestionnaire' => $livrable->getProjet()->getGestionnaire() ? [
+                        'id' => $livrable->getProjet()->getGestionnaire()->getId(),
+                        'lastName' => $livrable->getProjet()->getGestionnaire()->getLastName(),
+                    ] : null,
+                    'delegue' => $livrable->getProjet()->getDelegue() ? [
+                        'id' => $livrable->getProjet()->getDelegue()->getId(),
+                        'lastName' => $livrable->getProjet()->getDelegue()->getLastName(),
+                    ] : null,
+                    'superviseur' => $livrable->getProjet()->getSuperviseur() ? [
+                        'id' => $livrable->getProjet()->getSuperviseur()->getId(),
+                        'lastName' => $livrable->getProjet()->getSuperviseur()->getLastName(),
+                    ] : null,
+                    'indicateur' => $livrable->getProjet()->getIndicateur() ?? [],
                     'duree' => $tache->getProjet()->getDuree(),
-                    'groupeTravail' => $tache->getProjet()->getGroupeTravail() ? [
-                        'id' => $tache->getProjet()->getGroupeTravail()->getId(),
-                        'name' => $tache->getProjet()->getGroupeTravail()->getName(),
-                        'membre' => $tache->getProjet()->getGroupeTravail()->getMembre(),
-                        'departement' => $tache->getProjet()->getGroupeTravail()->getDepartement(),
+                    'groupeTravail' => $livrable->getProjet()->getGroupeTravail() ? [
+                        'id' => $livrable->getProjet()->getGroupeTravail()->getId(),
+                        'name' => $livrable->getProjet()->getGroupeTravail()->getName(),
+                        'membre' => $livrable->getProjet()->getGroupeTravail()->getMembre(),
+                        'departement' => $livrable->getProjet()->getGroupeTravail()->getDepartement(),
                     ] : null,
                 ] : null,
-                'nomTache' => $tache->getNomTache(),
-                'dateDebut' => $tache->getDateDebut() ? $tache->getDateDebut()->format('c') : null,
-                'dateFin' => $tache->getDateFin() ? $tache->getDateFin()->format('c') : null,
-                'statut' => $tache->getStatut(),
-                'dependance' => $tache->getDependance(),
-                'justificatifAchevement' => $tache->getJustificatifAchevement(),
-                'niveauPriorite' => $tache->getNiveauPriorite(),
-                'Commentaire' => $tache->getCommentaire(),
-                'createdAt' => $tache->getCreatedAt() ? $tache->getCreatedAt()->format('c') : null,
-                'updatedAt' => $tache->getUpdatedAt() ? $tache->getUpdatedAt()->format('c') : null,
-                'pieceJointes' => $tache->getPieceJointes() ? $tache->getPieceJointes()->toArray() : [],
-                'actualites' => $tache->getActualites() ? $tache->getActualites()->toArray() : [],
-                'commentaires' => $tache->getCommentaires() ? $tache->getCommentaires()->toArray() : [],
-                'difficulteRencontres' => $tache->getDifficulteRencontres() ? $tache->getDifficulteRencontres()->toArray() : [],
-                'responsable' => $tache->getResponsable() ? [
-                    'id' => $tache->getResponsable()->getId(),
-                    'lastName' => $tache->getResponsable()->getLastName(),
+                'nomLivrable' => $livrable->getNomLivrable(),
+                'dateDebut' => $livrable->getDateDebut() ? $livrable->getDateDebut()->format('c') : null,
+                'dateFin' => $livrable->getDateFin() ? $livrable->getDateFin()->format('c') : null,
+                'responsable' => $livrable->getResponsable() ? [
+                    'id' => $livrable->getResponsable()->getId(),
+                    'lastName' => $livrable->getResponsable()->getLastName(),
                 ] : null,
-                'documentType' => $tache->getDocumentType(),
-                'isArchive' => $tache->getIsArchive(),
-                'listeTache' => $tache->getListeTache() ? [
-                    'id' => $tache->getListeTache()->getId(),
-                    'nomTache' => $tache->getListeTache()->getNomTache(),
-                    'periodicite' => $tache->getListeTache()->getPeriodicite(),
-                    'groupe' => $tache->getListeTache()->getGroupe(),
+                'taches' => $tachesArray,
+                'modele' => $livrable->getModele() ? [
+                    'id' => $livrable->getModele()->getId(),
+                    'nomModele' => $livrable->getModele()->getNomModele(),
                 ] : null,
-                'numeroOrdre' => $tache->getNumeroOrdre(),
-                'is_flash' => $isFlash,
-                'identifier' => $tacheIdentifier,
+                'is_flash' => $livrableIsFlash,
+                'identifier' => $livrableIdentifier,
             ];
         }
 
-        $items[] = [
-            'id' => $livrable->getId(),
-            'projet' => $livrable->getProjet() ? [
-                'id' => $livrable->getProjet()->getId(),
-                'name' => $livrable->getProjet()->getName(),
-                'budgetObjectif' => $livrable->getProjet()->getBudgetObjectif(),
-                'montant' => $livrable->getProjet()->getMontant(),
-                'dateDebut' => $livrable->getProjet()->getDateDebut() ? $livrable->getProjet()->getDateDebut()->format('c') : null,
-                'dateFin' => $livrable->getProjet()->getDateFin() ? $livrable->getProjet()->getDateFin()->format('c') : null,
-                'ficheValidation' => $livrable->getProjet()->getFicheValidation(),
-                'gestionnaire' => $livrable->getProjet()->getGestionnaire() ? [
-                    'id' => $livrable->getProjet()->getGestionnaire()->getId(),
-                    'lastName' => $livrable->getProjet()->getGestionnaire()->getLastName(),
-                ] : null,
-                'delegue' => $livrable->getProjet()->getDelegue() ? [
-                    'id' => $livrable->getProjet()->getDelegue()->getId(),
-                    'lastName' => $livrable->getProjet()->getDelegue()->getLastName(),
-                ] : null,
-                'superviseur' => $livrable->getProjet()->getSuperviseur() ? [
-                    'id' => $livrable->getProjet()->getSuperviseur()->getId(),
-                    'lastName' => $livrable->getProjet()->getSuperviseur()->getLastName(),
-                ] : null,
-                'indicateur' => $livrable->getProjet()->getIndicateur() ?? [],
-                'duree' => $livrable->getProjet()->getDuree(),
-                'groupeTravail' => $livrable->getProjet()->getGroupeTravail() ? [
-                    'id' => $livrable->getProjet()->getGroupeTravail()->getId(),
-                    'name' => $livrable->getProjet()->getGroupeTravail()->getName(),
-                    'membre' => $livrable->getProjet()->getGroupeTravail()->getMembre(),
-                    'departement' => $livrable->getProjet()->getGroupeTravail()->getDepartement(),
-                ] : null,
-            ] : null,
-            'nomLivrable' => $livrable->getNomLivrable(),
-            'dateDebut' => $livrable->getDateDebut() ? $livrable->getDateDebut()->format('c') : null,
-            'dateFin' => $livrable->getDateFin() ? $livrable->getDateFin()->format('c') : null,
-            'responsable' => $livrable->getResponsable() ? [
-                'id' => $livrable->getResponsable()->getId(),
-                'lastName' => $livrable->getResponsable()->getLastName(),
-            ] : null,
-            'taches' => $tachesArray,
-            'modele' => $livrable->getModele() ? [
-                'id' => $livrable->getModele()->getId(),
-                'nomModele' => $livrable->getModele()->getNomModele(),
-            ] : null,
-            'is_flash' => $livrableIsFlash,
-            'identifier' => $livrableIdentifier,
-        ];
+        return [$items];
     }
-
-    return ['items' => $items];
-}
 
 
     public function findLivrablesByProjectAndPeriod(int $projectId, \DateTime $start, \DateTime $end): array

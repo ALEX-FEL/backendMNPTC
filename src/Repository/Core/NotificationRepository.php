@@ -28,4 +28,50 @@ class NotificationRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
-}               
+
+    public function findByUserWithPagination(User $user, bool $unreadOnly, int $page, int $limit): array
+    {
+        $qb = $this->createQueryBuilder('n')
+            ->where('n.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('n.createdAt', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
+
+        if ($unreadOnly) {
+            $qb->andWhere('n.isRead = :isRead')
+               ->setParameter('isRead', false);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    public function countByUser(User $user, bool $unreadOnly): int
+    {
+        $qb = $this->createQueryBuilder('n')
+            ->select('COUNT(n.id)')
+            ->where('n.user = :user')
+            ->setParameter('user', $user);
+
+        if ($unreadOnly) {
+            $qb->andWhere('n.isRead = :isRead')
+               ->setParameter('isRead', false);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    public function markAllAsReadForUser(User $user): int
+    {
+        return $this->createQueryBuilder('n')
+            ->update()
+            ->set('n.isRead', ':isRead')
+            ->where('n.user = :user')
+            ->andWhere('n.isRead = :false')
+            ->setParameter('isRead', true)
+            ->setParameter('user', $user)
+            ->setParameter('false', false)
+            ->getQuery()
+            ->execute();
+    }
+}

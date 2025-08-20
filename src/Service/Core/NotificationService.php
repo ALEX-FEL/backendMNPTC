@@ -20,29 +20,10 @@ class NotificationService
 
     public function createTaskCompletedNotification(Tache $tache, User $recipient): void
     {
-        if (in_array($tache->getStatut(), ['Fait', 'Terminé', 'Archivé'])) {
+        if (in_array($tache->getStatut(), ['Fait', 'Terminé', 'Archive'])) {
             $notification = new Notification();
             $notification->setType('TASK_COMPLETED');
             $notification->setMessage(sprintf('La tâche "%s" est terminée.', $tache->getNomTache()));
-            $notification->setTache($tache);
-            $notification->setUser($recipient);
-            $notification->setProjet($tache->getProjet());
-
-            $this->entityManager->persist($notification);
-            $this->entityManager->flush();
-        }
-    }
-
-    public function createTaskLateNotification(Tache $tache, User $recipient): void
-    {
-        $now = new \DateTimeImmutable();
-        if (in_array($tache->getStatut(), ['En Cours', 'Pas Commencé']) && $tache->getDateFin() < $now) {
-            $notification = new Notification();
-            $notification->setType('TASK_LATE');
-            $notification->setMessage(sprintf('La tâche "%s" est en retard (échéance : %s).', 
-                $tache->getNomTache(), 
-                $tache->getDateFin()->format('d/m/Y H:i')
-            ));
             $notification->setTache($tache);
             $notification->setUser($recipient);
             $notification->setProjet($tache->getProjet());
@@ -86,14 +67,11 @@ class NotificationService
         $this->entityManager->flush();
     }
 
-    public function createNewChatMessageNotification(Tache $tache, User $recipient, string $chatMessage): void
+    public function createNewTaskNotification(Tache $tache, User $recipient): void
     {
         $notification = new Notification();
-        $notification->setType('NEW_CHAT_MESSAGE');
-        $notification->setMessage(sprintf('Nouveau message dans le chat du projet "%s": %s', 
-            $tache->getProjet()->getNom(), 
-            substr($chatMessage, 0, 100)
-        ));
+        $notification->setType('NEW_TASK');
+        $notification->setMessage(sprintf('Nouvelle tâche "%s" créée.', $tache->getNomTache()));
         $notification->setTache($tache);
         $notification->setUser($recipient);
         $notification->setProjet($tache->getProjet());

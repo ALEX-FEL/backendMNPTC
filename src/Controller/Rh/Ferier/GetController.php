@@ -7,7 +7,7 @@ use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\AccessCheckerService;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[OA\Tag(name: "Ferier")]
@@ -25,7 +25,7 @@ class GetController extends AbstractController
         summary: 'Retrieves a Ferier resource.',
         tags: ['Ferier'],
         description: "Retrieves a Ferier resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
@@ -44,9 +44,7 @@ class GetController extends AbstractController
                     properties: [
                         new OA\Property(property: 'id', type: 'integer', example: 1),
                         new OA\Property(property: 'nomFerier', type: 'string', example: "Nouvelle année"),
-                        new OA\Property(property: 'jourFerier', type: 'integer', example: 1),
-                        new OA\Property(property: 'mois', type: 'integer', example: 1),
-                        new OA\Property(property: 'annee', type: 'integer', example: 2025),
+                        new OA\Property(property: 'date', type: 'string', format: 'date-time', example: '2025-01-01T00:00:00+00:00'),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2024-11-09T12:35:32+00:00')
                     ]
@@ -58,12 +56,8 @@ class GetController extends AbstractController
     )]
     public function data(Ferier $entity): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'GetFerier');
-        // Appeler le service pour récupérer les données
         $data = $this->crudService->getEntity(Ferier::class, $entity->getId());
-
-        // Retourner la réponse JSON
         return $this->json($data, 200, [], ['groups' => 'Get:Ferier']);
     }
 }
