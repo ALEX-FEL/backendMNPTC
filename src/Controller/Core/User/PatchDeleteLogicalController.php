@@ -3,9 +3,9 @@
 namespace App\Controller\Core\User;
 
 use App\Entity\Core\User;
-use OpenApi\Attributes as OA;
 use App\Service\Core\FunctionService;
 use App\Service\Core\AccessCheckerService;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,96 +16,97 @@ class PatchDeleteLogicalController extends AbstractController
     public function __construct(
         private FunctionService $functionService,
         private AccessCheckerService $accessChecker,
-    ) {
-    }
+    ) {}
 
-    #[Route('/core/users/delete-logical/{id<([1-9][0-9]*)>}', name: 'app_core_users_delete_logical', methods: ['PATCH'])]
+    // 🔻 SUPPRESSION LOGIQUE
+    #[Route('/core/user/delete-logical/{id<([1-9][0-9]*)>}', name: 'app_core_user_delete_logical', methods: ['PATCH'])]
     #[OA\Patch(
-        path: '/core/users/delete-logical/{id}',
-        summary: 'Removes logical the User resource.',
+        path: '/core/user/delete-logical/{id}',
+        summary: 'Suppression logique d\'un utilisateur',
+        description: 'Marque un utilisateur comme supprimé sans le retirer de la base de données.',
         tags: ['User'],
-        description: "Removes logical the User resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
                 in: 'path',
                 required: true,
-                description: 'The entity ID',
+                description: 'Identifiant de l\'utilisateur',
                 schema: new OA\Schema(type: 'integer')
-            ),
+            )
         ],
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Successful operation.',
+                description: 'Utilisateur marqué comme supprimé.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'code', type: 'integer', example: 200),
-                        new OA\Property(property: 'message', type: 'string', example: 'Delete logical successfully.'),
+                        new OA\Property(property: 'message', type: 'string', example: 'Utilisateur supprimé logiquement avec succès.')
                     ]
                 )
             ),
-            new OA\Response(response: 200, description: 'Success 200: Delete logical successfully.'),
-            new OA\Response(response: 404, description: 'Error 404: Not Found.'),
-            new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
+            new OA\Response(response: 404, description: 'Utilisateur non trouvé.'),
+            new OA\Response(response: 401, description: 'Accès non autorisé.')
         ]
     )]
-    public function delete(User $entity): Response
+    public function delete(User $entity = null): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $user = $this->getUser();
-        $this->accessChecker->checker($user, $this->isGranted('ROLE_ADMIN'), 'DeleteUser');
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'DeleteLogicalUser');
 
-        // Utiliser le service pour supprimer logiquement l'utilisateur
+        if (!$entity) {
+            return $this->json(['code' => 404, 'message' => 'Utilisateur non trouvé.'], 404);
+        }
+
         $this->functionService->updateBooleanField(User::class, $entity->getId(), 'isDelete', true);
 
-        // Retourner la réponse JSON
-        return $this->json(['code' => 200, 'message' => 'Delete logical successfully.'], 200);
+        return $this->json(['code' => 200, 'message' => 'Utilisateur supprimé logiquement avec succès.'], 200);
     }
 
-    #[Route('/core/users/restore-logical/{id<([1-9][0-9]*)>}', name: 'app_core_users_restore_logical', methods: ['PATCH'])]
+    // 🔁 RESTAURATION LOGIQUE
+    #[Route('/core/user/restore-logical/{id<([1-9][0-9]*)>}', name: 'app_core_user_restore_logical', methods: ['PATCH'])]
     #[OA\Patch(
-        path: '/core/users/restore-logical/{id}',
-        summary: 'Restore logical the User resource.',
+        path: '/core/user/restore-logical/{id}',
+        summary: 'Restaure logiquement un utilisateur',
+        description: 'Restaure un utilisateur précédemment marqué comme supprimé.',
         tags: ['User'],
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
                 in: 'path',
                 required: true,
-                description: 'The entity ID',
+                description: 'Identifiant de l\'utilisateur',
                 schema: new OA\Schema(type: 'integer')
-            ),
+            )
         ],
         responses: [
             new OA\Response(
                 response: 200,
-                description: 'Successful operation.',
+                description: 'Utilisateur restauré avec succès.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
                         new OA\Property(property: 'code', type: 'integer', example: 200),
-                        new OA\Property(property: 'message', type: 'string', example: 'Restore logical successfully.'),
+                        new OA\Property(property: 'message', type: 'string', example: 'Utilisateur restauré logiquement avec succès.')
                     ]
                 )
             ),
-            new OA\Response(response: 200, description: 'Success 204: Restore logical successfully.'),
-            new OA\Response(response: 404, description: 'Error 404: Not Found.'),
-            new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
+            new OA\Response(response: 404, description: 'Utilisateur non trouvé.'),
+            new OA\Response(response: 401, description: 'Accès non autorisé.')
         ]
     )]
-    public function restore(User $entity): Response
+    public function restore(User $entity = null): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
-        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'RestoreUser');
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'RestoreLogicalUser');
 
-        // Utiliser le service pour Restorer logiquement l'utilisateur
+        if (!$entity) {
+            return $this->json(['code' => 404, 'message' => 'Utilisateur non trouvé.'], 404);
+        }
+
         $this->functionService->updateBooleanField(User::class, $entity->getId(), 'isDelete', false);
 
-        // Retourner la réponse JSON
-        return $this->json(['code' => 200, 'message' => 'Restore logical successfully.'], 200);
+        return $this->json(['code' => 200, 'message' => 'Utilisateur restauré logiquement avec succès.'], 200);
     }
 }

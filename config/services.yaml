@@ -20,6 +20,10 @@ parameters:
     app_uploads_rh_core_directory: '%kernel.project_dir%/public/uploads/rh/core'
     app_uploads_com_core_directory: '%kernel.project_dir%/public/uploads/com/core'
     app_uploads_forms_core_directory: '%kernel.project_dir%/public/uploads/forms/core'
+    app_uploads_courrier_directory: '%kernel.project_dir%/public/uploads/courrier/document/'
+    app_uploads_courrier_piece_directory: '%kernel.project_dir%/public/uploads/courrier/pieces/'
+    app_uploads_courrier_piece: '/uploads/courrier/pieces/'
+    app_uploads_courrier: '/uploads/courrier/document/'
     app_uploads_core_avatars: '/uploads/core/avatars/'
     app_uploads_core_justificatif: '/uploads/core/tiers/justification/'
     app_uploads_acct_engagement: '/uploads/acct/engagement/'
@@ -79,14 +83,4 @@ services:
     App\EventSubscriber\SystemExceptionSubscriber:
         tags:
             - { name: kernel.event_subscriber }
-            
-    App\EventListener\LogListener:
-        tags:
-            - { name: kernel.event_listener, event: kernel.request }
-
-    # Configuration explicite pour TaskCreationService
-    App\Service\Projet\TaskCreationService:
-        arguments:
-            $em: '@doctrine.orm.entity_manager'
-            $userRepository: '@App\Repository\Core\UserRepository'
-            $livrableRepository: '@App\Repository\Projet\LivrableRepository'
+   

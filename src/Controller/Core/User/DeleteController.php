@@ -3,9 +3,9 @@
 namespace App\Controller\Core\User;
 
 use App\Entity\Core\User;
-use OpenApi\Attributes as OA;
 use App\Service\Core\CrudService;
 use App\Service\Core\AccessCheckerService;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,51 +16,46 @@ class DeleteController extends AbstractController
     public function __construct(
         private CrudService $crudService,
         private AccessCheckerService $accessChecker,
-    ) {
-    }
+    ) {}
 
-    #[Route('/core/users/{id<([1-9][0-9]*)>}', name: 'app_core_users_delete', methods: ['DELETE'])]
+    #[Route('/core/user/{id<([1-9][0-9]*)>}', name: 'app_core_user_delete', methods: ['DELETE'])]
     #[OA\Delete(
-        path: '/core/users/{id}',
-        summary: 'Deletes the User resource.',
+        path: '/core/user/{id}',
+        summary: 'Supprime un utilisateur (physique)',
         tags: ['User'],
-        description: "Deletes the User resource.",
-        security: [["bearerAuth" => []]], // Ajout de l'autorisation ici
+        description: "Supprime définitivement un utilisateur de la base de données.",
+        security: [["bearerAuth" => []]],
         parameters: [
             new OA\Parameter(
                 name: 'id',
                 in: 'path',
                 required: true,
-                description: 'The entity ID',
+                description: 'Identifiant de l\'utilisateur',
                 schema: new OA\Schema(type: 'integer')
             ),
         ],
         responses: [
             new OA\Response(
                 response: 204,
-                description: 'Successful operation.',
+                description: 'Utilisateur supprimé avec succès.',
                 content: new OA\JsonContent(
                     type: 'object',
                     properties: [
-                        new OA\Property(property: 'code', type: 'integer', example: 200),
-                        new OA\Property(property: 'message', type: 'string', example: 'Delete successfully.'),
+                        new OA\Property(property: 'code', type: 'integer', example: 204),
+                        new OA\Property(property: 'message', type: 'string', example: 'Utilisateur supprimé avec succès.'),
                     ]
                 )
             ),
-            new OA\Response(response: 204, description: 'Success 204: Delete successfully.'),
-            new OA\Response(response: 404, description: 'Error 404: Not Found.'),
-            new OA\Response(response: 401, description: 'Error 401: Unauthorized access.')
+            new OA\Response(response: 404, description: 'Utilisateur non trouvé.'),
+            new OA\Response(response: 401, description: 'Accès non autorisé.')
         ]
     )]
     public function data(User $entity): Response
     {
-        // Récupération de l'utilisateur connecté et vérification des droits d'accès
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_ADMIN'), 'DeleteUser');
 
-        // Utiliser le service pour supprimer l'utilisateur
         $this->crudService->deleteEntity(User::class, $entity->getId());
 
-        // Retourner la réponse JSON
-        return $this->json(['code' => 204, 'message' => 'Delete successfully.'], 204);
+        return $this->json(['code' => 204, 'message' => 'Utilisateur supprimé avec succès.'], 204);
     }
 }

@@ -2,131 +2,114 @@
 
 namespace App\Entity\Core;
 
+use App\Repository\Core\RoleRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use App\Repository\Core\RoleRepository;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Annotation\Groups;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: RoleRepository::class)]
-#[ORM\Table(name: '`core_poste`')]
+#[ORM\Table(name: 'core_role')]
 #[ORM\HasLifecycleCallbacks]
-#[UniqueEntity(fields: ['name'], errorPath: 'name', message: 'There is already a role with that name.')]
-#[ORM\UniqueConstraint(name: 'IDX_UNIQ_IDENTIFIER_NAME_ROLE', fields: ['name'])]
-#[ORM\Index(name: 'IDX_SEARCH_ROLE', columns: ['search'])]
 class Role
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(name: '`id`', type: 'integer', nullable: false)]
-    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:LogAction', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
+    #[ORM\Column(
+        name: 'id',
+        type: Types::INTEGER,
+        nullable: false
+    )]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
     private ?int $id = null;
 
-    #[ORM\Column(name: '`nom_poste`', type: 'string', length: 255, nullable: false, unique: true)]
-    #[Assert\NotBlank]
-    #[Assert\Length(max: 50)]
-    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:LogAction', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
-    private ?string $name = null;
+    #[ORM\Column(
+        name: 'nom',
+        type: Types::STRING,
+        length: 255,
+        nullable: true
+    )]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
+    private ?string $nom = null;
 
-    #[ORM\Column(name: '`statut`', type: 'string', length: 255, nullable: true)]
-    #[Assert\Length(max: 50)]
-    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:LogAction'])]
-    private ?string $statut = null;
-
-    #[ORM\Column(name: '`description`', type: 'string', length: 255, nullable: true)]
-    #[Groups(['GetCollection:Role', 'Get:Role', 'GetCollection:RoleAccess', 'Get:RoleAccess', 'GetCollection:UserRole', 'Get:UserRole', 'GetCollection:User', 'Get:User'])]
+    #[ORM\Column(
+        name: 'description',
+        type: Types::STRING,
+        length: 255,
+        nullable: true
+    )]
+    #[Groups(['GetCollection:Role', 'Get:Role'])]
     private ?string $description = null;
 
-    #[ORM\Column(name: '`actif`', type: 'boolean', options: ["default" => true], nullable: false)]
+    #[ORM\Column(
+        name: 'is_delete',
+        type: Types::BOOLEAN,
+        nullable: false,
+        options: ['default' => false]
+    )]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
-    private ?bool $isActif = true;
+    private bool $isDelete = false;
 
-    #[ORM\Column(name: '`is_delete`', type: 'boolean', options: ["default" => false], nullable: false)]
-    #[Groups(['Get:Role'])]
-    private ?bool $isDelete = false;
-
-    #[ORM\Column(name: '`created_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
+    #[ORM\Column(
+        name: 'created_at',
+        type: Types::DATETIME_IMMUTABLE,
+        nullable: false,
+        options: ['default' => 'CURRENT_TIMESTAMP']
+    )]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(name: '`updated_at`', type: Types::DATETIME_IMMUTABLE, options: ["default" => "CURRENT_TIMESTAMP"], nullable: false)]
+    #[ORM\Column(
+        name: 'updated_at',
+        type: Types::DATETIME_IMMUTABLE,
+        nullable: false,
+        options: ['default' => 'CURRENT_TIMESTAMP']
+    )]
     #[Groups(['GetCollection:Role', 'Get:Role'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\Column(name: '`search`', type: 'string', length: 510, nullable: true)]
+    #[ORM\Column(
+        name: 'search',
+        type: Types::STRING,
+        length: 1000,
+        nullable: true
+    )]
     private ?string $search = null;
 
-    /**
-     * @var Collection<int, RoleAccess>
-     */
-    #[ORM\OneToMany(targetEntity: RoleAccess::class, mappedBy: 'role', orphanRemoval: true)]
-    #[Groups(['GetCollection:Role', 'Get:Role'])]
-    private Collection $RoleAccess;
+    /** @var Collection<int, RolePermission> */
+    #[ORM\OneToMany(
+        targetEntity: RolePermission::class,
+        mappedBy: 'idRole',
+        orphanRemoval: true
+    )]
+    private Collection $rolePermissions;
 
-    /**
-     * @var Collection<int, UserRole>
-     */
-    #[ORM\OneToMany(targetEntity: UserRole::class, mappedBy: 'role', orphanRemoval: true)]
-    private Collection $userRoles;
-
-    #[ORM\ManyToOne(targetEntity: Departement::class, inversedBy: 'role')]
-    #[ORM\JoinColumn(name: '`departement`', referencedColumnName: '`id_unite`', nullable: true)]
-    #[Groups(['GetCollection:Role', 'Get:Role'])]
-    private ?Departement $IdDepartement = null;
-
-    #[ORM\ManyToOne(targetEntity: self::class, inversedBy: 'roles')]
-    #[ORM\JoinColumn(name: '`posteSup`', referencedColumnName: '`id`', nullable: true)]
-    #[Groups(['GetCollection:Role', 'Get:Role'])]
-    private ?self $posteSup = null;
-
-    /**
-     * @var Collection<int, self> 
-     */
-    #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'posteSup')]
-    private Collection $roles;
+    /** @var Collection<int, User> */
+    #[ORM\OneToMany(targetEntity: User::class, mappedBy: 'idRole')]
+    private Collection $users;
 
     public function __construct()
     {
-        $this->RoleAccess = new ArrayCollection();
-        $this->userRoles = new ArrayCollection();
-        $this->roles = new ArrayCollection();
+        $this->rolePermissions = new ArrayCollection();
+        $this->users = new ArrayCollection();
     }
 
-    public function __toString(): string
-    {
-        return (string) $this->getName();
-    }
+    // ──────────────── Getters / Setters ────────────────
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getNom(): ?string
     {
-        return $this->name;
+        return $this->nom;
     }
 
-    public function setName(?string $name): static
+    public function setNom(?string $nom): static
     {
-        $this->name = $name;
-        $this->updateSearchField();
-        return $this;
-    }
-
-    public function getStatut(): ?string
-    {
-        return $this->statut;
-    }
-
-    public function setStatut(?string $statut): static
-    {
-        $this->statut = $statut;
-        $this->updateSearchField();
-
+        $this->nom = trim($nom ?? '');
         return $this;
     }
 
@@ -137,49 +120,19 @@ class Role
 
     public function setDescription(?string $description): static
     {
-        $this->description = $description;
-        $this->updateSearchField();
+        $this->description = trim($description ?? '');
         return $this;
     }
 
-    public function isActif(): ?bool
-    {
-        return $this->isActif;
-    }
-
-    public function setActif(bool $isActif): static
-    {
-        $this->isActif = $isActif;
-
-        return $this;
-    }
-
-    public function isDelete(): ?bool
+    public function isDelete(): bool
     {
         return $this->isDelete;
     }
 
-    public function getDelete(): ?bool
-    {
-        return $this->isDelete;
-    }
-
-    public function setDelete(?bool $isDelete): static
+    public function setDelete(bool $isDelete): static
     {
         $this->isDelete = $isDelete;
-
         return $this;
-    }
-
-    #[ORM\PrePersist]
-    #[ORM\PreUpdate]
-    public function updateTimestamps()
-    {
-        if ($this->getCreatedAt() === null) {
-            $this->setCreatedAt(new \DateTimeImmutable);
-        }
-
-        $this->setUpdatedAt(new \DateTimeImmutable);
     }
 
     public function getCreatedAt(): ?\DateTimeImmutable
@@ -190,7 +143,6 @@ class Role
     public function setCreatedAt(?\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 
@@ -202,18 +154,22 @@ class Role
     public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
-
         return $this;
     }
 
-    /**
-     * Met à jour le champ `search` en combinant `name` et `description`.
-     */
     #[ORM\PrePersist]
     #[ORM\PreUpdate]
-    public function updateSearchField(): void
+    public function updateTimestampsAndSearch(): void
     {
-        $this->search = $this->name . ' <br/> ' . ($this->description ?? '') . ' <br/> ' . ($this->statut ?? '');
+        if ($this->createdAt === null) {
+            $this->createdAt = new \DateTimeImmutable();
+        }
+        $this->updatedAt = new \DateTimeImmutable();
+
+        $this->search = implode(' <br/> ', array_filter([
+            $this->nom ?? '',
+            $this->description ?? ''
+        ]));
     }
 
     public function getSearch(): ?string
@@ -224,121 +180,56 @@ class Role
     public function setSearch(?string $search): static
     {
         $this->search = $search;
-
         return $this;
     }
 
-    /**
-     * @return Collection<int, RoleAccess>
-     */
-    public function getRoleAccesses(): Collection
+    /** @return Collection<int, RolePermission> */
+    public function getRolePermissions(): Collection
     {
-        return $this->RoleAccess;
+        return $this->rolePermissions;
     }
 
-    public function addRoleAccess(RoleAccess $roleAccess): static
+    public function addRolePermission(RolePermission $rolePermission): static
     {
-        if (!$this->RoleAccess->contains($roleAccess)) {
-            $this->RoleAccess->add($roleAccess);
-            $roleAccess->setRole($this);
+        if (!$this->rolePermissions->contains($rolePermission)) {
+            $this->rolePermissions->add($rolePermission);
+            $rolePermission->setIdRole($this);
         }
-
         return $this;
     }
 
-    public function removeRoleAccess(RoleAccess $roleAccess): static
+    public function removeRolePermission(RolePermission $rolePermission): static
     {
-        if ($this->RoleAccess->removeElement($roleAccess)) {
-            // set the owning side to null (unless already changed)
-            if ($roleAccess->getRole() === $this) {
-                $roleAccess->setRole(null);
+        if ($this->rolePermissions->removeElement($rolePermission)) {
+            if ($rolePermission->getIdRole() === $this) {
+                $rolePermission->setIdRole(null);
             }
         }
-
         return $this;
     }
 
-    /**
-     * @return Collection<int, UserRole>
-     */
-    public function getUserRoles(): Collection
+    /** @return Collection<int, User> */
+    public function getUsers(): Collection
     {
-        return $this->userRoles;
+        return $this->users;
     }
 
-    public function addUserRole(UserRole $userRole): static
+    public function addUser(User $user): static
     {
-        if (!$this->userRoles->contains($userRole)) {
-            $this->userRoles->add($userRole);
-            $userRole->setRole($this);
+        if (!$this->users->contains($user)) {
+            $this->users->add($user);
+            $user->setIdRole($this);
         }
-
         return $this;
     }
 
-    public function removeUserRole(UserRole $userRole): static
+    public function removeUser(User $user): static
     {
-        if ($this->userRoles->removeElement($userRole)) {
-            // set the owning side to null (unless already changed)
-            if ($userRole->getRole() === $this) {
-                $userRole->setRole(null);
+        if ($this->users->removeElement($user)) {
+            if ($user->getIdRole() === $this) {
+                $user->setIdRole(null);
             }
         }
-
-        return $this;
-    }
-
-    public function getIdDepartement(): ?Departement
-    {
-        return $this->IdDepartement;
-    }
-
-    public function setIdDepartement(?Departement $IdDepartement): static
-    {
-        $this->IdDepartement = $IdDepartement;
-
-        return $this;
-    }
-
-    public function getPosteSup(): ?self
-    {
-        return $this->posteSup;
-    }
-
-    public function setPosteSup(?self $posteSup): static
-    {
-        $this->posteSup = $posteSup;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, self>
-     */
-    public function getRoles(): Collection
-    {
-        return $this->roles;
-    }
-
-    public function addRole(self $role): static
-    {
-        if (!$this->roles->contains($role)) {
-            $this->roles->add($role);
-            $role->setPosteSup($this);
-        }
-
-        return $this;
-    }
-
-    public function removeRole(self $role): static
-    {
-        if ($this->roles->removeElement($role)) {
-            // set the owning side to null (unless already changed)
-            if ($role->getPosteSup() === $this) {
-                $role->setPosteSup(null);
-            }
-        }
-
         return $this;
     }
 }

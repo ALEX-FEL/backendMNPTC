@@ -29,7 +29,12 @@ class AuthController
                 description: "JWT token returned.",
                 content: new OA\JsonContent(
                     properties: [
-                        new OA\Property(property: "token", type: "string", example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
+                        new OA\Property(property: "token", type: "string", example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."),
+                        new OA\Property(property: "id", type: "integer", example: 1),
+                        new OA\Property(property: "username", type: "string", example: "test1"),
+                        new OA\Property(property: "email", type: "string", example: "test@example.com"),
+                        new OA\Property(property: "lastName", type: "string", example: "Doe"),
+                        new OA\Property(property: "langue", type: "boolean", example: false)
                     ]
                 )
             ),
@@ -44,6 +49,11 @@ class AuthController
         // Simulation pour Swagger uniquement
         return new JsonResponse([
             'token' => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+            'id' => 1,
+            'username' => 'test1',
+            'email' => 'test@example.com',
+            'lastName' => 'Doe',
+            'langue' => false
         ]);
     }
 }

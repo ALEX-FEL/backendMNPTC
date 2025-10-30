@@ -4,21 +4,23 @@ namespace App\Service\Core;
 
 use App\Entity\Core\User;
 use App\Exception\AccessDeniedException;
-use App\Repository\Core\AccessRepository;
 use App\Exception\ChangePasswordException;
-use App\Repository\Core\RoleAccessRepository;
+use App\Repository\Core\PermissionRepository;
+use App\Repository\Core\RolePermissionRepository;
+use App\Repository\Core\RoleRepository;
 
 /**
  * Service AccessCheckerService
  *
  * Responsable de vérifier si un utilisateur a les droits nécessaires pour accéder 
- * à une page ou une ressource spécifique en fonction de ses rôles.
+ * à une page ou une ressource spécifique en fonction de ses rôles et permissions.
  */
 class AccessCheckerService
 {
     public function __construct(
-        private AccessRepository $accessRepository,
-        private RoleAccessRepository $roleAccessRepository
+        private PermissionRepository $permissionRepository,
+        private RolePermissionRepository $rolePermissionRepository,
+        private RoleRepository $roleRepository
     ) {
     }
 
@@ -35,50 +37,40 @@ class AccessCheckerService
     {
         // Vérifie les prérequis d'accès pour l'utilisateur
         if (!$user || !$user->isVerified() || $user->isDelete()) {
-            throw new AccessDeniedException();
+            throw new AccessDeniedException("Utilisateur non autorisé ou désactivé.");
         }
 
-        // Vérifie les droits d'accès spécifiques si nécessaire
-        if (!$isGranted && !$this->access($user, $accessPage)) {
-            throw new AccessDeniedException();
+        // Si l’utilisateur n’a pas déjà une autorisation explicite, on vérifie ses permissions
+        if (!$isGranted && !$this->hasAccess($user, $accessPage)) {
+            throw new AccessDeniedException("Accès refusé à la ressource : $accessPage");
         }
 
+        // Oblige le changement de mot de passe au premier login
         if ($user->isFirstLogin()) {
-            throw new ChangePasswordException();
+            throw new ChangePasswordException("Veuillez changer votre mot de passe avant de continuer.");
         }
     }
 
     /**
-     * Vérifie si un utilisateur a le droit d'accéder à une page ou ressource.
-     *
-     * @param User   $user       L'utilisateur concerné.
-     * @param string $accessPage Le nom de la page ou ressource cible.
-     *
-     * @return bool Retourne `true` si l'accès est autorisé, sinon `false`.
+     * Vérifie si l'utilisateur a le droit d'accéder à une ressource.
      */
-    private function access(User $user, string $accessPage): bool
+    private function hasAccess(User $user, string $accessPage): bool
     {
-        // Récupère l'objet `Access` correspondant au nom de la page ou ressource
-        $access = $this->accessRepository->findOneBy(['name' => $accessPage]);
+        $permission = $this->permissionRepository->findOneBy(['nom' => $accessPage]);
 
-        if (!$access) {
-            return false; // La ressource n'existe pas
+        if (!$permission) {
+            return false;
         }
 
-        // Vérifie les droits pour chaque rôle de l'utilisateur
         foreach ($user->getUserRoles() as $role) {
-            if ($this->roleAccessRepository->findOneBy(['role' => $role, 'access' => $access])) {
-                return true; // Droit trouvé
+            if ($this->rolePermissionRepository->findOneBy([
+                'idRole' => $role,
+                'idPermission' => $permission,
+            ])) {
+                return true;
             }
         }
 
-        // foreach ($user->getUserRoles() as $role) {
-        //     $accessRights = $this->roleAccessRepository->findOneBy(['role' => $role, 'access' => $access]);
-        //     if ($accessRights && $accessRights->getCanDelete()) {
-        //         return true;
-        //     }
-        // }
-
-        return false; // Aucun droit trouvé
+        return false;
     }
 }

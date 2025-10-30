@@ -5,7 +5,6 @@ namespace App\Repository\Core;
 use App\Entity\Core\User;
 use App\Exception\InvalidArgumentException;
 use App\Exception\EntityNotFoundException;
-use App\Repository\Acct\CompteRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
@@ -20,7 +19,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 {
     public function __construct(
         ManagerRegistry $registry,
-        private CompteRepository $compteRepository,
     ) {
         parent::__construct($registry, User::class);
     }
@@ -251,83 +249,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
 
-    public function findUserByType($classe): array
-    {
-        $compte = null;
-        if (isset($classe)) {
-            // Define the $compte values correctly based on $classe
-            $compte = match ($classe) {
-                6 => [52, 159, 160, 54],
-                7 => [53],
-                42 => [54],
-                2 => [52, 159, 160, 54],
-                default => null,
-            };
-        }
-
-        // Check if $compte is not null before executing the query
-        if ($compte !== null) {
-            return $this->createQueryBuilder('u')
-                ->select('u.id', 'COALESCE(u.lastName, \'N/A\') as lastName') // Use 'N/A' if lastName is null
-                ->leftJoin('u.UserComptes', 'uc')
-                ->leftJoin('uc.compte', 'c') // Join with the comptes table
-                ->where('u.isDelete = :is_delete') // Filter on non-deleted users
-                ->setParameter('is_delete', 0)
-                ->andWhere('c.id IN (:compte)') // Correct syntax for IN condition
-                ->setParameter('compte', $compte) // Set the $compte array as the parameter
-                ->getQuery()
-                ->getResult(); // Return the list of users
-        }
-
-        // Return an empty array if $compte is null
-        return [];
-    }
-
-    public function countUsersByType($classe): int
-    {
-        $compte = null;
-        if (isset($classe)) {
-            $compte = match ($classe) {
-                6 => [52, 159, 160, 54],
-                7 => [53],
-                42 => [54],
-                2 => [52, 159, 160, 54],
-                default => null,
-            };
-        }
-
-        if ($compte !== null) {
-            return $this->createQueryBuilder('u')
-                ->select('COUNT(DISTINCT u.id)')
-                ->leftJoin('u.UserComptes', 'uc')
-                ->leftJoin('uc.compte', 'c')
-                ->where('u.isDelete = :is_delete')
-                ->setParameter('is_delete', 0)
-                ->andWhere('c.id IN (:compte)')
-                ->setParameter('compte', $compte)
-                ->getQuery()
-                ->getSingleScalarResult();
-        }
-
-        return 0;
-    }
-
-
-
-
-    public function countUserbyTier($IdCompte): int
-    {
-        return $this->createQueryBuilder('u')
-            ->select('COUNT(u.id)')
-            ->leftJoin('u.UserComptes', 'uc')
-            ->leftJoin('uc.compte', 'c') // Jointure avec la table des utilisateurs
-            ->where('u.isDelete = :is_delete')
-            ->andWhere('c.codeCpt = :compte')
-            ->setParameter('compte', $IdCompte)
-            ->setParameter('is_delete', 0)
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
     /**
      * Used to upgrade (rehash) the user's password automatically over time.
      */
@@ -341,6 +262,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
     }
+
 
     //    /**
 //     * @return User[] Returns an array of User objects
