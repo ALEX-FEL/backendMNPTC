@@ -20,7 +20,7 @@ class GetController extends AbstractController
     #[OA\Get(
         path: '/core/service/{id}',
         summary: 'Récupérer un service par ID',
-        description: 'Retourne les détails complets d’un service spécifique.',
+        description: 'Retourne les détails complets un service spécifique.',
         tags: ['Service'],
         security: [["bearerAuth" => []]],
         parameters: [
@@ -45,6 +45,26 @@ class GetController extends AbstractController
                         new OA\Property(property: 'emailService', type: 'string', example: 'contact@dg.gov'),
                         new OA\Property(property: 'telephone', type: 'string', example: '0022860000000'),
                         new OA\Property(property: 'isActive', type: 'boolean', example: true),
+                        new OA\Property(property: 'isDirection', type: 'boolean', example: false),
+                        new OA\Property(property: 'isVisibleInTransmission', type: 'boolean', example: false),
+                        new OA\Property(
+                            property: 'idChefService',
+                            type: 'object',
+                            nullable: true,
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer', example: 5),
+                                new OA\Property(property: 'nom', type: 'string', example: 'Jean Dupont')
+                            ]
+                        ),
+                        new OA\Property(
+                            property: 'idServiceParent',
+                            type: 'object',
+                            nullable: true,
+                            properties: [
+                                new OA\Property(property: 'id', type: 'integer', example: 2),
+                                new OA\Property(property: 'nom', type: 'string', example: 'Direction Technique')
+                            ]
+                        ),
                         new OA\Property(property: 'isDelete', type: 'boolean', example: false),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2025-02-14T09:30:00+00:00'),
                         new OA\Property(property: 'updatedAt', type: 'string', format: 'date-time', example: '2025-02-20T10:00:00+00:00')
@@ -70,6 +90,21 @@ class GetController extends AbstractController
             'emailService' => $entity->getEmailService(),
             'telephone' => $entity->getTelephone(),
             'isActive' => $entity->isActive(),
+            'isDirection' => $entity->isDirection(),
+            'isVisibleInTransmission' => $entity->isVisibleInTransmission(),
+            
+            // ✅ Chef du service : retourne {id, nom} ou null
+            'idChefService' => $entity->getChefService() ? [
+                'id' => $entity->getChefService()->getId(),
+                'nom' => $entity->getChefService()->getFullName()
+            ] : null,
+            
+            // ✅ Service parent : retourne {id, nom} ou null
+            'idServiceParent' => $entity->getIdServiceParent() ? [
+                'id' => $entity->getIdServiceParent()->getId(),
+                'nom' => $entity->getIdServiceParent()->getNom()
+            ] : null,
+            
             'isDelete' => $entity->isDelete(),
             'createdAt' => $entity->getCreatedAt()?->format('Y-m-d H:i:s'),
             'updatedAt' => $entity->getUpdatedAt()?->format('Y-m-d H:i:s'),

@@ -27,7 +27,7 @@ class PostController extends AbstractController
     #[OA\Post(
         path: '/core/correspondant',
         summary: 'Créer un correspondant',
-        description: 'Crée un nouveau correspondant et l’associe éventuellement à une catégorie existante.',
+        description: 'Crée un nouveau correspondant et associe éventuellement à une catégorie existante.',
         tags: ['Correspondant'],
         security: [["bearerAuth" => []]],
         requestBody: new OA\RequestBody(
@@ -78,6 +78,9 @@ class PostController extends AbstractController
         $this->functionService->validate($data);
 
         try {
+            // ✅ SOLUTION : Convertir les chaînes vides en null AVANT le traitement
+            $data = $this->sanitizeData($data);
+
             $correspondant = new Correspondant();
 
             // 🔹 Association à une catégorie si elle existe
@@ -88,7 +91,7 @@ class PostController extends AbstractController
                 }
                 $data['idCategorie'] = $categorie;
             }
-
+ 
             $correspondant = $this->crudService->postEntity($correspondant, $data);
 
             return $this->json($correspondant, 201, [], ['groups' => 'Get:Correspondant']);
@@ -97,5 +100,21 @@ class PostController extends AbstractController
         } catch (\Exception $e) {
             return $this->json(['code' => 500, 'message' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * ✅ Convertit les chaînes vides en null
+     */
+    private function sanitizeData(array $data): array
+    {
+        $fieldsToSanitize = ['adresse', 'telephone', 'email', 'type', 'civilite', 'matricule'];
+
+        foreach ($fieldsToSanitize as $field) {
+            if (isset($data[$field]) && $data[$field] === '') {
+                $data[$field] = null;
+            }
+        }
+
+        return $data;
     }
 }

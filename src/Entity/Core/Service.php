@@ -55,6 +55,16 @@ class Service
     #[Groups(['GetCollection:Service', 'Get:Service'])]
     private ?string $telephone = null;
 
+    // ✅ NOUVEAU : Pour différencier les directions des services
+    #[ORM\Column(name: 'is_direction', type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
+    #[Groups(['GetCollection:Service', 'Get:Service'])]
+    private bool $isDirection = false;
+
+    // ✅ NOUVEAU : Pour filtrer les services affichés lors de la première transmission
+    #[ORM\Column(name: 'is_visible_in_transmission', type: Types::BOOLEAN, nullable: false, options: ['default' => false])]
+    #[Groups(['GetCollection:Service', 'Get:Service'])]
+    private bool $isVisibleInTransmission = false;
+
     #[ORM\Column(name: 'is_active', type: Types::BOOLEAN, nullable: false, options: ['default' => true])]
     #[Groups(['GetCollection:Service', 'Get:Service'])]
     private bool $isActive = true;
@@ -210,6 +220,30 @@ class Service
     {
         $this->telephone = $telephone !== null ? trim($telephone) : null;
         $this->updateSearchField();
+        return $this;
+    }
+
+    // ✅ NOUVEAU : Getter/Setter pour isDirection
+    public function isDirection(): bool
+    {
+        return $this->isDirection;
+    }
+
+    public function setDirection(bool $isDirection): static
+    {
+        $this->isDirection = $isDirection;
+        return $this;
+    }
+
+    // ✅ NOUVEAU : Getter/Setter pour isVisibleInTransmission
+    public function isVisibleInTransmission(): bool
+    {
+        return $this->isVisibleInTransmission;
+    }
+
+    public function setVisibleInTransmission(bool $isVisibleInTransmission): static
+    {
+        $this->isVisibleInTransmission = $isVisibleInTransmission;
         return $this;
     }
 

@@ -75,7 +75,10 @@ class GetController extends AbstractController
             'type' => $entity->getType(),
             'civilite' => $entity->getCivilite(),
             'matricule' => $entity->getMatricule(),
-            'categorie' => $entity->getIdCategorie()?->getNom(),
+            'categorie' => $entity->getIdCategorie() ? [
+                'id' => $entity->getIdCategorie()->getId(),
+                'nom' => $entity->getIdCategorie()->getNom()
+            ] : null,
             'isDelete' => $entity->isDelete(),
             'createdAt' => $entity->getCreatedAt()?->format('Y-m-d H:i:s'),
             'updatedAt' => $entity->getUpdatedAt()?->format('Y-m-d H:i:s'),

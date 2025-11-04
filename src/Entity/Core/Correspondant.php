@@ -185,11 +185,19 @@ class Correspondant
         return $this->telephone;
     }
 
+    // ✅ MODIFIÉ : Accepte les chaînes vides
     public function setTelephone(?string $telephone): static
     {
+        // Convertir chaîne vide en null
+        if ($telephone === '') {
+            $telephone = null;
+        }
+        
+        // Valider uniquement si non null
         if ($telephone !== null && !preg_match('/^[0-9]+$/', $telephone)) {
             throw new \InvalidArgumentException('Invalid phone number. Digits only.');
         }
+        
         $this->telephone = $telephone;
         return $this;
     }
@@ -199,11 +207,19 @@ class Correspondant
         return $this->email;
     }
 
+    // ✅ MODIFIÉ : Accepte les chaînes vides
     public function setEmail(?string $email): static
     {
+        // Convertir chaîne vide en null
+        if ($email === '') {
+            $email = null;
+        }
+        
+        // Valider uniquement si non null
         if ($email !== null && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new \InvalidArgumentException('Invalid email format.');
         }
+        
         $this->email = $email;
         return $this;
     }

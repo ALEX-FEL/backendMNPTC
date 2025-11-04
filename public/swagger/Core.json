@@ -821,7 +821,7 @@
                     "Correspondant"
                 ],
                 "summary": "Créer un correspondant",
-                "description": "Crée un nouveau correspondant et l’associe éventuellement à une catégorie existante.",
+                "description": "Crée un nouveau correspondant et associe éventuellement à une catégorie existante.",
                 "operationId": "c5412388cbfe70de160e005854d0fa7f",
                 "requestBody": {
                     "required": true,
@@ -1018,6 +1018,78 @@
                     },
                     "404": {
                         "description": "Correspondant non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/courrier/{id}/accuse": {
+            "post": {
+                "tags": [
+                    "CourrierArrive"
+                ],
+                "summary": "Enregistrer un accusé de réception pour une transmission",
+                "description": "Marque une transmission comme lue et enregistre l'accusé de réception.",
+                "operationId": "ffeb364ef010aa6cc418827a4a74a6c7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID de la transmission",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Accusé de réception enregistré avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Accusé de réception enregistré avec succès"
+                                        },
+                                        "statut": {
+                                            "type": "string",
+                                            "example": "Lu"
+                                        },
+                                        "accuse_reception": {
+                                            "type": "boolean",
+                                            "example": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Transmission introuvable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Transmission introuvable"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "description": "Accès non autorisé."
@@ -1272,6 +1344,11 @@
                                         "type": "integer",
                                         "example": 2
                                     },
+                                    "typeCourrier": {
+                                        "description": "ID du type de courrier a enregistrer",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
                                     "typeTransfert": {
                                         "type": "string",
                                         "example": "Direct"
@@ -1289,7 +1366,165 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Courrier mis à jour avec succès."
+                        "description": "Courrier mis à jour avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Courrier mis à jour avec succès"
+                                        },
+                                        "courrier": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 24
+                                                },
+                                                "numero": {
+                                                    "description": "NCA: Numéro automatique du courrier",
+                                                    "type": "string",
+                                                    "example": "MINEPIA/2025/GEN/005"
+                                                },
+                                                "reference": {
+                                                    "type": "string",
+                                                    "example": "CA-00045/2025"
+                                                },
+                                                "objet": {
+                                                    "type": "string",
+                                                    "example": "Demande de subvention"
+                                                },
+                                                "commentaire": {
+                                                    "description": "NCA: Commentaire du courrier",
+                                                    "type": "string",
+                                                    "example": "Lettre prioritaire"
+                                                },
+                                                "priorite": {
+                                                    "type": "string",
+                                                    "example": "Haute"
+                                                },
+                                                "isConfidentiel": {
+                                                    "description": "NCA: Statut confidentiel",
+                                                    "type": "boolean",
+                                                    "example": false
+                                                },
+                                                "dateArrivee": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2025-02-14"
+                                                },
+                                                "dateEnregistrement": {
+                                                    "description": "NCA: Date d'enregistrement",
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2025-02-14 00:00:00"
+                                                },
+                                                "statut": {
+                                                    "type": "string",
+                                                    "example": "Transmis"
+                                                },
+                                                "serviceTraitant": {
+                                                    "type": "string",
+                                                    "example": "cellule bureau courrier entrant"
+                                                },
+                                                "isGeled": {
+                                                    "description": "NCA: Statut gelé",
+                                                    "type": "boolean",
+                                                    "example": false
+                                                },
+                                                "typeTransfert": {
+                                                    "type": "string",
+                                                    "example": "Direct"
+                                                },
+                                                "document": {
+                                                    "description": "URL du document principal",
+                                                    "type": "string",
+                                                    "example": ""
+                                                },
+                                                "bordereauRemise": {
+                                                    "description": "NCA: Bordereau de remise",
+                                                    "type": "string",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "dateRemiseEffective": {
+                                                    "description": "NCA: Date de remise effective",
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "dateCloture": {
+                                                    "description": "NCA: Date de clôture",
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "telephone": {
+                                                    "description": "NCA: Téléphone",
+                                                    "type": "string",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "email": {
+                                                    "description": "NCA: Email",
+                                                    "type": "string",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "adresse": {
+                                                    "description": "NCA: Adresse",
+                                                    "type": "string",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "typeCourrier": {
+                                                    "description": "NCA: Type de courrier",
+                                                    "type": "string",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "idProvenance": {
+                                                    "description": "NCA: Liste des provenances",
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "nom": {
+                                                                "type": "string",
+                                                                "example": "Correspondant externe"
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "idCreateur": {
+                                                    "description": "NCA: Informations du créateur",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 2
+                                                        },
+                                                        "nom": {
+                                                            "type": "string",
+                                                            "example": "Jean Dupont"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
                         "description": "Courrier non trouvé."
@@ -1299,6 +1534,9 @@
                     },
                     "401": {
                         "description": "Accès non autorisé."
+                    },
+                    "500": {
+                        "description": "Erreur serveur interne."
                     }
                 },
                 "security": [
@@ -1542,6 +1780,16 @@
                                                         "format": "date-time",
                                                         "example": "2025-02-14T09:30:00+00:00"
                                                     },
+                                                    "dateEnregistrement": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-02-14T08:15:00+00:00"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-02-14T08:15:00+00:00"
+                                                    },
                                                     "idServiceTraitant": {
                                                         "type": "string",
                                                         "example": "Service Financier"
@@ -1624,6 +1872,11 @@
                                         "type": "integer",
                                         "example": 2
                                     },
+                                    "typeCourrier": {
+                                        "description": "ID du type de courrier a enregistrer",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
                                     "typeTransfert": {
                                         "description": "Type de transfert initial",
                                         "type": "string",
@@ -1698,6 +1951,91 @@
                     },
                     "401": {
                         "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/courrier/{id}/parcours": {
+            "get": {
+                "tags": [
+                    "CourrierArrive"
+                ],
+                "summary": "Récupérer le parcours complet d'un courrier",
+                "description": "Retourne toutes les informations de traçabilité d'un courrier avec une timeline chronologique complète",
+                "operationId": "31618e76fcda9dd8c094dc0cf8f62235",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID du courrier",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Parcours du courrier récupéré avec succès",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "courrier": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "numero": {
+                                                    "type": "string"
+                                                },
+                                                "objet": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "timeline": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "date": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "type": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "creation",
+                                                            "transmission",
+                                                            "reponse",
+                                                            "cloture",
+                                                            "classement"
+                                                        ]
+                                                    },
+                                                    "details": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Courrier non trouvé"
+                    },
+                    "401": {
+                        "description": "Accès non autorisé"
                     }
                 },
                 "security": [
@@ -1815,19 +2153,335 @@
                 ]
             }
         },
+        "/core/courrier/relances": {
+            "get": {
+                "tags": [
+                    "CourrierArrive"
+                ],
+                "summary": "Lister les courriers entrants avec filtres et pagination (pour relances)",
+                "description": "Retourne la liste des courriers entrants filtrés par date, catégorie, type, priorité, année, service, etc. Identique à /core/courrier avec filtres supplémentaires pour les relances.",
+                "operationId": "99412dd322225614bee801fd4144ae71",
+                "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "description": "Specify the sort direction relative to the creation date. Use \"ASC\" or \"DESC\".",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "description": "Filter from this date (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "description": "Filter to this date (format: YYYY-MM-DD HH:MM:SS).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Filter on specific arrival date (format: YYYY-MM-DD).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "categorie",
+                        "in": "query",
+                        "description": "Filter by the category ID.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "type_courrier",
+                        "in": "query",
+                        "description": "Filter by the courrier type ID.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "priorite",
+                        "in": "query",
+                        "description": "Filter by priority.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "Basse",
+                                "Moyenne",
+                                "Haute"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "The number of items per page. 0 to retrieve all.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "description": "Filter deleted courriers.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search string in reference, objet, commentaire, etc.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "Filter by year of arrival.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "service",
+                        "in": "query",
+                        "description": "Filter by service ID.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "dateDebut",
+                        "in": "query",
+                        "description": "Date de début (alias pour start_date) (format: Y-m-d).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "dateFin",
+                        "in": "query",
+                        "description": "Date de fin (alias pour end_date) (format: Y-m-d).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "periode",
+                        "in": "query",
+                        "description": "Période prédéfinie (7j, 15j, 30j, 60j, 90j).",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "7j",
+                                "15j",
+                                "30j",
+                                "60j",
+                                "90j"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des courriers récupérée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "limit": {
+                                            "type": "integer",
+                                            "example": 10
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 45
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "numero": {
+                                                        "type": "string",
+                                                        "example": "C-2025-001"
+                                                    },
+                                                    "reference": {
+                                                        "type": "string",
+                                                        "example": "CA-00045/2025"
+                                                    },
+                                                    "objet": {
+                                                        "type": "string",
+                                                        "example": "Demande de subvention"
+                                                    },
+                                                    "priorite": {
+                                                        "type": "string",
+                                                        "example": "Haute"
+                                                    },
+                                                    "statut": {
+                                                        "type": "string",
+                                                        "example": "Transmis"
+                                                    },
+                                                    "dateArrivee": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-02-14T09:30:00+00:00"
+                                                    },
+                                                    "dateEnregistrement": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-02-14T08:15:00+00:00"
+                                                    },
+                                                    "createdAt": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2025-02-14T08:15:00+00:00"
+                                                    },
+                                                    "idServiceTraitant": {
+                                                        "type": "string",
+                                                        "example": "Service Financier"
+                                                    },
+                                                    "categorieProvenance": {
+                                                        "type": "string",
+                                                        "example": "Ministère"
+                                                    },
+                                                    "typeCourrier": {
+                                                        "type": "string",
+                                                        "example": "Correspondance officielle"
+                                                    },
+                                                    "IdProvenance": {
+                                                        "type": "string",
+                                                        "example": "Ministère des Finances"
+                                                    },
+                                                    "idCreateur": {
+                                                        "type": "string",
+                                                        "example": "Jean Dupont"
+                                                    },
+                                                    "isConfidentiel": {
+                                                        "type": "boolean",
+                                                        "example": false
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/core/list/service": {
             "get": {
                 "tags": [
                     "Paramètres - Listes Sélecteurs"
                 ],
                 "summary": "Liste des services actifs",
-                "description": "Retourne tous les services actifs et non supprimés pour affichage dans un sélecteur.",
+                "description": "Retourne tous les services actifs et non supprimés pour affichage dans un sélecteur. Peut filtrer par visibilité dans transmission.",
                 "operationId": "6892be2c117eecdf7302a6364ea78ad0",
+                "parameters": [
+                    {
+                        "name": "visibleInTransmission",
+                        "in": "query",
+                        "description": "Filtrer par visibilité dans transmission (true/false). Par défaut : tous les services.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true",
+                                "false"
+                            ]
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK"
                     }
                 },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/list/service/hierarchy": {
+            "get": {
+                "tags": [
+                    "Paramètres - Listes Sélecteurs"
+                ],
+                "summary": "Liste des services selon hiérarchie utilisateur",
+                "description": "Retourne les services accessibles selon la position du service utilisateur. Si direction : son service + descendants + toutes directions. Sinon : tous les services de sa direction parente.",
+                "operationId": "1e6a144ea2497fef0770a76bea7a8b64",
                 "security": [
                     {
                         "bearerAuth": []
@@ -1944,13 +2598,2147 @@
                 ]
             }
         },
+        "/core/permission/{id}": {
+            "get": {
+                "tags": [
+                    "Permission"
+                ],
+                "summary": "Récupérer une permission par son ID",
+                "description": "Retourne les détails d'une permission.",
+                "operationId": "eacde08416705f8092c5d6e03aae3918",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Permission récupérée avec succès."
+                    },
+                    "404": {
+                        "description": "Permission non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Permission"
+                ],
+                "summary": "Supprime une permission (physique)",
+                "description": "Supprime définitivement une permission de la base de données.",
+                "operationId": "b9f85c5c2802a1cfbb1ba07f2099098c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Permission supprimée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 204
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Permission supprimée avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Permission non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Permission"
+                ],
+                "summary": "Met à jour une permission existante",
+                "description": "Met à jour les informations d'une permission.",
+                "operationId": "06b5260c4c3c0e15d8ef1d0a52aa5262",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "GetAllCourriers"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Permet de voir tous les courriers"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Permission mise à jour avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Permission mise à jour avec succès"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Permission non trouvée."
+                    },
+                    "400": {
+                        "description": "Erreur de validation."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/permission": {
+            "get": {
+                "tags": [
+                    "Permission"
+                ],
+                "summary": "Lister toutes les permissions",
+                "description": "Retourne la liste de toutes les permissions disponibles.",
+                "operationId": "3545323b499afbc3648bfac0e5a10c8a",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 50
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des permissions récupérée avec succès."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Permission"
+                ],
+                "summary": "Créer une nouvelle permission",
+                "description": "Crée une nouvelle permission.",
+                "operationId": "dd006d127517da0885838be5b5b81543",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "GetCourrier"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Permet de voir les courriers"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Permission créée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Permission créée avec succès"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête invalide."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/permission/{permissionId}/roles": {
+            "get": {
+                "tags": [
+                    "Permission"
+                ],
+                "summary": "Rôles ayant cette permission",
+                "description": "Retourne tous les rôles qui ont cette permission.",
+                "operationId": "083ec724e3d5900e454e3e350167f75f",
+                "parameters": [
+                    {
+                        "name": "permissionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rôles récupérés avec succès."
+                    },
+                    "404": {
+                        "description": "Permission non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/piece-jointe/{id}": {
+            "get": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Récupérer une pièce jointe par son ID",
+                "description": "Retourne les détails d'une pièce jointe.",
+                "operationId": "df5fb9969f1103fa18c713beb96f694b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pièce jointe récupérée avec succès."
+                    },
+                    "404": {
+                        "description": "Pièce jointe non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Supprime une pièce jointe (physique)",
+                "description": "Supprime définitivement une pièce jointe de la base de données.",
+                "operationId": "d9388544b8cc444d5640b6d65bb97252",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pièce jointe supprimée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 204
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pièce jointe supprimée avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pièce jointe non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Met à jour une pièce jointe existante",
+                "description": "Met à jour les métadonnées d'une pièce jointe (nom, type, parent). Ne permet pas de changer le fichier lui-même.",
+                "operationId": "f54d600ece109d739b814e77683e997a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nom": {
+                                        "description": "Nouveau nom",
+                                        "type": "string",
+                                        "example": "Document officiel renommé.pdf"
+                                    },
+                                    "type": {
+                                        "description": "Nouveau type MIME",
+                                        "type": "string",
+                                        "example": "application/pdf"
+                                    },
+                                    "idParent": {
+                                        "description": "Nouveau parent ID (pour déplacer vers une autre entité)",
+                                        "type": "integer",
+                                        "example": 30
+                                    },
+                                    "typeParent": {
+                                        "description": "Nouveau type parent (pour déplacer vers une autre entité)",
+                                        "type": "string",
+                                        "example": "Courrier"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pièce jointe mise à jour avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pièce jointe mise à jour avec succès"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pièce jointe non trouvée."
+                    },
+                    "400": {
+                        "description": "Erreur de validation."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/piece-jointe/by-parent/{typeParent}/{idParent}": {
+            "get": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Récupérer toutes les pièces jointes d'une entité",
+                "description": "Retourne toutes les pièces jointes associées à une entité (ex: Reponse, Courrier, etc.).",
+                "operationId": "6065e1890e4a70a0f588b690635f200c",
+                "parameters": [
+                    {
+                        "name": "typeParent",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Reponse"
+                        }
+                    },
+                    {
+                        "name": "idParent",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pièces jointes récupérées avec succès."
+                    },
+                    "404": {
+                        "description": "Aucune pièce jointe trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/piece-jointe": {
+            "get": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Lister toutes les pièces jointes",
+                "description": "Retourne la liste de toutes les pièces jointes avec filtres et pagination.",
+                "operationId": "b3bcb26ea422de59649d986ef322314b",
+                "parameters": [
+                    {
+                        "name": "type_parent",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Courrier"
+                        }
+                    },
+                    {
+                        "name": "id_parent",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "application/pdf"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des pièces jointes récupérée avec succès."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Uploader une pièce jointe",
+                "description": "Upload un fichier et l'associe à une entité parent.",
+                "operationId": "b671ae83d994b7c09846b736a03a90bf",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "file",
+                                    "idParent",
+                                    "typeParent"
+                                ],
+                                "properties": {
+                                    "file": {
+                                        "description": "Fichier à uploader",
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "idParent": {
+                                        "description": "ID de l'entité parent",
+                                        "type": "integer",
+                                        "example": 25
+                                    },
+                                    "typeParent": {
+                                        "description": "Type de l'entité parent (Courrier, Reponse, Transmission, etc.)",
+                                        "type": "string",
+                                        "example": "Reponse"
+                                    },
+                                    "nom": {
+                                        "description": "Nom personnalisé (optionnel, sinon nom du fichier)",
+                                        "type": "string",
+                                        "example": "Document officiel.pdf"
+                                    },
+                                    "type": {
+                                        "description": "Type MIME personnalisé (optionnel, sinon détecté automatiquement)",
+                                        "type": "string",
+                                        "example": "application/pdf"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pièce jointe uploadée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pièce jointe uploadée avec succès"
+                                        },
+                                        "chemin": {
+                                            "type": "string",
+                                            "example": "/uploads/pieces/document-abc123.pdf"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête invalide."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/piece-jointe/delete-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Suppression logique d'une pièce jointe",
+                "description": "Marque une pièce jointe comme supprimée sans la retirer de la base de données.",
+                "operationId": "be27ed4befa12d31f6157ba61f606e0a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pièce jointe marquée comme supprimée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pièce jointe supprimée logiquement avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pièce jointe non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/piece-jointe/restore-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "PieceJointe"
+                ],
+                "summary": "Restaure logiquement une pièce jointe",
+                "description": "Restaure une pièce jointe précédemment marquée comme supprimée.",
+                "operationId": "b9ad283544ea43491dbab934c0eb1ac1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pièce jointe restaurée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pièce jointe restaurée logiquement avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Pièce jointe non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/reponse/{id}": {
+            "get": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Récupérer une réponse par son ID",
+                "description": "Retourne les détails complets d'une réponse, incluant ses pièces jointes.",
+                "operationId": "f2e2f7dc42884d19ad1ba48f5faaa3b7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Réponse récupérée avec succès."
+                    },
+                    "404": {
+                        "description": "Réponse non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Supprime une réponse (physique)",
+                "description": "Supprime définitivement une réponse de la base de données.",
+                "operationId": "3c6904188dbd1c6d4995fd3088689f74",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Réponse supprimée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 204
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Réponse supprimée avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Réponse non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Met à jour une réponse existante",
+                "description": "Met à jour les informations d'une réponse (sans toucher aux pièces jointes).",
+                "operationId": "c215f1fb7f8c4b09f151b8277ecbcdf0",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "typeReponse": {
+                                        "type": "string",
+                                        "example": "Réponse officielle"
+                                    },
+                                    "objet": {
+                                        "type": "string",
+                                        "example": "RE: Demande de budget"
+                                    },
+                                    "commentairePublic": {
+                                        "type": "string",
+                                        "example": "Voici notre réponse"
+                                    },
+                                    "idServiceDestinataire": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "idRedacteur": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Réponse mise à jour avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Réponse mise à jour avec succès"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Réponse non trouvée."
+                    },
+                    "400": {
+                        "description": "Erreur de validation."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/reponse/by-courrier/{courrierId}": {
+            "get": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Toutes les réponses d'un courrier",
+                "description": "Retourne toutes les réponses données à un courrier spécifique.",
+                "operationId": "27136f2aab373164332b7270648479c0",
+                "parameters": [
+                    {
+                        "name": "courrierId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Réponses récupérées avec succès."
+                    },
+                    "404": {
+                        "description": "Courrier non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/reponse/by-service/{serviceId}": {
+            "get": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Réponses d'un service",
+                "description": "Retourne toutes les réponses destinées à un service donné.",
+                "operationId": "d5adbba5923578cfb89bfe7351243545",
+                "parameters": [
+                    {
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Réponses récupérées avec succès."
+                    },
+                    "404": {
+                        "description": "Service non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/reponse/by-user/{userId}": {
+            "get": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Réponses d'un utilisateur",
+                "description": "Retourne toutes les réponses rédigées par un utilisateur donné.",
+                "operationId": "5a88930d779c73cbef1a92d448b569bd",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 2
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Réponses récupérées avec succès."
+                    },
+                    "404": {
+                        "description": "Utilisateur non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/reponse": {
+            "get": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Lister les réponses avec filtres et pagination",
+                "description": "Retourne la liste des réponses filtrées, incluant leurs pièces jointes.",
+                "operationId": "c58f758ee06cd75cbff5148ebc4b64c0",
+                "parameters": [
+                    {
+                        "name": "order_by",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "DESC",
+                            "enum": [
+                                "DESC",
+                                "ASC"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "start_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "end_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "courrier",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "service_destinataire",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "redacteur",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "type_reponse",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des réponses récupérée avec succès."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Créer une nouvelle réponse avec pièces jointes",
+                "description": "Crée une réponse et upload les fichiers joints en une seule requête.",
+                "operationId": "5fb25a27877bd2440a479d2098f439f3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "idCourrier": {
+                                        "description": "ID du courrier",
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "typeReponse": {
+                                        "type": "string",
+                                        "example": "Réponse officielle"
+                                    },
+                                    "objet": {
+                                        "type": "string",
+                                        "example": "RE: Demande de budget"
+                                    },
+                                    "commentairePublic": {
+                                        "type": "string",
+                                        "example": "Voici notre réponse"
+                                    },
+                                    "idServiceDestinataire": {
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "idRedacteur": {
+                                        "description": "Optionnel, sinon utilisateur connecté",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "dateReponse": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-02-14"
+                                    },
+                                    "piecesJointes[]": {
+                                        "description": "Fichiers à joindre (optionnel)",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "binary"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Réponse créée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Réponse créée avec succès"
+                                        },
+                                        "piecesJointesCount": {
+                                            "type": "integer",
+                                            "example": 3
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête invalide."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/reponse/delete-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Suppression logique d'une réponse",
+                "description": "Marque une réponse comme supprimée sans la retirer de la base de données.",
+                "operationId": "255ac466ee01b2b461ec82e659905c7d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Réponse marquée comme supprimée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Réponse supprimée logiquement avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Réponse non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/reponse/restore-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Reponse"
+                ],
+                "summary": "Restaure logiquement une réponse",
+                "description": "Restaure une réponse précédemment marquée comme supprimée.",
+                "operationId": "e449ffb4590fc69f73d4a7781c149ca3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Réponse restaurée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Réponse restaurée logiquement avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Réponse non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role-permission/{id}": {
+            "delete": {
+                "tags": [
+                    "RolePermission"
+                ],
+                "summary": "Retirer une association rôle-permission",
+                "description": "Supprime définitivement une association entre un rôle et une permission.",
+                "operationId": "482aedcef67bd684de5be9f02bc58485",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Association supprimée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 204
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Association supprimée avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Association non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role-permission/by-permission/{permissionId}": {
+            "get": {
+                "tags": [
+                    "RolePermission"
+                ],
+                "summary": "Associations d'une permission",
+                "description": "Retourne toutes les associations RolePermission d'une permission.",
+                "operationId": "40c7e87545f922a5e92f0e4d02105da9",
+                "parameters": [
+                    {
+                        "name": "permissionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Associations récupérées avec succès."
+                    },
+                    "404": {
+                        "description": "Permission non trouvée."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role-permission/by-role/{roleId}": {
+            "get": {
+                "tags": [
+                    "RolePermission"
+                ],
+                "summary": "Associations d'un rôle",
+                "description": "Retourne toutes les associations RolePermission d'un rôle.",
+                "operationId": "15c6385d0b15631e4f0a7478f5afc07d",
+                "parameters": [
+                    {
+                        "name": "roleId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Associations récupérées avec succès."
+                    },
+                    "404": {
+                        "description": "Rôle non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role-permission": {
+            "post": {
+                "tags": [
+                    "RolePermission"
+                ],
+                "summary": "Associer UNE permission à un rôle",
+                "description": "Crée une association entre un rôle et une permission.",
+                "operationId": "76fe6685cc2ae7efda5365769355587f",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "idRole",
+                                    "idPermission"
+                                ],
+                                "properties": {
+                                    "idRole": {
+                                        "description": "ID du rôle",
+                                        "type": "integer",
+                                        "example": 3
+                                    },
+                                    "idPermission": {
+                                        "description": "ID de la permission",
+                                        "type": "integer",
+                                        "example": 5
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Association créée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Association créée avec succès"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Association déjà existante ou requête invalide."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role/{roleId}/assign-permissions": {
+            "post": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Assigner des permissions à un rôle (REMPLACER)",
+                "description": "Remplace toutes les permissions d'un rôle par les nouvelles fournies.",
+                "operationId": "7f0496d7ba9315524c0c6ade1fc8bc29",
+                "parameters": [
+                    {
+                        "name": "roleId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "permissions"
+                                ],
+                                "properties": {
+                                    "permissions": {
+                                        "description": "IDs des permissions à assigner",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            2,
+                                            5,
+                                            7
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Permissions assignées avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Permissions assignées avec succès"
+                                        },
+                                        "permissionsCount": {
+                                            "type": "integer",
+                                            "example": 4
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Rôle non trouvé."
+                    },
+                    "400": {
+                        "description": "Requête invalide."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role/{id}": {
+            "get": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Récupérer un rôle par son ID",
+                "description": "Retourne les détails d'un rôle, incluant toutes ses permissions.",
+                "operationId": "297b8c25fdaf964277a5b389a3e805c7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rôle récupéré avec succès."
+                    },
+                    "404": {
+                        "description": "Rôle non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Supprime un rôle (physique)",
+                "description": "Supprime définitivement un rôle de la base de données.",
+                "operationId": "7c77136129e157baca997d5b707d372c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Rôle supprimé avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 204
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Rôle supprimé avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Rôle non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Met à jour un rôle existant",
+                "description": "Met à jour les informations d'un rôle (sans toucher aux permissions).",
+                "operationId": "ed01a9e1bae754ca5f389f6dc2f14e9c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Gestionnaire Principal"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Peut gérer tous les courriers"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Rôle mis à jour avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Rôle mis à jour avec succès"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Rôle non trouvé."
+                    },
+                    "400": {
+                        "description": "Erreur de validation."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role": {
+            "get": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Lister les rôles avec leurs permissions",
+                "description": "Retourne la liste des rôles avec filtres et pagination, incluant leurs permissions.",
+                "operationId": "ffda12f9b3ece06cb9329390b43809ab",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "is_delete",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des rôles récupérée avec succès."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Créer un nouveau rôle avec permissions",
+                "description": "Crée un rôle et lui assigne des permissions en une seule requête.",
+                "operationId": "dc4629d803c26e28def80252d4b4a1d5",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nom"
+                                ],
+                                "properties": {
+                                    "nom": {
+                                        "type": "string",
+                                        "example": "Gestionnaire"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Peut gérer les courriers"
+                                    },
+                                    "permissions": {
+                                        "description": "IDs des permissions à assigner (optionnel)",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            2,
+                                            5,
+                                            7
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Rôle créé avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Rôle créé avec succès"
+                                        },
+                                        "permissionsCount": {
+                                            "type": "integer",
+                                            "example": 4
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête invalide."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role/delete-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Suppression logique d'un rôle",
+                "description": "Marque un rôle comme supprimé sans le retirer de la base de données.",
+                "operationId": "a35546dc8ef47a1cd85fd9c2267a3dc0",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rôle marqué comme supprimé.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Rôle supprimé logiquement avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Rôle non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/role/restore-logical/{id}": {
+            "patch": {
+                "tags": [
+                    "Role"
+                ],
+                "summary": "Restaure logiquement un rôle",
+                "description": "Restaure un rôle précédemment marqué comme supprimé.",
+                "operationId": "46402207e9a697e05e83ffbb80377527",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rôle restauré avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Rôle restauré logiquement avec succès."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Rôle non trouvé."
+                    },
+                    "401": {
+                        "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/core/service/{id}": {
             "get": {
                 "tags": [
                     "Service"
                 ],
                 "summary": "Récupérer un service par ID",
-                "description": "Retourne les détails complets d’un service spécifique.",
+                "description": "Retourne les détails complets un service spécifique.",
                 "operationId": "6ecfc4a51dcc04a8f52a6d2260a6bc82",
                 "parameters": [
                     {
@@ -1993,6 +4781,42 @@
                                         "isActive": {
                                             "type": "boolean",
                                             "example": true
+                                        },
+                                        "isDirection": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "isVisibleInTransmission": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "idChefService": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                },
+                                                "nom": {
+                                                    "type": "string",
+                                                    "example": "Jean Dupont"
+                                                }
+                                            },
+                                            "type": "object",
+                                            "nullable": true
+                                        },
+                                        "idServiceParent": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "nom": {
+                                                    "type": "string",
+                                                    "example": "Direction Technique"
+                                                }
+                                            },
+                                            "type": "object",
+                                            "nullable": true
                                         },
                                         "isDelete": {
                                             "type": "boolean",
@@ -2105,6 +4929,16 @@
                                     "isActive": {
                                         "type": "boolean",
                                         "example": true
+                                    },
+                                    "isDirection": {
+                                        "description": "Indique si le service est une direction (true) ou un simple service (false)",
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "isVisibleInTransmission": {
+                                        "description": "Indique si le service est visible lors de la première transmission de courrier",
+                                        "type": "boolean",
+                                        "example": false
                                     },
                                     "idChefService": {
                                         "type": "integer",
@@ -2251,6 +5085,14 @@
                                                         "type": "string",
                                                         "example": "DG"
                                                     },
+                                                    "isDirection": {
+                                                        "type": "boolean",
+                                                        "example": false
+                                                    },
+                                                    "isVisibleInTransmission": {
+                                                        "type": "boolean",
+                                                        "example": false
+                                                    },
                                                     "isActive": {
                                                         "type": "boolean",
                                                         "example": true
@@ -2317,6 +5159,16 @@
                                         "type": "boolean",
                                         "example": true
                                     },
+                                    "isDirection": {
+                                        "description": "Indique si le service est une direction (true) ou un simple service (false)",
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "isVisibleInTransmission": {
+                                        "description": "Indique si le service est visible lors de la première transmission de courrier",
+                                        "type": "boolean",
+                                        "example": false
+                                    },
                                     "idChefService": {
                                         "description": "ID du chef de service",
                                         "type": "integer",
@@ -2363,6 +5215,14 @@
                                         "isActive": {
                                             "type": "boolean",
                                             "example": true
+                                        },
+                                        "isDirection": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "isVisibleInTransmission": {
+                                            "type": "boolean",
+                                            "example": false
                                         },
                                         "createdAt": {
                                             "type": "string",
@@ -2860,34 +5720,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Liste des transmissions récupérée avec succès.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "page": {
-                                            "type": "integer",
-                                            "example": 1
-                                        },
-                                        "limit": {
-                                            "type": "integer",
-                                            "example": 10
-                                        },
-                                        "total": {
-                                            "type": "integer",
-                                            "example": 45
-                                        },
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object"
-                                            }
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
+                        "description": "Liste des transmissions récupérée avec succès."
                     },
                     "401": {
                         "description": "Accès non autorisé."
@@ -4427,12 +7260,14 @@
                                                         "example": "Jean Dupont"
                                                     },
                                                     "service": {
-                                                        "type": "string",
-                                                        "example": "Service Financier"
+                                                        "description": "ID du service de l'utilisateur",
+                                                        "type": "integer",
+                                                        "example": 1
                                                     },
                                                     "role": {
-                                                        "type": "string",
-                                                        "example": "Admin"
+                                                        "description": "ID du rôle de l'utilisateur",
+                                                        "type": "integer",
+                                                        "example": 2
                                                     },
                                                     "isActive": {
                                                         "type": "boolean",
@@ -4516,9 +7351,10 @@
                                         "example": 3
                                     },
                                     "idRole": {
-                                        "description": "ID du rôle",
+                                        "description": "ID du rôle (optionnel)",
                                         "type": "integer",
-                                        "example": 2
+                                        "example": 1,
+                                        "nullable": true
                                     },
                                     "idCorrespondant": {
                                         "description": "ID du correspondant (optionnel)",
@@ -4586,6 +7422,134 @@
                     },
                     "401": {
                         "description": "Accès non autorisé."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/core/user/langue": {
+            "get": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Récupérer la langue de l'utilisateur connecté",
+                "description": "Permet de récupérer la préférence de langue de l'utilisateur connecté.",
+                "operationId": "b2e3c355eafd132df507ed2c5afd7632",
+                "responses": {
+                    "200": {
+                        "description": "Langue récupérée avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "username": {
+                                                    "type": "string",
+                                                    "example": "jdupont"
+                                                },
+                                                "langue": {
+                                                    "description": "Préférence de langue de l'utilisateur",
+                                                    "type": "boolean",
+                                                    "example": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "User"
+                ],
+                "summary": "Modifier la langue de l'utilisateur connecté",
+                "description": "Permet à l'utilisateur de modifier sa préférence de langue (true ou false).",
+                "operationId": "bb0621457fc12cfbfc41026966ae45f6",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "langue"
+                                ],
+                                "properties": {
+                                    "langue": {
+                                        "description": "Préférence de langue de l'utilisateur (true ou false)",
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Langue mise à jour avec succès.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Langue mise à jour avec succès"
+                                        },
+                                        "user": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "username": {
+                                                    "type": "string",
+                                                    "example": "jdupont"
+                                                },
+                                                "langue": {
+                                                    "type": "boolean",
+                                                    "example": true
+                                                },
+                                                "updatedAt": {
+                                                    "type": "string",
+                                                    "example": "2025-10-29 12:30:45"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Erreur de validation - le champ langue est requis."
+                    },
+                    "401": {
+                        "description": "Non authentifié."
                     }
                 },
                 "security": [
@@ -4680,6 +7644,11 @@
                                             },
                                             "type": "object"
                                         },
+                                        "langue": {
+                                            "description": "Langue préférée de l'utilisateur (false=Français, true=Anglais)",
+                                            "type": "boolean",
+                                            "example": false
+                                        },
                                         "createdAt": {
                                             "type": "string",
                                             "format": "date-time",
@@ -4729,6 +7698,11 @@
                                     "phone": {
                                         "type": "string",
                                         "example": "237690123456"
+                                    },
+                                    "langue": {
+                                        "description": "Langue préférée (false=Français, true=Anglais)",
+                                        "type": "boolean",
+                                        "example": false
                                     }
                                 },
                                 "type": "object"
@@ -4768,6 +7742,10 @@
                                                 "phone": {
                                                     "type": "string",
                                                     "example": "237690123456"
+                                                },
+                                                "langue": {
+                                                    "type": "boolean",
+                                                    "example": false
                                                 }
                                             },
                                             "type": "object"
@@ -5097,6 +8075,21 @@
         },
         {
             "name": "Paramètres - Listes Sélecteurs"
+        },
+        {
+            "name": "Permission"
+        },
+        {
+            "name": "PieceJointe"
+        },
+        {
+            "name": "Reponse"
+        },
+        {
+            "name": "RolePermission"
+        },
+        {
+            "name": "Role"
         },
         {
             "name": "Service"

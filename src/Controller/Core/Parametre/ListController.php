@@ -22,36 +22,173 @@ class ListController extends AbstractController
         private AccessCheckerService $accessChecker
     ) {}
 
-    // 🔹 Liste des services
+    // ✅ MODIFIÉ : Liste des services avec filtre isVisibleInTransmission
     #[Route('/service', name: 'app_core_list_service', methods: ['GET'])]
     #[OA\Get(
         path: '/core/list/service',
         summary: 'Liste des services actifs',
-        description: 'Retourne tous les services actifs et non supprimés pour affichage dans un sélecteur.',
+        description: 'Retourne tous les services actifs et non supprimés pour affichage dans un sélecteur. Peut filtrer par visibilité dans transmission.',
         security: [["bearerAuth" => []]],
         tags: ['Paramètres - Listes Sélecteurs'],
+        parameters: [
+            new OA\Parameter(
+                name: 'visibleInTransmission',
+                in: 'query',
+                required: false,
+                description: 'Filtrer par visibilité dans transmission (true/false). Par défaut : tous les services.',
+                schema: new OA\Schema(type: 'string', enum: ['true', 'false'])
+            )
+        ],
         responses: [
             new OA\Response(response: 200, description: 'OK')
         ]
     )]
-    public function listService(ServiceRepository $repo): Response
+    public function listService(Request $request, ServiceRepository $repo): Response
     {
         $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_USER'), 'ListService');
 
-        $services = $repo->createQueryBuilder('s')
+        $qb = $repo->createQueryBuilder('s')
             ->where('s.isDelete = false')
-            ->andWhere('s.isActive = true')
-            ->orderBy('s.nom', 'ASC')
-            ->getQuery()->getResult();
+            ->andWhere('s.isActive = true');
+
+        // ✅ Filtre optionnel sur isVisibleInTransmission
+        $visibleInTransmission = $request->query->get('visibleInTransmission');
+        if ($visibleInTransmission !== null) {
+            $qb->andWhere('s.isVisibleInTransmission = :visible')
+               ->setParameter('visible', filter_var($visibleInTransmission, FILTER_VALIDATE_BOOLEAN));
+        }
+
+        $services = $qb->orderBy('s.nom', 'ASC')->getQuery()->getResult();
 
         $data = array_map(fn($s) => [
             'id' => $s->getId(),
             'nom' => $s->getNom(),
             'libelle' => $s->getSigle() ?? $s->getNom(),
+            'isDirection' => $s->isDirection(),
+            'isVisibleInTransmission' => $s->isVisibleInTransmission(),
         ], $services);
 
         return $this->json($data);
     }
+
+    #[Route('/service/hierarchy', name: 'app_core_list_service_hierarchy', methods: ['GET'])]
+    #[OA\Get(
+        path: '/core/list/service/hierarchy',
+        summary: 'Liste des services selon hiérarchie utilisateur',
+        description: 'Retourne les services accessibles selon la position du service utilisateur. Si direction : son service + descendants + toutes directions. Sinon : tous les services de sa direction parente.',
+        security: [["bearerAuth" => []]],
+        tags: ['Paramètres - Listes Sélecteurs']
+    )]
+    public function listServiceHierarchy(ServiceRepository $repo): Response
+    {
+        $this->accessChecker->checker($this->getUser(), $this->isGranted('ROLE_USER'), 'ListServiceHierarchy');
+
+        $user = $this->getUser();
+        $userService = $user->getIdService();
+
+        if (!$userService) {
+            return $this->json(['error' => 'Utilisateur non rattaché à un service'], 400);
+        }
+
+        $serviceIds = [];
+
+        // 🏢 CAS 1 : le service utilisateur est une direction
+        if ($userService->isDirection()) {
+
+            // Son service + descendants
+            $serviceIds[] = $userService->getId();
+            $serviceIds = array_merge($serviceIds, $this->getDescendantIds($userService, $repo));
+
+            // + toutes les directions actives
+            $directions = $repo->createQueryBuilder('s')
+                ->select('s.id')
+                ->where('s.isDirection = true')
+                ->andWhere('s.isDelete = false')
+                ->andWhere('s.isActive = true')
+                ->getQuery()
+                ->getResult();
+
+            foreach ($directions as $dir) {
+                $serviceIds[] = $dir['id'];
+            }
+
+        } else {
+            // 🧭 CAS 2 : simple chef de service (non direction)
+            // On remonte jusqu’à trouver la direction parente
+            $directionParente = $this->getParentDirection($userService);
+
+            if (!$directionParente) {
+                $directionParente = $this->getRootService($userService);
+            }
+
+            // Tous les services sous cette direction
+            $serviceIds[] = $directionParente->getId();
+            $serviceIds = array_merge($serviceIds, $this->getDescendantIds($directionParente, $repo));
+        }
+
+        $serviceIds = array_unique($serviceIds);
+
+        if (empty($serviceIds)) {
+            return $this->json([]);
+        }
+
+        // Récupération finale
+        $services = $repo->createQueryBuilder('s')
+            ->where('s.id IN (:ids)')
+            ->andWhere('s.isDelete = false')
+            ->andWhere('s.isActive = true')
+            ->setParameter('ids', $serviceIds)
+            ->orderBy('s.nom', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $data = array_map(fn($s) => [
+            'id' => $s->getId(),
+            'nom' => $s->getNom(),
+            'libelle' => $s->getSigle() ?? $s->getNom(),
+            'isDirection' => $s->isDirection(),
+        ], $services);
+
+        return $this->json($data);
+    }
+    private function getDescendantIds($service, ServiceRepository $repo): array
+    {
+        $ids = [];
+
+        $children = $repo->createQueryBuilder('s')
+            ->where('s.idServiceParent = :parent')
+            ->andWhere('s.isDelete = false')
+            ->setParameter('parent', $service)
+            ->getQuery()
+            ->getResult();
+
+        foreach ($children as $child) {
+            $ids[] = $child->getId();
+            $ids = array_merge($ids, $this->getDescendantIds($child, $repo));
+        }
+
+        return $ids;
+    }
+    private function getParentDirection($service)
+    {
+        $current = $service;
+        while ($current) {
+            if ($current->isDirection()) {
+                return $current;
+            }
+            $current = $current->getIdServiceParent();
+        }
+        return null;
+    }
+    private function getRootService($service)
+    {
+        $current = $service;
+        while ($current->getIdServiceParent() !== null) {
+            $current = $current->getIdServiceParent();
+        }
+        return $current;
+    }
+
 
     // 🔹 Liste des correspondants
     #[Route('/correspondant', name: 'app_core_list_correspondant', methods: ['GET'])]

@@ -36,6 +36,7 @@ class PatchProfileController extends AbstractController
                     new OA\Property(property: 'lastName', type: 'string', example: 'Dupont'),
                     new OA\Property(property: 'email', type: 'string', example: 'jean.dupont@minepia.cm'),
                     new OA\Property(property: 'phone', type: 'string', example: '237690123456'),
+                    new OA\Property(property: 'langue', type: 'boolean', example: false, description: 'Langue préférée (false=Français, true=Anglais)'),
                 ]
             )
         ),
@@ -53,6 +54,7 @@ class PatchProfileController extends AbstractController
                             new OA\Property(property: 'email', type: 'string', example: 'jean.dupont@minepia.cm'),
                             new OA\Property(property: 'fullName', type: 'string', example: 'Jean Dupont'),
                             new OA\Property(property: 'phone', type: 'string', example: '237690123456'),
+                            new OA\Property(property: 'langue', type: 'boolean', example: false),
                         ])
                     ]
                 )
@@ -63,6 +65,7 @@ class PatchProfileController extends AbstractController
     )]
     public function updateProfile(Request $request): Response
     {
+        /** @var \App\Entity\Core\User|null $user */
         $user = $this->getUser();
         $this->accessChecker->checker($user, $this->isGranted('ROLE_USER'), 'PatchProfile');
 
@@ -74,7 +77,7 @@ class PatchProfileController extends AbstractController
         $this->functionService->validate($data);
 
         // 🔒 Autoriser uniquement certains champs (sécurité)
-        $allowedFields = ['firstName', 'lastName', 'email', 'phone'];
+        $allowedFields = ['firstName', 'lastName', 'email', 'phone', 'langue'];
         $data = array_intersect_key($data, array_flip($allowedFields));
 
         // 🔹 Exclure les champs système
@@ -91,6 +94,7 @@ class PatchProfileController extends AbstractController
                     'email' => $updatedUser->getEmail(),
                     'fullName' => $updatedUser->getFullName(),
                     'phone' => $updatedUser->getPhone(),
+                    'langue' => $updatedUser->getLangue(),
                     'updatedAt' => $updatedUser->getUpdatedAt()?->format('Y-m-d H:i:s'),
                 ]
             ], 200);

@@ -51,6 +51,8 @@ class GetCollectionController extends AbstractController
                                     new OA\Property(property: 'id', type: 'integer', example: 1),
                                     new OA\Property(property: 'nom', type: 'string', example: 'Direction Générale'),
                                     new OA\Property(property: 'sigle', type: 'string', example: 'DG'),
+                                    new OA\Property(property: 'isDirection', type: 'boolean', example: false),
+                                    new OA\Property(property: 'isVisibleInTransmission', type: 'boolean', example: false),
                                     new OA\Property(property: 'isActive', type: 'boolean', example: true),
                                     new OA\Property(property: 'isDelete', type: 'boolean', example: false),
                                     new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2025-01-14T09:30:00+00:00'),
@@ -99,10 +101,14 @@ class GetCollectionController extends AbstractController
             'id' => $s->getId(),
             'nom' => $s->getNom(),
             'sigle' => $s->getSigle(),
+            'idChefService' => $s->getChefService()?->getFullName(),
+            'idServiceParent' => $s->getIdServiceParent()?->getNom(),
             'isActive' => $s->isActive(),
+            'isDirection' => $s->isDirection(),
+            'isVisibleInTransmission' => $s->isVisibleInTransmission(),
             'isDelete' => $s->isDelete(),
             'createdAt' => $s->getCreatedAt()?->format('Y-m-d H:i:s'),
-        ], $results);
+        ], array: $results);
 
         return $this->json([
             'page' => $page,

@@ -21,7 +21,7 @@ class GetController extends AbstractController
         private AccessCheckerService $accessChecker,
     ) {}
 
-    #[Route('/core/courrier/{id}', name: 'app_core_courrier_get', methods: ['GET'])]
+    #[Route('/core/courrier/{id}', name: 'app_core_courrier_get', methods: ['GET'], requirements: ['id' => '\d+'])]
     #[OA\Get(
         path: '/core/courrier/{id}',
         summary: 'Récupérer un courrier entrant avec ses transmissions et pièces jointes',

@@ -73,7 +73,7 @@ class CategorieCorrespondant
     private Collection $correspondants;
 
     /** @var Collection<int, TypeCourrier> */
-    #[ORM\OneToMany(targetEntity: TypeCourrier::class, mappedBy: 'idCathegorie')]
+    #[ORM\OneToMany(targetEntity: TypeCourrier::class, mappedBy: 'idCategorie')]
     private Collection $typeCourriers;
 
     public function __construct()

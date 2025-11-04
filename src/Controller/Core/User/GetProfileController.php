@@ -48,6 +48,7 @@ class GetProfileController extends AbstractController
                             new OA\Property(property: 'id', type: 'integer', example: 2),
                             new OA\Property(property: 'nom', type: 'string', example: 'ROLE_ADMIN'),
                         ]),
+                        new OA\Property(property: 'langue', type: 'boolean', example: false, description: 'Langue préférée de l\'utilisateur (false=Français, true=Anglais)'),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time', example: '2025-02-14T09:30:00+00:00'),
                     ]
                 )
@@ -57,6 +58,7 @@ class GetProfileController extends AbstractController
     )]
     public function getProfile(): Response
     {
+        /** @var \App\Entity\Core\User|null $user */
         $user = $this->getUser();
         $this->accessChecker->checker($user, $this->isGranted('ROLE_USER'), 'GetProfile');
 
@@ -85,6 +87,7 @@ class GetProfileController extends AbstractController
                 'nom' => $user->getIdRole()->getNom(),
                 'description' => $user->getIdRole()->getDescription(),
             ] : null,
+            'langue' => $user->getLangue(),
             'createdAt' => $user->getCreatedAt()?->format('Y-m-d H:i:s'),
             'updatedAt' => $user->getUpdatedAt()?->format('Y-m-d H:i:s'),
         ];

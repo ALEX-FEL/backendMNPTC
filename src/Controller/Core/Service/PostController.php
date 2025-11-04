@@ -42,6 +42,18 @@ class PostController extends AbstractController
                     new OA\Property(property: 'emailService', type: 'string', example: 'contact@dg.gov'),
                     new OA\Property(property: 'telephone', type: 'string', example: '0022860000000'),
                     new OA\Property(property: 'isActive', type: 'boolean', example: true),
+                    new OA\Property(
+                        property: 'isDirection', 
+                        type: 'boolean', 
+                        example: true,
+                        description: 'Indique si le service est une direction (true) ou un simple service (false)'
+                    ),
+                    new OA\Property(
+                        property: 'isVisibleInTransmission', 
+                        type: 'boolean', 
+                        example: false,
+                        description: 'Indique si le service est visible lors de la première transmission de courrier'
+                    ),
                     new OA\Property(property: 'idChefService', type: 'integer', example: 4, description: 'ID du chef de service'),
                     new OA\Property(property: 'idServiceParent', type: 'integer', example: 2, description: 'ID du service parent'),
                 ]
@@ -60,6 +72,8 @@ class PostController extends AbstractController
                         new OA\Property(property: 'emailService', type: 'string', example: 'contact@dg.gov'),
                         new OA\Property(property: 'telephone', type: 'string', example: '0022860000000'),
                         new OA\Property(property: 'isActive', type: 'boolean', example: true),
+                        new OA\Property(property: 'isDirection', type: 'boolean', example: true),
+                        new OA\Property(property: 'isVisibleInTransmission', type: 'boolean', example: false),
                         new OA\Property(property: 'createdAt', type: 'string', format: 'date-time'),
                     ]
                 )
@@ -90,7 +104,17 @@ class PostController extends AbstractController
             $data['chefService'] = $idChefService;
             $data['idServiceParent'] = $idServiceParent;
 
-            // Création de l’entité
+            // ✅ Gestion des nouveaux champs booléens
+            // Si non fournis, on garde les valeurs par défaut de l'entité (false)
+            if (isset($data['isDirection'])) {
+                $data['direction'] = (bool) $data['isDirection'];
+            }
+
+            if (isset($data['isVisibleInTransmission'])) {
+                $data['visibleInTransmission'] = (bool) $data['isVisibleInTransmission'];
+            }
+
+            // Création de l'entité
             $service = $this->crudService->postEntity($service, $data);
 
             return $this->json($service, 201, [], ['groups' => 'Get:Service']);

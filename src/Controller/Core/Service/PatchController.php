@@ -51,6 +51,18 @@ class PatchController extends AbstractController
                     new OA\Property(property: 'emailService', type: 'string', example: 'finances@dg.gov'),
                     new OA\Property(property: 'telephone', type: 'string', example: '0022860123456'),
                     new OA\Property(property: 'isActive', type: 'boolean', example: true),
+                    new OA\Property(
+                        property: 'isDirection', 
+                        type: 'boolean', 
+                        example: true,
+                        description: 'Indique si le service est une direction (true) ou un simple service (false)'
+                    ),
+                    new OA\Property(
+                        property: 'isVisibleInTransmission', 
+                        type: 'boolean', 
+                        example: false,
+                        description: 'Indique si le service est visible lors de la première transmission de courrier'
+                    ),
                     new OA\Property(property: 'idChefService', type: 'integer', example: 5),
                     new OA\Property(property: 'idServiceParent', type: 'integer', example: 1),
                 ]
@@ -96,7 +108,13 @@ class PatchController extends AbstractController
 
             $data['chefService'] = $idChefService;
             $data['idServiceParent'] = $idServiceParent;
+            if (isset($data['isDirection'])) {
+                $data['direction'] = (bool) $data['isDirection'];
+            }
 
+            if (isset($data['isVisibleInTransmission'])) {
+                $data['visibleInTransmission'] = (bool) $data['isVisibleInTransmission'];
+            }       
             // Mise à jour de l'entité
             $entity = $this->crudService->patchEntity($entity, $data);
 

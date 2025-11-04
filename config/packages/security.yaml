@@ -143,7 +143,7 @@ security:
     access_control:
         # - { path: ^/, roles: IS_AUTHENTICATED_ANONYMOUSLY }
         # 
-        - { path: ^/core/, roles: ROLE_ADMIN }
+        - { path: ^/core/, roles: ROLE_USER }
         - { path: ^/profile/, roles: ROLE_USER }
         - { path: ^/acct/, roles: ROLE_USER }
         - { path: ^/projet/, roles: ROLE_USER }

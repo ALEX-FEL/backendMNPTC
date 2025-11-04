@@ -229,13 +229,11 @@ class PatchController extends AbstractController
                 'telephone' => $courrier->getTelephone(), // NCA: Ajout du téléphone
                 'email' => $courrier->getEmail(), // NCA: Ajout de l'email
                 'adresse' => $courrier->getAdresse(), // NCA: Ajout de l'adresse
-                'typeCourrier' => $courrier->getTypeCourrier()?->getLibelle(), // NCA: Ajout du type de courrier
-                'idProvenance' => $courrier->getIdProvenance() ? $courrier->getIdProvenance()->map(function($p) {
-                    return [
-                        'id' => $p->getId(),
-                        'nom' => $p->getNom()
-                    ];
-                })->toArray() : [], // NCA: Ajout des provenances
+                'typeCourrier' => $courrier->getTypeCourrier()?->getNom(), // NCA: Ajout du type de courrier
+                'idProvenance' => $courrier->getIdProvenance() ? [
+                    'id' => $courrier->getIdProvenance()->getId(),
+                    'nom' => $courrier->getIdProvenance()->getNom()
+                ] : null, // NCA: Ajout de la provenance
                 'idCreateur' => $courrier->getIdCreateur() ? [
                     'id' => $courrier->getIdCreateur()->getId(),
                     'nom' => $courrier->getIdCreateur()->getFirstName() . ' ' . $courrier->getIdCreateur()->getLastName()

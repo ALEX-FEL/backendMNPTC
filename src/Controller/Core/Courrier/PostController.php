@@ -198,13 +198,14 @@ class PostController extends AbstractController
     private function genererNumeroCourrier(?Service $serviceCreateur): string
     {
         $annee = date('Y');
+        $mois = date('m');
         $sigleService = $serviceCreateur?->getSigle() ?: 'GEN';
         
         // Compter le nombre de courriers créés cette année pour ce service du créateur
         $count = $this->courrierRepository->countCourriersForYearAndCreatorService($annee, $serviceCreateur);
         $numeroSequence = $count + 1;
         
-        // Format: MINEPIA/2024/DG/001
-        return sprintf('MINEPIA/%s/%s/%03d', $annee, $sigleService, $numeroSequence);
+        // Format: 2024-02-001
+        return sprintf('%s-%s-%03d', $annee, $mois, $numeroSequence);
     }
 }
